@@ -42,6 +42,17 @@ it("shows IOTA priority instead of hashrate when the idle miner yields", () => {
   expect(priority).not.toContain("H/s");
 });
 
+it("explains why an enabled BNT worker is waiting", () => {
+  const agent = miningAgent!;
+  const renderWaiting = (waitReason: "iota_closed" | "iota_not_training" | "iota_recovery") => renderStatus({
+    ...agent,
+    snapshot: { ...agent.snapshot, idleBnt: { state: "waiting", hashrate: null, waitReason } },
+  }, 4);
+  expect(renderWaiting("iota_closed")).toContain("IOTA 已关闭，未开启关闭后挖矿");
+  expect(renderWaiting("iota_not_training")).toContain("IOTA 仍在运行，等待排队或暂停");
+  expect(renderWaiting("iota_recovery")).toContain("等待 IOTA 自动恢复");
+});
+
 it("shows BNT and XDS speeds independently on the same IOTA device", () => {
   const agent = miningAgent!;
   const html = renderStatus({ ...agent, snapshot: { ...agent.snapshot, idleXds: { state: "mining", hashrate: 152.5 } } }, 2);

@@ -10,7 +10,8 @@ import { useAgentClock } from "@/hooks/use-agent-clock";
 import { agentOnline, type AgentInfo } from "@/lib/device-agent";
 import type { FleetDevice } from "@/lib/fleet";
 import { configureIdleBnt } from "@/lib/idle-bnt.functions";
-import { idleBntConfig, type IdleBntConfig } from "@/lib/idle-bnt";
+import { idleBntConfig, type IdleBntConfig, type idleBntStatus } from "@/lib/idle-bnt";
+import type { z } from "zod";
 import { localized as l } from "@/lib/product-discovery";
 import { useLocale } from "./site/locale";
 
@@ -30,6 +31,25 @@ export const idleMiningCopy = {
     "決済後、採掘設定に戻ります。",
   ]),
   back: l(["返回 IOTA 项目", "返回 IOTA 專案", "Back to IOTA", "IOTA로 돌아가기", "IOTA に戻る"]),
+  whenClosed: l([
+    "本机关闭 IOTA 后继续挖 BNT",
+    "本機關閉 IOTA 後繼續挖 BNT",
+    "Mine BNT after quitting IOTA on the Mac",
+    "Mac에서 IOTA를 종료해도 BNT 채굴",
+    "Mac で IOTA を終了した後も BNT を採掘",
+  ]),
+  whenClosedHint: l([
+    "需要 Mac Agent 1.0.23 或更新版本。IOTA 一打开就停挖，自动恢复优先。",
+    "需要 Mac Agent 1.0.23 或更新版本。IOTA 一開啟就停止挖礦，自動復原優先。",
+    "Requires Mac Agent 1.0.23 or later. Mining stops when IOTA opens. Auto-recovery takes priority.",
+    "Mac Agent 1.0.23 이상이 필요합니다. IOTA를 열면 채굴이 중지되며, 자동 복구가 우선합니다.",
+    "Mac Agent 1.0.23 以降が必要です。IOTA を開くと採掘が停止し、自動復旧が優先されます。",
+  ]),
+  bntWaitReasons: {
+    iota_closed: l(["IOTA 已关闭，未开启关闭后挖矿", "IOTA 已關閉，未開啟關閉後挖礦", "IOTA closed · mining after quit is off", "IOTA 종료 · 종료 후 채굴 꺼짐", "IOTA 終了 · 終了後の採掘はオフ"]),
+    iota_not_training: l(["IOTA 仍在运行，等待排队或暂停", "IOTA 仍在執行，等待排隊或暫停", "IOTA is open · waiting for the queue or a pause", "IOTA 실행 중 · 대기열 진입 또는 일시 중지 대기", "IOTA 起動中 · 順番待ちまたは一時停止を待機"]),
+    iota_recovery: l(["等待 IOTA 自动恢复", "等待 IOTA 自動恢復", "Waiting for IOTA to recover", "IOTA 자동 복구 대기", "IOTA の自動復旧を待機"]),
+  },
   intro: l([
     "IOTA 排队时，或在网页上暂停 IOTA 后，Agent 可自动挖 BNT 或 XDS。快排到时会停挖，让 IOTA 优先训练。",
     "IOTA 排隊時，或在網頁上暫停 IOTA 後，Agent 可自動挖 BNT 或 XDS。快輪到時會停止挖礦，優先進行 IOTA 訓練。",
@@ -220,6 +240,13 @@ export const idleBntSettingsQuery = (userId: string | null) =>
     staleTime: 15000,
   });
 
+function bntStatusLabel(status: z.infer<typeof idleBntStatus>, locale: ReturnType<typeof useLocale>["locale"], configured: boolean) {
+  const c = idleMiningCopy;
+  if (status.state === "setup") return c.update[locale];
+  if (status.state === "waiting" && status.waitReason) return c.bntWaitReasons[status.waitReason][locale];
+  return (status.state === "install_needed" && configured ? c.installPending : c.states[status.state])[locale];
+}
+
 function BntListStatus({
   agent,
   now,
@@ -262,7 +289,7 @@ function BntListStatus({
     ? c.threads[locale].replace("{n}", String(threads))
     : mining && idleBnt.hashrate != null
       ? `${idleBnt.hashrate.toFixed(2)} H/s`
-      : (idleBnt.state === "install_needed" ? c.installPending : c.states[idleBnt.state])[locale];
+      : bntStatusLabel(idleBnt, locale, true);
   return (
     <span className="idle-bnt-list-status" data-mining={mining}>
       {mining && idleBnt.hashrate == null ? detail : `BNT · ${detail}`}
@@ -476,6 +503,7 @@ export function IdleBntEntry({
                   const fields = new FormData(event.currentTarget);
                   const result = idleBntConfig.safeParse({
                     address: fields.get("address"),
+                    whenClosed: fields.has("whenClosed"),
                     devices: machines.flatMap(({ device }) => {
                       const value = fields.get(device.id);
                       return value === null
@@ -525,6 +553,15 @@ export function IdleBntEntry({
                           {c.earnings[locale]} <ArrowUpRight size={14} aria-hidden="true" />
                         </a>
                       )}
+                      {canConfigure && (
+                        <label className="idle-bnt-close-option">
+                          <input type="checkbox" name="whenClosed" defaultChecked={settings.whenClosed} />
+                          <span>
+                            <strong>{c.whenClosed[locale]}</strong>
+                            <small>{c.whenClosedHint[locale]}</small>
+                          </span>
+                        </label>
+                      )}
                     </div>
                   )}
                   <div className="idle-bnt-devices">
@@ -555,9 +592,7 @@ export function IdleBntEntry({
                                     {c.update[locale]} ↗
                                   </a>
                                 ) : (
-                                  (status.state === "install_needed" && threads
-                                    ? c.installPending
-                                    : c.states[status.state])[locale]
+                                  bntStatusLabel(status, locale, threads > 0)
                                 )}
                                 {online && status?.hashrate != null
                                   ? ` · ${status.hashrate.toFixed(2)} H/s`

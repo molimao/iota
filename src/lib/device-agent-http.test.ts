@@ -120,7 +120,7 @@ it("keeps normal command delivery when optional binding discovery is unavailable
     bindings: [],
   });
 });
-it("delivers a verified lease to an enabled Agent that still needs the miner", async () => {
+it.each(["1.0.22", "1.0.23"])("gives Agent %s only the BNT settings it supports", async (version) => {
   const lease = {
     worker: "iota-000000000001",
     seconds: 45,
@@ -131,6 +131,7 @@ it("delivers a verified lease to an enabled Agent that still needs the miner", a
       memoryMb: 5120,
       whenQueued: true,
       whenPaused: true,
+      whenClosed: true,
     },
   };
   mock.rpc
@@ -141,12 +142,15 @@ it("delivers a verified lease to an enabled Agent that still needs the miner", a
       method: "POST",
       headers: { "content-type": "application/json", authorization: "Bearer " + "a".repeat(43) },
       body: JSON.stringify({
-        snapshot: { ...snapshot, idleBnt: { state: "install_needed", hashrate: null } },
+        snapshot: { ...snapshot, platform: "darwin", version, idleBnt: { state: "install_needed", hashrate: null } },
       }),
     }),
   );
   expect(response.status).toBe(200);
-  expect((await response.json()).idleBnt).toEqual(lease);
+  const expected = version === "1.0.23" ? lease : {
+    ...lease, settings: Object.fromEntries(Object.entries(lease.settings).filter(([key]) => key !== "whenClosed")),
+  };
+  expect((await response.json()).idleBnt).toEqual(expected);
   expect(mock.rpc.mock.calls[1]![0]).toBe("watch_idle_bnt_lease");
 });
 it.each([

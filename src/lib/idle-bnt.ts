@@ -8,7 +8,11 @@ const device = z
   .object({ deviceId: z.string().uuid(), threads: threadCount.min(0) })
   .strict();
 
-export const idleBntConfig = z.object({ address, devices: z.array(device) }).strict();
+export const idleBntConfig = z.object({
+  address,
+  devices: z.array(device),
+  whenClosed: z.boolean().optional(),
+}).strict();
 export const savedIdleBntConfig = idleBntConfig.extend({
   address: z.union([address, z.literal("")]),
 });
@@ -22,6 +26,7 @@ export const idleBntLeaseSettings = z
     memoryMb: z.number().int(),
     whenQueued: z.literal(true),
     whenPaused: z.literal(true),
+    whenClosed: z.boolean().optional(),
   })
   .strict();
 
@@ -42,5 +47,6 @@ export const idleBntStatus = z
       "error",
     ]),
     hashrate: z.number().finite().min(0).max(1e15).nullable(),
+    waitReason: z.enum(["iota_closed", "iota_not_training", "iota_recovery"]).optional(),
   })
   .strict();

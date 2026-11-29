@@ -1,7 +1,7 @@
 import { withDeadline } from "./deadline";
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
-import { agentBeat, agentBindingManifest, redactAgentLog } from "./device-agent";
+import { agentBeat, agentBindingManifest, agentCanUpdate, agentUpdateAvailable, redactAgentLog } from "./device-agent";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { watchDb } from "./watch-db";
 import { idleXdsLease, xdsWalletAgentMessage } from "./idle-xds";
@@ -108,7 +108,13 @@ export async function deviceAgentHttp(request: Request) {
             1500,
             "idle_bnt_timeout",
           );
-          result["idleBnt"] = lease.error ? null : (idleBntLease.safeParse(lease.data).data ?? null);
+          const parsed = lease.error ? undefined : idleBntLease.safeParse(lease.data).data;
+          if (parsed?.settings.whenClosed &&
+              (data.snapshot.platform !== "darwin" || !agentCanUpdate(data.snapshot.version) ||
+                agentUpdateAvailable(data.snapshot.version, "1.0.23"))) {
+            delete parsed.settings.whenClosed;
+          }
+          result["idleBnt"] = parsed ?? null;
         } catch {
           result["idleBnt"] = null;
         }

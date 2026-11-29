@@ -24,11 +24,11 @@ class IdleBntTests(unittest.TestCase):
     def stamp(self, offset):
         return datetime.datetime.fromtimestamp(self.now + offset, datetime.timezone.utc).isoformat()
 
-    def reason(self, queue, training=None, paused=False, active=True):
+    def reason(self, queue, training=None, paused=False, active=True, recovery=False):
         return agent.idle_bnt_reason(self.options, paused, {
-            'appRunning': active, 'workerRunning': active,
+            'appRunning': active, 'workerRunning': active, 'workerPresent': active,
             'queue': queue, 'trainingState': training,
-        }, self.now)
+        }, self.now, recovery)
 
     def test_training_queue_and_manual_pause_are_separate(self):
         self.assertEqual(self.reason(self.queue), 'ready')
@@ -38,6 +38,34 @@ class IdleBntTests(unittest.TestCase):
         self.assertEqual(self.reason(None, active=False), 'waiting')
         self.assertEqual(self.reason(None, active=False, paused=True), 'ready')
         self.assertEqual(self.reason(None, paused=True), 'priority')
+
+    def test_mining_after_local_quit_is_opt_in_and_yields_to_recovery(self):
+        self.assertEqual(self.reason(None, active=False), 'waiting')
+        self.options['whenClosed'] = True
+        self.assertEqual(self.reason(None, active=False), 'ready')
+        self.assertEqual(self.reason(None, active=False, recovery=True), 'waiting')
+        for app, worker in [(True, False), (False, True)]:
+            self.assertEqual(agent.idle_bnt_reason(self.options, False, {
+                'appRunning': app, 'workerRunning': False, 'workerPresent': worker,
+                'queue': None, 'trainingState': None,
+            }, self.now), 'waiting')
+
+    def test_watcher_stops_closed_mode_before_using_a_new_queue(self):
+        policy = {'until': self.now + 60, 'settings': {**self.options, 'whenClosed': True}}
+        closed = dict(appRunning=False, workerRunning=False, workerPresent=False, queue=None, trainingState=None)
+        reopened = dict(closed, appRunning=True, workerRunning=True, workerPresent=True, queue=self.queue)
+        with patch.object(agent, 'read', return_value=policy), \
+             patch.object(agent, 'store') as store, \
+             patch.object(agent, 'idle_bnt_iota', side_effect=[closed, reopened]), \
+             patch.object(agent.select, 'select', side_effect=[([], [], []), ([], [], []), ([0], [], [])]), \
+             patch.object(agent, 'IdleBntMiner') as fixture:
+            miner = fixture.return_value
+            miner.tick.return_value = 'mining'
+            miner.rate = 2
+            agent.idle_bnt_watch()
+        miner.tick.assert_called_once()
+        self.assertEqual([call.args[1]['state'] for call in store.call_args_list], ['mining', 'priority'])
+        self.assertEqual(miner.stop.call_count, 2)
 
     def test_installs_only_a_checksum_verified_release(self):
         binary = b'#!/bin/sh\n[ "$1" = "--version" ]\n'
@@ -158,7 +186,7 @@ class IdleBntTests(unittest.TestCase):
             write_policy(time.time() + 30)
             watcher = subprocess.Popen([sys.executable, '-c', (
                 f'import iota_watch_agent as a; a.ROOT=a.Path({str(root)!r}); '
-                'a.idle_bnt_iota=lambda:dict(appRunning=False,workerRunning=False,queue=None,trainingState=None); '
+                'a.idle_bnt_iota=lambda:dict(appRunning=False,workerRunning=False,workerPresent=False,queue=None,trainingState=None); '
                 'check=a.subprocess.check_output; '
                 'a.subprocess.check_output=lambda cmd,**kw: "" if cmd==["/bin/ps","-axo","comm="] else check(cmd,**kw); '
                 'a.idle_bnt_watch()'

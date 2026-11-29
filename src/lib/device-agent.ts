@@ -171,7 +171,7 @@ export function agentOnline(lastSeen: string | null, now = Date.now()) {
   return Number.isFinite(t) && t <= now + 5000 && now - t < 60000;
 }
 
-export const AGENT_RELEASE = "1.0.22";
+export const AGENT_RELEASE = "1.0.23";
 export const AGENT_DOWNLOAD_URL = `/downloads/iota-watch-agent-${AGENT_RELEASE}.zip`;
 export const LINUX_AGENT_DOWNLOAD_URL = "/downloads/iota-watch-linux-1.0.16.zip";
 export const WINDOWS_AGENT_DOWNLOAD_URL = "/downloads/iota-watch-windows-1.0.0.zip";
@@ -182,10 +182,10 @@ export function agentCanUpdate(version?: string) {
 }
 
 /** Newer supported semantic versions must never be offered a downgrade. */
-export function agentUpdateAvailable(version?: string) {
+export function agentUpdateAvailable(version?: string, targetVersion = AGENT_RELEASE) {
   if (!version || !/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(version)) return false;
   const current = version.split(".").map(Number),
-    target = AGENT_RELEASE.split(".").map(Number);
+    target = targetVersion.split(".").map(Number);
   for (let i = 0; i < 3; i++) {
     if (current[i] !== target[i]) return current[i]! < target[i]!;
   }

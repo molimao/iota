@@ -28,7 +28,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = '1.0.22'
+VERSION = '1.0.23'
 ROOT = Path.home() / 'Library/Application Support/IOTA Watch Agent'
 CONFIG = ROOT / 'config.json'
 STATE = ROOT / 'state.json'
@@ -1183,9 +1183,11 @@ def effective_miner_config(config, state, now):
     return result
 
 
-def idle_bnt_reason(settings, paused, iota, now):
+def idle_bnt_reason(settings, paused, iota, now, recovery_enabled=False):
     if paused and not iota['appRunning'] and not iota['workerRunning']:
         return 'ready' if settings['whenPaused'] else 'waiting'
+    if settings.get('whenClosed') and not recovery_enabled and not iota['appRunning'] and not iota['workerPresent']:
+        return 'ready'
     if not settings['whenQueued'] or not iota['workerRunning']:
         return 'priority' if iota['workerRunning'] else 'waiting'
     queue, training = iota['queue'], iota['trainingState']
@@ -1264,6 +1266,7 @@ def idle_bnt_iota():
     queue, training = local_training_status(workers)
     rows = processes()
     return dict(appRunning=any(r[3] == EXEC for r in rows),
+                workerPresent=bool(workers),
                 workerRunning=bool(workers) and not crashed_training(rows, workers=workers),
                 queue=queue, trainingState=training)
 
@@ -1306,12 +1309,13 @@ class IdleBntMiner:
 
     def tick(self, policy, now):
         settings = policy['settings']
+        mining_config = settings['address'], settings['threads'], policy['worker']
         if self.child and self.child.poll() is not None:
             self.stop()
             self.retry_at = now + 60
         if now < self.retry_at:
             return 'error'
-        if self.child and self.settings != (settings, policy['worker']):
+        if self.child and self.settings != mining_config:
             self.stop()
         if self.child:
             stats = idle_bnt_stats(self.log, now)
@@ -1336,7 +1340,7 @@ class IdleBntMiner:
             command.append('--no-auto-update')
         with self.log.open('w') as log:
             self.child = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=log, stderr=log)
-        self.settings = settings, policy['worker']
+        self.settings = mining_config
         self.progress_at, self.hashes, self.rate = now, 0, None
         return 'starting'
 
@@ -1576,6 +1580,7 @@ def idle_bnt_watch(project='bnt'):
     miner = IdleXdsMiner(folder) if project == 'xds' else IdleBntMiner(folder)
     revoked = None
     previous = None
+    mining_while_closed = False
     def shutdown(*_):
         raise SystemExit(0)
     signal.signal(signal.SIGTERM, shutdown)
@@ -1586,22 +1591,40 @@ def idle_bnt_watch(project='bnt'):
             # Python 3.9 on macOS has a separate monotonic epoch per process.
             policy = read(folder / 'policy.json')
             state = 'off'
+            wait_reason = None
             try:
                 if policy.get('until', 0) > now:
                     iota = idle_bnt_iota()
                     pause = policy.get('pause')
                     if pause and (iota['appRunning'] or iota['workerRunning']):
                         revoked = pause
-                    state = idle_bnt_reason(policy['settings'], pause and pause != revoked, iota, now)
+                    settings = policy['settings']
+                    recovery_enabled = policy.get('recoveryEnabled', False)
+                    if mining_while_closed and (iota['appRunning'] or iota['workerPresent']):
+                        state = 'priority'
+                    else:
+                        state = idle_bnt_reason(settings, pause and pause != revoked, iota, now, recovery_enabled)
                     if state == 'ready':
                         state = miner.tick(policy, now)
+                        mining_while_closed = bool(settings.get('whenClosed') and not iota['appRunning'] and not iota['workerPresent'])
+                    if project == 'bnt' and state == 'waiting':
+                        if iota['appRunning'] or iota['workerPresent']:
+                            wait_reason = 'iota_not_training'
+                        elif settings.get('whenClosed') and recovery_enabled:
+                            wait_reason = 'iota_recovery'
+                        else:
+                            wait_reason = 'iota_closed'
                 if state not in ('starting', 'mining'):
                     miner.stop()
+                    mining_while_closed = False
             except (OSError, ValueError, KeyError, subprocess.SubprocessError):
                 miner.stop()
+                mining_while_closed = False
                 miner.retry_at = now + 60
                 state = 'error'
             status = dict(state=state, hashrate=miner.rate if state == 'mining' else None, revoked=revoked)
+            if wait_reason:
+                status['waitReason'] = wait_reason
             if status != previous:
                 store(folder / 'status.json', status)
                 previous = status
@@ -1637,7 +1660,10 @@ class IdleBntAgent:
             status = read(self.folder / 'status.json')
             if status.get('revoked') == state.get('idleBntPause'):
                 state.pop('idleBntPause', None)
-            return dict(state=status.get('state', 'off'), hashrate=status.get('hashrate'))
+            result = dict(state=status.get('state', 'off'), hashrate=status.get('hashrate'))
+            if status.get('waitReason'):
+                result['waitReason'] = status['waitReason']
+            return result
         return dict(state='off', hashrate=None)
 
     def apply(self, config, state, lease):
@@ -1659,6 +1685,7 @@ class IdleBntAgent:
         store(self.folder / 'policy.json', dict(
             settings=lease['settings'], worker=lease['worker'], binary=str(binary),
             until=time.time() + lease['seconds'],
+            recoveryEnabled=state.get('recoveryEnabled', False),
             pause=None if state.get('recoveryEnabled') else state.get('idleBntPause')))
         if not self.watch or self.watch.poll() is not None:
             (self.folder / 'status.json').unlink(missing_ok=True)

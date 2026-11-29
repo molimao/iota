@@ -30,6 +30,13 @@ function Review() {
     { locale } = useLocale();
   const data = operationsReviewData(now),
     layout = view.endsWith("list") ? "list" : "cards";
+  if (idleMiningScene === "closed") {
+    const { snapshot } = data.agents[data.devices[1]!.id]!;
+    snapshot.appRunning = false;
+    snapshot.workerRunning = false;
+    snapshot.queue = null;
+    snapshot.idleBnt = { state: "waiting", hashrate: null, waitReason: "iota_closed" };
+  }
   const reason = agentReasonSchema.shape.code.safeParse(reasonScene);
   if (reason.success) {
     const sample=data.agents[data.devices[1]!.id]!;

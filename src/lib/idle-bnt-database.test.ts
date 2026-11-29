@@ -35,6 +35,10 @@ it("shares one BNT wallet while enforcing each device's threads, ownership and P
       ALTER DEFAULT PRIVILEGES GRANT EXECUTE ON FUNCTIONS TO anon, authenticated, service_role;
     `);
     await db.exec(readFileSync("supabase/migrations/20261109170000_agent_idle_bnt.sql", "utf8"));
+    await db.exec(readFileSync("supabase/migrations/20261114120000_agent_idle_xds.sql", "utf8"));
+    await db.exec(readFileSync("supabase/migrations/20261114150000_xds_wallet_sync.sql", "utf8"));
+    await db.exec(readFileSync("supabase/migrations/20261124120000_idle_mining_eight_threads.sql", "utf8"));
+    await db.exec(readFileSync("supabase/migrations/20261129191000_bnt_mining_when_iota_closed.sql", "utf8"));
     await db.query("INSERT INTO auth.users VALUES ($1),($2)", [owner, other]);
     await db.query(
       "INSERT INTO watch_device_agents VALUES ($1,$1,'owner','{\"idleBnt\":{}}'),($2,$2,'other','{\"idleBnt\":{}}'),($3,$1,'second','{\"idleBnt\":{}}')",
@@ -55,14 +59,14 @@ it("shares one BNT wallet while enforcing each device's threads, ownership and P
       "permission denied",
     );
     await db.exec("RESET ROLE");
-    await db.query("INSERT INTO watch_billing VALUES ($1,'trialing',now()+interval '25 seconds')", [
+    await db.query("INSERT INTO watch_billing VALUES ($1,'trialing',now()+interval '10 minutes')", [
       owner,
     ]);
     await db.exec("SET ROLE authenticated");
     await expect(save({ ...settings, devices: [{ deviceId: other, threads: 2 }] })).rejects.toThrow(
       "device_not_available",
     );
-    await expect(save({ ...settings, devices: [{ deviceId: owner, threads: 5 }] })).rejects.toThrow(
+    await expect(save({ ...settings, devices: [{ deviceId: owner, threads: 9 }] })).rejects.toThrow(
       "invalid_threads",
     );
     expect(await read()).toMatchObject({ value: { address: "", devices: [] } });
@@ -79,25 +83,33 @@ it("shares one BNT wallet while enforcing each device's threads, ownership and P
     const first = await lease("owner");
     expect(first?.worker).toBe("iota-111111111111");
     expect(first?.seconds).toBeGreaterThan(0);
-    expect(first?.seconds).toBeLessThanOrEqual(25);
+    expect(first?.seconds).toBeLessThanOrEqual(45);
     expect(idleBntLeaseSettings.parse(first?.settings)).toMatchObject({
       address: settings.address,
       threads: 1,
       whenQueued: true,
       whenPaused: true,
     });
+    expect(first?.settings).not.toHaveProperty("whenClosed");
     expect(idleBntLeaseSettings.parse((await lease("second"))?.settings)).toMatchObject({
       address: settings.address,
       threads: 4,
     });
     await db.exec("RESET ROLE; SET ROLE authenticated");
+    await save({ ...settings, whenClosed: true });
+    expect(await read()).toMatchObject({ value: { whenClosed: true } });
     await save({ address: wallet(10), devices: [{ deviceId: owner, threads: 0 }] });
     await db.exec("RESET ROLE; SET ROLE service_role");
     expect(await lease("owner")).toBeNull();
     expect(idleBntLeaseSettings.parse((await lease("second"))?.settings)).toMatchObject({
       address: wallet(10),
       threads: 4,
+      whenClosed: true,
     });
+    await db.exec("RESET ROLE; SET ROLE authenticated");
+    await save({ address: wallet(10), devices: [], whenClosed: false });
+    await db.exec("RESET ROLE; SET ROLE service_role");
+    expect((await lease("second"))?.settings).not.toHaveProperty("whenClosed");
     await db.exec("RESET ROLE; UPDATE watch_billing SET period_end=now(); SET ROLE service_role");
     expect(await lease("second")).toBeNull();
   } finally {
