@@ -12,6 +12,7 @@ import { useLocale } from "./site/locale";
 import { agentCopy } from "./device-agent-copy";
 import { pairingFlowCopy as flow } from "./agent-pairing-copy";
 import { CheckCircle2, LoaderCircle, Download } from "lucide-react";
+import { trackActivationEvent } from "@/lib/analytics";
 import "./agent-pairing.css";
 
 export function AgentPairing({
@@ -78,8 +79,11 @@ export function AgentPairing({
           (a) => a.deviceId === deviceId && a.lastSeen && Date.parse(a.lastSeen) >= issuedAt,
         ));
   useEffect(() => {
-    if (connected) void client.invalidateQueries({ queryKey: ["fleet", auth.userId] });
-  }, [connected, client, auth.userId]);
+    if (!connected) return;
+    if (auth.userId)
+      trackActivationEvent("agent_connected", `${auth.userId}:${deviceId}`, { project: "iota" });
+    void client.invalidateQueries({ queryKey: ["fleet", auth.userId] });
+  }, [connected, client, auth.userId, deviceId]);
   useEffect(() => {
     setOpen(false);
     setCode(null);
@@ -102,6 +106,8 @@ export function AgentPairing({
     setCopied(false);
     setCopyFailed(false);
     const user = auth.userId;
+    if (user)
+      trackActivationEvent("agent_pairing_started", `${user}:${deviceId}`, { project: "iota" });
     try {
       if (preview && previewOutcome === "error") throw new Error("preview");
       const result = preview
@@ -244,7 +250,14 @@ export function AgentPairing({
                     className="site-button agent-pair-download"
                     href={system === "macOS" ? AGENT_DOWNLOAD_URL : WINDOWS_AGENT_DOWNLOAD_URL}
                     download
-                    onClick={() => setDownloaded(true)}
+                    onClick={() => {
+                      setDownloaded(true);
+                      if (auth.userId)
+                        trackActivationEvent("agent_install_opened", `${auth.userId}:${deviceId}`, {
+                          project: "iota",
+                          reason: system === "macOS" ? "macos" : "windows",
+                        });
+                    }}
                   >
                     <Download size={16} />
                     {system} · {flow.install[locale]}

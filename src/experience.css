@@ -7350,8 +7350,26 @@ body:has(.site-shell) {
 .article-decision h2 { margin:0 0 10px; font-size:1.05rem; line-height:1.5; }
 .article-decision p { margin:0; line-height:1.8; }
 .article-decision a { color:#8be9bf; text-decoration:underline; text-underline-offset:4px; }
+.article-lookup-tool {
+  max-width: 760px;
+  margin: 28px 0;
+  padding: 24px;
+  border: 1px solid #ffffff24;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 100% 0, #6de3b214, transparent 42%),
+    #141a17;
+}
+.article-lookup-tool h2 { margin: 6px 0 8px; font-size: 1.2rem; line-height: 1.45; }
+.article-lookup-tool > p { max-width: 640px; margin: 0; color: #b8c0bb; line-height: 1.75; }
+.article-lookup-tool .start-form { margin-top: 18px; max-width: none; }
+.article-lookup-tool > small { display: block; margin-top: 13px; color: #8e9992; line-height: 1.6; }
 @media(max-width:600px) {
   .article-decision { padding:16px; }
+  .article-lookup-tool { margin:22px 0; padding:18px; }
+  .article-lookup-tool .start-form { display:grid; }
+  .article-lookup-tool .start-form label { min-width:0; }
+  .article-lookup-tool .start-form .site-button { width:100%; justify-content:center; }
   .guide-network-capacity { padding:16px; }
   .guide-network-capacity dl { gap:20px; flex-wrap:wrap; }
   .guide-network-capacity dd { font-size:1.6rem; }

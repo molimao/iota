@@ -1,5 +1,5 @@
 import { statusAlertCopy as alertCopy } from "./status-alert-copy";
-import type { AlertReason } from "./pro-alerts.server";
+import type { AlertReason } from "./pro-alert-reasons";
 import { escapeEmail } from "./daily-report-email";
 import { summarizeMonth } from "./pro-tools";
 import { proCopy } from "@/components/pro-tools-copy";

@@ -48,6 +48,45 @@ import { ProjectLearning } from "./project-learning";
 export type { Page } from "./seo";
 export { seo } from "./seo";
 
+const diagnosticLookupCopy: Record<
+  Locale,
+  { eyebrow: string; title: string; description: string; scope: string }
+> = {
+  zh: {
+    eyebrow: "马上查一下",
+    title: "把 Miner ID 粘进来，看看现在是什么情况",
+    description: "看看设备是在排队、训练，还是需要处理。不需要钱包、私钥或助记词。",
+    scope: "每项数据都会标出更新时间，旧数据不会冒充刚刚更新。",
+  },
+  "zh-TW": {
+    eyebrow: "馬上查一下",
+    title: "把 Miner ID 貼進來，看看現在是什麼情況",
+    description: "看看裝置是在排隊、訓練，還是需要處理。不需要錢包、私鑰或助記詞。",
+    scope: "每項資料都會標出更新時間，舊資料不會冒充剛剛更新。",
+  },
+  en: {
+    eyebrow: "Check it now",
+    title: "Paste your Miner ID and see what is happening",
+    description:
+      "See whether the device is queued, training or needs attention. No wallet, private key or seed phrase is needed.",
+    scope: "Every figure shows when it was updated, so old data does not look fresh.",
+  },
+  ko: {
+    eyebrow: "바로 확인하기",
+    title: "Miner ID를 붙여 넣고 지금 상태를 확인하세요",
+    description:
+      "기기가 대기 중인지, 학습 중인지, 확인이 필요한지 바로 보여 드립니다. 지갑, 개인키나 시드는 필요하지 않습니다.",
+    scope: "모든 데이터에 갱신 시각이 표시되어 오래된 값이 방금 받은 것처럼 보이지 않습니다.",
+  },
+  ja: {
+    eyebrow: "すぐ確認",
+    title: "Miner IDを貼り付けて、今の状態を見てみましょう",
+    description:
+      "端末が待機中、学習中、対応が必要なのかをすぐ確認できます。ウォレット、秘密鍵、シードは不要です。",
+    scope: "各データの更新時刻を表示し、古い情報を最新のように見せません。",
+  },
+};
+
 export function LanguageSwitch() {
   const { locale, en } = useLocale();
   const path = useRouterState({
@@ -131,7 +170,10 @@ export function SiteNav() {
           current={overviewView ? "overview" : deviceView ? "devices" : "projects"}
           project={viewProject}
         />
-        {!deviceView && !overviewView && !pathname.includes("/calculator") && !pathname.endsWith("/projects") && <ProjectSwitch />}
+        {!deviceView &&
+          !overviewView &&
+          !pathname.includes("/calculator") &&
+          !pathname.endsWith("/projects") && <ProjectSwitch />}
       </div>
       <div className="site-links">
         <LanguageSwitch />
@@ -203,15 +245,51 @@ export function SiteFooter() {
  * Public lookup is separate from saving a device to the user's fleet.
  */
 const landingWorkspace = {
-  eyebrow: l(["跨项目设备监控", "跨專案裝置監控", "MULTI-PROJECT DEVICE MONITORING", "멀티 프로젝트 기기 모니터링", "複数プロジェクトの端末監視"]),
-  title: l(["一处查看所有设备\n训练、挖矿和收益", "一處查看所有裝置\n訓練、挖礦和收益", "All your devices in one place\nTraining, mining and rewards", "한곳에서 모든 기기 확인\n학습, 채굴, 수익", "すべての端末を一か所で確認\n学習・採掘・報酬"]),
-  intro: l(["查看哪台设备掉队、矿工有没有接上，以及各项目赚了多少。", "查看哪台裝置掉隊、礦工是否接上，以及各專案賺了多少。", "See which devices dropped out, whether mining picked up, and what each project earned.", "어느 기기의 작업이 중단됐는지, 채굴이 시작됐는지, 프로젝트별 수익을 확인하세요.", "端末の離脱、採掘の開始、プロジェクトごとの報酬を確認できます。"]),
+  eyebrow: l([
+    "跨项目设备监控",
+    "跨專案裝置監控",
+    "MULTI-PROJECT DEVICE MONITORING",
+    "멀티 프로젝트 기기 모니터링",
+    "複数プロジェクトの端末監視",
+  ]),
+  title: l([
+    "一处查看所有设备\n训练、挖矿和收益",
+    "一處查看所有裝置\n訓練、挖礦和收益",
+    "All your devices in one place\nTraining, mining and rewards",
+    "한곳에서 모든 기기 확인\n학습, 채굴, 수익",
+    "すべての端末を一か所で確認\n学習・採掘・報酬",
+  ]),
+  intro: l([
+    "查看哪台设备掉队、矿工有没有接上，以及各项目赚了多少。",
+    "查看哪台裝置掉隊、礦工是否接上，以及各專案賺了多少。",
+    "See which devices dropped out, whether mining picked up, and what each project earned.",
+    "어느 기기의 작업이 중단됐는지, 채굴이 시작됐는지, 프로젝트별 수익을 확인하세요.",
+    "端末の離脱、採掘の開始、プロジェクトごとの報酬を確認できます。",
+  ]),
 };
 
 const projectShortcuts = {
-  bnt: l(["查 BNT 算力", "查 BNT 算力", "Check BNT hashrate", "BNT 해시레이트 조회", "BNTのハッシュレートを見る"]),
-  prl: l(["查 PRL 矿池收益", "查 PRL 礦池收益", "Check PRL pool earnings", "PRL 풀 수익 조회", "PRLのプール収益を見る"]),
-  xds: l(["查 XDS 出块", "查 XDS 出塊", "Check XDS blocks", "XDS 블록 조회", "XDSのブロックを見る"]),
+  bnt: l([
+    "查 BNT 算力",
+    "查 BNT 算力",
+    "Check BNT hashrate",
+    "BNT 해시레이트 조회",
+    "BNTのハッシュレートを見る",
+  ]),
+  prl: l([
+    "查 PRL 矿池收益",
+    "查 PRL 礦池收益",
+    "Check PRL pool earnings",
+    "PRL 풀 수익 조회",
+    "PRLのプール収益を見る",
+  ]),
+  xds: l([
+    "查 XDS 出块",
+    "查 XDS 出塊",
+    "Check XDS blocks",
+    "XDS 블록 조회",
+    "XDSのブロックを見る",
+  ]),
 };
 
 export function Landing() {
@@ -512,6 +590,7 @@ export function ArticleView({
   const { locale, en } = useLocale();
   const dates = articleDates(article, locale);
   const guideCopy = learningCopy[locale];
+  const lookupCopy = diagnosticLookupCopy[locale];
   const project = article.project ?? "iota";
   const projectAction =
     project === "all"
@@ -535,6 +614,15 @@ export function ArticleView({
       <span className="eyebrow">IOTA WATCH / {article.topic[locale].toUpperCase()}</span>
       <h1>{article.title[locale]}</h1>
       <p className="article-lead">{article.summary?.[locale] ?? article.description[locale]}</p>
+      {article.lookup === "iota" && (
+        <section id="diagnostic-lookup" className="article-lookup-tool">
+          <span className="eyebrow">{lookupCopy.eyebrow}</span>
+          <h2>{lookupCopy.title}</h2>
+          <p>{lookupCopy.description}</p>
+          <IotaPublicLookupForm />
+          <small>{lookupCopy.scope}</small>
+        </section>
+      )}
       {article.decision && (
         <section className="article-decision" aria-label={article.decision.title[locale]}>
           <h2>{article.decision.title[locale]}</h2>
@@ -550,8 +638,7 @@ export function ArticleView({
               : projectPath(locale, article.project ?? "iota")
           }
         >
-          {projectAction}{" "}
-          <ArrowUpRight size={16} aria-hidden="true" />
+          {projectAction} <ArrowUpRight size={16} aria-hidden="true" />
         </a>
       </div>
       <div className="article-meta">
@@ -621,6 +708,11 @@ export function ArticleView({
           >
             <h2>{localizeValue(en ? "On this page" : "本文目录", locale)}</h2>
             <ul>
+              {article.lookup === "iota" && (
+                <li>
+                  <a href="#diagnostic-lookup">{lookupCopy.eyebrow}</a>
+                </li>
+              )}
               {sections.map((item) => (
                 <li key={item.id}>
                   <a href={`#${item.id}`}>{item.title}</a>
@@ -646,6 +738,11 @@ export function ArticleView({
           <details className="article-mobile-toc">
             <summary>{localizeValue(en ? "On this page" : "本文目录", locale)}</summary>
             <ul>
+              {article.lookup === "iota" && (
+                <li>
+                  <a href="#diagnostic-lookup">{lookupCopy.eyebrow}</a>
+                </li>
+              )}
               {sections.map((item) => (
                 <li key={item.id}>
                   <a href={`#${item.id}`}>{item.title}</a>
@@ -746,9 +843,7 @@ export function ArticleView({
           )}
           {article.sources && (
             <aside id="article-sources" className="article-sources">
-              <h2>
-                {localizeValue(en ? "Sources" : "资料来源", locale)}
-              </h2>
+              <h2>{localizeValue(en ? "Sources" : "资料来源", locale)}</h2>
               <p>
                 {article.project
                   ? guideCopy.sources

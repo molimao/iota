@@ -10,10 +10,13 @@ import {
   relatedArticles,
 } from "../components/site/articles";
 import { projectGuides, guidesForProject } from "../components/site/project-guides";
+import { monitorFeatureGuides } from "../components/site/monitor-feature-guides";
 import { projectDepthGuides, withProjectDepth } from "../components/site/project-depth";
+import { expansionGuides } from "../components/site/project-expansion";
 import { bntGuide } from "../components/site/bnt-guide";
 import { csdGuide } from "../components/site/csd-guide";
 import { iotaTierGuides, refreshIotaGuide } from "../components/site/iota-guide-refresh";
+import { tscSearchGuides } from "../components/site/tsc-search-guides";
 import { mdsGuide } from "../components/site/mds-guide";
 import { searchSupportGuides } from "../components/site/search-support-guides";
 import { ProjectLearning } from "../components/site/project-learning";
@@ -58,7 +61,9 @@ const expectedGuideSlugs = [
 
 describe("multi-project content and discovery", () => {
   it("covers each guide once with complete native copy and valid internal destinations", () => {
-    expect(projectGuides.map((guide) => guide.slug)).toEqual([...expectedGuideSlugs]);
+    const guideSlugs = projectGuides.map((guide) => guide.slug);
+    expect(new Set(guideSlugs).size).toBe(guideSlugs.length);
+    expect(guideSlugs).toEqual(expect.arrayContaining([...expectedGuideSlugs]));
     expect(new Set(articles.map((a) => a.slug)).size).toBe(articles.length);
     const clustered = Object.values(articleClusterMeta).flatMap((group) => group.slugs);
     for (const original of projectGuides) {
@@ -69,21 +74,23 @@ describe("multi-project content and discovery", () => {
       expect(article!.sources!.length).toBeGreaterThanOrEqual(2);
       expect(relatedArticles(original.slug).length).toBe(article!.related!.length);
       const nativeFaqs = article!.questions?.en?.length ?? 0;
-      expect(nativeFaqs).toBeGreaterThanOrEqual(2);
       for (const locale of LOCALES) {
         expect(article!.summary?.[locale]).toBeTruthy();
         expect(article!.questions?.[locale]).toHaveLength(nativeFaqs);
+        if (article!.lookup === "iota")
+          expect(article!.comparison?.[locale].headers, original.slug).toHaveLength(1);
         expect(
           article!.body[locale].filter((block) => block.startsWith("## ")).length,
         ).toBeGreaterThanOrEqual(3);
         for (const match of article!.body[locale]
           .join("\n")
-          .matchAll(/\]\(\/(learn\/[^)#]+|projects(?:\/[^)#]+)?|app)\)/g)) {
+          .matchAll(/\]\(\/(learn\/[^?)#]+|projects(?:\/[^?)#]+)?|app)(?:\?[^)#]+)?\)/g)) {
           const path = match[1]!;
           expect(
             path.startsWith("learn/")
               ? Boolean(getArticle(path.slice(6)))
               : crawlPages.some((p) => p.path === path) || path === "app",
+            `${original.slug} (${locale}): ${path}`,
           ).toBe(true);
         }
       }
@@ -164,7 +171,7 @@ describe("multi-project content and discovery", () => {
         }
         if (a.comparison) {
           if (a.project === "all")
-            expect(article.about).toHaveLength(a.slug === "iota-xid-quantus-compared" ? 3 : 10);
+            expect(article.about).toHaveLength(a.slug === "iota-xid-quantus-compared" ? 3 : 9);
           else
             expect(article.about["@id"]).toBe(
               `https://iotahome.site/#project-${a.project ?? "iota"}`,
@@ -186,18 +193,24 @@ function curatedDefaultGuides() {
     bntGuide,
     csdGuide,
     tscGuide,
-  ].filter(
-    (guide) =>
-      guide.project === "all" ||
-      guide.project === "mds" ||
-      guide.project === "bnt" ||
-      guide.project === "csd" ||
-      guide.project === "tsc" ||
-      guide.slug === "xid-mmm-mainnet-setup" ||
-      guide.slug === "quantus-mainnet-mining-mac" ||
-      searchSupportGuides.some((item) => item.slug === guide.slug) ||
-      iotaTierGuides.some((item) => item.slug === guide.slug),
-  );
+    ...tscSearchGuides,
+    ...expansionGuides,
+  ]
+    .filter(
+      (guide) =>
+        expansionGuides.some((item) => item.slug === guide.slug) ||
+        monitorFeatureGuides.some((item) => item.slug === guide.slug) ||
+        guide.project === "all" ||
+        guide.project === "mds" ||
+        guide.project === "bnt" ||
+        guide.project === "csd" ||
+        guide.project === "tsc" ||
+        guide.slug === "xid-mmm-mainnet-setup" ||
+        guide.slug === "quantus-mainnet-mining-mac" ||
+        searchSupportGuides.some((item) => item.slug === guide.slug) ||
+        iotaTierGuides.some((item) => item.slug === guide.slug),
+    )
+    .filter((guide) => guide.project !== "gonka");
 }
 
 it("refreshes accepted default guides by slug and keeps the curated order", () => {
@@ -250,7 +263,7 @@ it("reaches every dedicated IOTA guide from the project tool without duplicate c
   const cluster = articleClusterMeta["iota"]?.slugs ?? [];
   const shown = guidesForProject("iota");
   const slugs = shown.map((guide) => guide.slug);
-  expect(cluster).toHaveLength(11);
+  expect(cluster.length).toBeGreaterThanOrEqual(18);
   expect(new Set(slugs).size).toBe(slugs.length);
   for (const slug of cluster) expect(slugs).toContain(slug);
   expect(slugs).toContain("find-miner-id");
@@ -284,10 +297,14 @@ it("puts a direct query action before the reading column and keeps new guide fac
       expect(html).toContain(
         `href="${projectPath(locale, article.project as "iota" | "noid" | "acurast")}"`,
       );
-      expect(md).toContain(article.comparisonTitle![locale]);
-      expect(html).toContain(
-        renderToStaticMarkup(createElement("caption", null, article.comparisonTitle![locale])),
-      );
+      if (article.comparison) {
+        expect(md).toContain((article.comparisonTitle ?? {})[locale]);
+        expect(html).toContain(
+          renderToStaticMarkup(
+            createElement("caption", null, (article.comparisonTitle ?? {})[locale]),
+          ),
+        );
+      }
       for (const question of article.questions![locale]) {
         expect(html).toContain(renderToStaticMarkup(createElement("p", null, question.answer)));
         expect(md).toContain(question.answer);

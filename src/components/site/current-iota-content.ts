@@ -31,6 +31,13 @@ const historyNote = l([
   "아래 과거 증거 스크린샷의 오늘 표시는 당시 장부 필드 확인용으로 보존됩니다. 현재 카드·메일은 위 전날 기준이며 과거 화면은 현재 UI가 아닙니다.",
   "下の日時付き証拠画像には当時の今日表示を保存しています。原台帳項目の確認用であり、現行カードとメールは上の前日基準です。過去画像は現在のUIではありません。",
 ]);
+const nextSteps = l([
+  "[IOTA Train at Home 入门](/learn/start-iota-train-at-home) · [Mac Agent](/learn/iota-training-stopped-auto-recovery)",
+  "[IOTA Train at Home 入門](/learn/start-iota-train-at-home) · [Mac Agent](/learn/iota-training-stopped-auto-recovery)",
+  "[Start with IOTA Train at Home](/learn/start-iota-train-at-home) · [Set up the Mac Agent](/learn/iota-training-stopped-auto-recovery)",
+  "[IOTA Train at Home 시작하기](/learn/start-iota-train-at-home) · [Mac Agent 설정](/learn/iota-training-stopped-auto-recovery)",
+  "[IOTA Train at Homeを始める](/learn/start-iota-train-at-home) · [Mac Agentの設定](/learn/iota-training-stopped-auto-recovery)",
+]);
 
 // Keep published answers aligned with product changes, including all five editions.
 export function currentIotaContent(article: Article): Article {
@@ -52,7 +59,7 @@ export function currentIotaContent(article: Article): Article {
             facts.day[locale],
             facts.totals[locale],
             limits[locale],
-            "[IOTA Train at Home](/learn/start-iota-train-at-home) · [Mac Agent](/learn/iota-training-stopped-auto-recovery)",
+            nextSteps[locale],
           ],
         ]),
       ) as Article["body"],

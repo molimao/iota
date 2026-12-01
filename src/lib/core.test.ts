@@ -472,6 +472,87 @@ describe("crawl assets for GSC", () => {
       });
       expect(result.notes.map((note) => note.code)).toEqual(["earnings_stale"]);
     });
+
+    it("puts a fresh local registration failure ahead of a generic official status", () => {
+      const now = Date.now();
+      const result = diagnoseDevice({
+        status: "not_found",
+        miner: null,
+        earnings: null,
+        earningsUsable: false,
+        now,
+        agent: {
+          deviceId: "device",
+          lastSeen: new Date(now).toISOString(),
+          snapshot: {
+            appRunning: true,
+            workerRunning: true,
+            reason: {
+              code: "registration_failed",
+              observedAt: new Date(now - 30_000).toISOString(),
+            },
+          },
+          logsEnabled: false,
+          recoveryEnabled: false,
+          pending: null,
+          latestCommand: null,
+        },
+      });
+      expect(result.primary.code).toBe("registration_failed");
+      expect(result.primary.slug).toBe("iota-registration-failed");
+      expect(result.tone).toBe("warn");
+    });
+
+    it("reports a stopped worker without treating a pending regression as a machine fault", () => {
+      const now = Date.now();
+      const result = diagnoseDevice({
+        status: "refresh_interrupted",
+        miner: null,
+        earnings: null,
+        earningsUsable: false,
+        now,
+        agent: {
+          deviceId: "device",
+          lastSeen: new Date(now).toISOString(),
+          snapshot: { appRunning: true, workerRunning: false },
+          logsEnabled: false,
+          recoveryEnabled: false,
+          pending: null,
+          latestCommand: null,
+        },
+      });
+      expect(result.primary.code).toBe("worker_stopped");
+      expect(result.tone).toBe("warn");
+    });
+
+    it("keeps a normal local queue informational rather than calling it a failure", () => {
+      const now = Date.now();
+      const result = diagnoseDevice({
+        status: "not_found",
+        miner: null,
+        earnings: null,
+        earningsUsable: false,
+        now,
+        agent: {
+          deviceId: "device",
+          lastSeen: new Date(now).toISOString(),
+          snapshot: {
+            appRunning: true,
+            workerRunning: true,
+            queue: {
+              position: 235,
+              observedAt: new Date(now - 30_000).toISOString(),
+            },
+          },
+          logsEnabled: false,
+          recoveryEnabled: false,
+          pending: null,
+          latestCommand: null,
+        },
+      });
+      expect(result.primary.code).toBe("agent_queued");
+      expect(result.tone).toBe("info");
+    });
   });
 
   it("reads the Google display name instead of only the user id", () => {

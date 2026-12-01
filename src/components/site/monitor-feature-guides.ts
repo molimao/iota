@@ -3,12 +3,18 @@ import type { Article } from "./articles";
 
 const published = "2026-11-24";
 
-export const monitorFeatureGuides: Article[] = [
+const monitorFeatureGuideDrafts = [
   {
     slug: "quantus-qtc-pool-monitor",
     project: "quantus",
     published,
-    topic: l(["矿池与 Worker", "礦池與 Worker", "Pools and workers", "채굴 풀과 워커", "プールとワーカー"]),
+    topic: l([
+      "矿池与 Worker",
+      "礦池與 Worker",
+      "Pools and workers",
+      "채굴 풀과 워커",
+      "プールとワーカー",
+    ]),
     title: l([
       "Quantus QTC 矿池怎么查？2Miners 与 Kryptex 使用指南",
       "Quantus QTC 礦池怎麼查？2Miners 與 Kryptex 使用指南",
@@ -22,6 +28,66 @@ export const monitorFeatureGuides: Article[] = [
       "Look up Quantus workers, balances and payouts by mainnet address. Compare pool time windows and save each account by pool.",
       "Quantus 메인넷 주소로 워커, 잔액과 지급 내역을 조회합니다. 집계 기간을 확인하고 풀별로 주소를 저장하세요.",
       "Quantusメインネットのアドレスでワーカー、残高、支払いを確認します。集計期間を比べてプールごとに保存できます。",
+    ]),
+    questions: l([
+      [
+        {
+          question: "2Miners 和 Kryptex 的收益为什么不同？",
+          answer:
+            "两边统计的时间窗口不同。2Miners 显示最近 24 小时，Kryptex 的当日数据按 UTC 计算，先对齐时间范围再比较。",
+        },
+        {
+          question: "矿池余额是不是已经到钱包？",
+          answer: "不是。余额是矿池账上尚未支付的金额，真正到账要看最近付款记录和主网交易。",
+        },
+      ],
+      [
+        {
+          question: "2Miners 和 Kryptex 的收益為什麼不同？",
+          answer:
+            "兩邊統計的時間範圍不同。2Miners 顯示最近 24 小時，Kryptex 的當日資料按 UTC 計算，先對齊時間再比較。",
+        },
+        {
+          question: "礦池餘額是不是已經到錢包？",
+          answer: "不是。餘額是礦池尚未支付的數量，實際到帳要看最近付款紀錄和主網交易。",
+        },
+      ],
+      [
+        {
+          question: "Why do 2Miners and Kryptex show different rewards?",
+          answer:
+            "They use different time windows. 2Miners shows the latest 24 hours, while Kryptex counts the current UTC day. Align the period before comparing them.",
+        },
+        {
+          question: "Does the pool balance mean the coins are already in my wallet?",
+          answer:
+            "No. A pool balance is still unpaid at the pool. Check recent payouts and the mainnet transaction to confirm receipt.",
+        },
+      ],
+      [
+        {
+          question: "2Miners와 Kryptex의 보상이 다른 이유는 무엇인가요?",
+          answer:
+            "집계 기간이 다릅니다. 2Miners는 최근 24시간을, Kryptex는 UTC 기준 오늘을 표시하므로 기간을 맞춘 뒤 비교해야 합니다.",
+        },
+        {
+          question: "풀 잔액은 이미 지갑에 들어온 금액인가요?",
+          answer:
+            "아닙니다. 풀에 아직 지급되지 않은 금액이므로 최근 지급 내역과 메인넷 거래로 실제 수령 여부를 확인해야 합니다.",
+        },
+      ],
+      [
+        {
+          question: "2MinersとKryptexで報酬が違うのはなぜですか？",
+          answer:
+            "集計期間が異なります。2Minersは直近24時間、KryptexはUTCの当日分を表示するため、期間を揃えてから比べます。",
+        },
+        {
+          question: "プール残高はもうウォレットに入っていますか？",
+          answer:
+            "いいえ。プールがまだ支払っていない残高です。最近の支払いとメインネットの取引で着金を確認します。",
+        },
+      ],
     ]),
     sources: [
       { name: "2Miners Quantus Pool FAQ", url: "https://qtc.2miners.com/faq" },
@@ -77,7 +143,13 @@ export const monitorFeatureGuides: Article[] = [
     slug: "pearl-nock-luckypool-rewards",
     project: "prl",
     published,
-    topic: l(["双挖收益", "雙挖收益", "Merge-mining rewards", "병합 채굴 보상", "マージマイニング報酬"]),
+    topic: l([
+      "双挖收益",
+      "雙挖收益",
+      "Merge-mining rewards",
+      "병합 채굴 보상",
+      "マージマイニング報酬",
+    ]),
     title: l([
       "LuckyPool Pearl + NOCK 双挖收益怎么查",
       "LuckyPool Pearl + NOCK 雙挖收益怎麼查",
@@ -91,6 +163,66 @@ export const monitorFeatureGuides: Article[] = [
       "Use the native addresses for LuckyPool’s two ledgers. Verify the last 24 hours, unpaid balances and payments for each coin.",
       "LuckyPool의 두 기본 주소로 PRL과 NOCK의 최근 24시간 보상, 잔액과 지급을 각각 확인하세요.",
       "LuckyPoolの二つのネイティブアドレスで、PRLとNOCKの直近24時間報酬、残高、支払いを照合します。",
+    ]),
+    questions: l([
+      [
+        {
+          question: "为什么 PRL 有数据，NOCK 查不到？",
+          answer:
+            "先确认矿工连接的是 LuckyPool、软件确实支持 Nockchain 双挖，并核对配置中的 NOCK 原生地址。PRL 有记录不代表 NOCK 也已正确提交。",
+        },
+        {
+          question: "PRL 和 NOCK 的数量能直接相加吗？",
+          answer: "不能。两种币的单价和单位不同，应分别查看数量、余额和已支付金额。",
+        },
+      ],
+      [
+        {
+          question: "為什麼有 PRL 資料，卻查不到 NOCK？",
+          answer:
+            "先確認礦工連接 LuckyPool、軟體支援 Nockchain 雙挖，並核對設定中的 NOCK 原生地址。有 PRL 紀錄不代表 NOCK 也已正確提交。",
+        },
+        {
+          question: "PRL 和 NOCK 的數量能直接相加嗎？",
+          answer: "不能。兩種幣的單位和價格不同，應分別查看數量、餘額和已付款。",
+        },
+      ],
+      [
+        {
+          question: "Why does PRL appear while NOCK is missing?",
+          answer:
+            "Check that the miner is connected to LuckyPool, supports Nockchain merge mining and uses the correct native NOCK address. PRL records do not prove NOCK was submitted.",
+        },
+        {
+          question: "Can I add PRL and NOCK together?",
+          answer:
+            "No. They are different currencies with different units and prices. Review each coin’s amount, balance and payouts separately.",
+        },
+      ],
+      [
+        {
+          question: "PRL은 보이는데 NOCK이 없는 이유는 무엇인가요?",
+          answer:
+            "LuckyPool 연결, Nockchain 병합 채굴 지원 여부와 올바른 기본 NOCK 주소를 확인하세요. PRL 기록만으로 NOCK 제출이 정상이라는 뜻은 아닙니다.",
+        },
+        {
+          question: "PRL과 NOCK 수량을 합칠 수 있나요?",
+          answer:
+            "아니요. 단위와 가격이 다른 통화입니다. 각 코인의 수량, 잔액과 지급 내역을 따로 확인하세요.",
+        },
+      ],
+      [
+        {
+          question: "PRLはあるのにNOCKが見つからないのはなぜですか？",
+          answer:
+            "LuckyPoolへの接続、Nockchainマージマイニングの対応、正しいネイティブNOCKアドレスを確認します。PRLの記録だけではNOCKも正常に送信されたとは言えません。",
+        },
+        {
+          question: "PRLとNOCKの数量を足せますか？",
+          answer:
+            "いいえ。単位と価格が異なる通貨です。数量、残高、支払いをコインごとに確認します。",
+        },
+      ],
     ]),
     sources: [
       { name: "LuckyPool Pearl and Nock Setup", url: "https://pearl.luckypool.io/how-to-mine" },
@@ -159,8 +291,77 @@ export const monitorFeatureGuides: Article[] = [
       "로그인 전에 IOTA 학습과 보상을 조회하세요. Google 로그인으로 저장한 뒤 확인 필요 필터와 타임라인을 사용합니다.",
       "ログインせずにIOTAの学習と報酬を確認。Googleログインで保存し、「要対応」とタイムラインで中断を確認します。",
     ]),
+    questions: l([
+      [
+        {
+          question: "免登录查完再登录，会重复添加设备吗？",
+          answer:
+            "不会按设计重复添加。登录回来后应自动保存刚才查询的设备；如果该 Miner ID 已在清单中，会打开现有设备。",
+        },
+        {
+          question: "显示「尚未找到」就是设备坏了吗？",
+          answer:
+            "不是。先核对完整 Miner ID 和官方当前训练名单；部分名单读取失败时应显示待确认，也不能当成设备故障。",
+        },
+      ],
+      [
+        {
+          question: "免登入查完再登入，會重複新增裝置嗎？",
+          answer:
+            "依設計不會重複。登入回來後會儲存剛才查詢的裝置；若 Miner ID 已在清單中，會開啟現有裝置。",
+        },
+        {
+          question: "顯示「尚未找到」就是裝置故障嗎？",
+          answer:
+            "不是。先核對完整 Miner ID 和官方目前名單；部分名單讀取失敗時應顯示待確認，不能當成裝置故障。",
+        },
+      ],
+      [
+        {
+          question: "Will signing in add the same device twice?",
+          answer:
+            "The flow is designed to avoid duplicates. After sign-in, it saves the device you just checked or opens the existing entry for that Miner ID.",
+        },
+        {
+          question: "Does Not found mean the device is broken?",
+          answer:
+            "No. First check the full Miner ID against the current official roster. If some rosters could not be read, the result stays unknown instead of blaming the device.",
+        },
+      ],
+      [
+        {
+          question: "로그인하지 않고 조회한 뒤 로그인하면 기기가 중복 추가되나요?",
+          answer:
+            "중복되지 않도록 설계되었습니다. 로그인 후 방금 조회한 기기를 저장하거나 같은 Miner ID의 기존 항목을 엽니다.",
+        },
+        {
+          question: "찾을 수 없음은 기기 고장인가요?",
+          answer:
+            "아닙니다. 전체 Miner ID와 공식 현재 명단을 먼저 확인하세요. 일부 명단을 읽지 못하면 기기 고장이 아니라 확인 대기로 표시됩니다.",
+        },
+      ],
+      [
+        {
+          question: "ログインせずに照会した端末が重複して追加されますか？",
+          answer:
+            "重複しない設計です。ログイン後は直前に照会した端末を保存するか、同じMiner IDの既存項目を開きます。",
+        },
+        {
+          question: "「見つからない」は端末の故障ですか？",
+          answer:
+            "違います。完全なMiner IDと公式の現在の一覧を先に確認します。一部の一覧を取得できない場合は故障ではなく確認待ちになります。",
+        },
+      ],
+    ]),
     sources: [
-      { name: "Macrocosmos Train at Home User Guide", url: "https://docs.macrocosmos.ai/product-and-services/tah/tah-user-guide" },
+      {
+        name: "Macrocosmos Train at Home User Guide",
+        url: "https://docs.macrocosmos.ai/product-and-services/tah/tah-user-guide",
+      },
+      {
+        name: "Macrocosmos Train at Home FAQ",
+        url: "https://docs.macrocosmos.ai/product-and-services/tah/faqs",
+      },
     ],
     related: ["find-miner-id", "iota-queue-and-zero-throughput", "iota-bnt-xds-idle-mining"],
     body: l([
@@ -211,7 +412,13 @@ export const monitorFeatureGuides: Article[] = [
     project: "iota",
     subjects: ["iota", "bnt", "xds"],
     published,
-    topic: l(["自动闲时挖矿", "自動閒時挖礦", "Automatic idle mining", "자동 유휴 채굴", "自動アイドル採掘"]),
+    topic: l([
+      "自动闲时挖矿",
+      "自動閒時挖礦",
+      "Automatic idle mining",
+      "자동 유휴 채굴",
+      "自動アイドル採掘",
+    ]),
     title: l([
       "IOTA 等待训练时怎么挖 BNT 和 XDS？闲时挖矿与线程设置",
       "IOTA 等待訓練時怎麼挖 BNT 和 XDS？閒時挖礦與執行緒設定",
@@ -226,8 +433,70 @@ export const monitorFeatureGuides: Article[] = [
       "IOTA 프로젝트에서 Pro 자동 유휴 채굴을 설정하세요. 기기별로 BNT와 XDS를 각각 끄거나 스레드 1~8개를 선택할 수 있습니다.",
       "IOTAページでProの自動アイドル採掘を設定します。端末ごとにBNTとXDSを個別にオフ、または1〜8スレッドにできます。",
     ]),
+    questions: l([
+      [
+        {
+          question: "IOTA 有训练任务时，还会继续挖 BNT 和 XDS 吗？",
+          answer:
+            "IOTA 训练优先。轮到训练时，Agent 应停止闲时矿工；确认状态时同时看 IOTA、BNT 和 XDS 三处，不能只看进程是否启动。",
+        },
+        {
+          question: "每台设备的 BNT 和 XDS 线程可以不同吗？",
+          answer: "可以。每台设备可分别设置 BNT 与 XDS 的线程数，也可单独关闭其中一项。",
+        },
+      ],
+      [
+        {
+          question: "IOTA 有訓練任務時，還會繼續挖 BNT 和 XDS 嗎？",
+          answer:
+            "IOTA 訓練優先。輪到訓練時，Agent 應停止閒時礦工；確認時要一起看 IOTA、BNT 和 XDS，不能只看程序是否啟動。",
+        },
+        {
+          question: "每台裝置的 BNT 和 XDS 執行緒可以不同嗎？",
+          answer: "可以。每台裝置能分別設定 BNT 與 XDS 的執行緒，也可單獨關閉其中一項。",
+        },
+      ],
+      [
+        {
+          question: "Do BNT and XDS keep mining when IOTA has work?",
+          answer:
+            "IOTA training takes priority. The Agent should stop idle miners when training work arrives. Check IOTA, BNT and XDS status, not only whether a process started.",
+        },
+        {
+          question: "Can each device use different thread counts?",
+          answer:
+            "Yes. Each device can set its own BNT and XDS thread counts, and either miner can be switched off independently.",
+        },
+      ],
+      [
+        {
+          question: "IOTA 학습 작업이 오면 BNT와 XDS도 계속 채굴하나요?",
+          answer:
+            "IOTA 학습이 우선입니다. 작업이 오면 Agent가 유휴 채굴기를 중지해야 합니다. 프로세스 실행 여부만 보지 말고 IOTA, BNT와 XDS 상태를 함께 확인하세요.",
+        },
+        {
+          question: "기기마다 스레드 수를 다르게 설정할 수 있나요?",
+          answer: "네. 각 기기에서 BNT와 XDS 스레드 수를 따로 정하고 각각 끌 수 있습니다.",
+        },
+      ],
+      [
+        {
+          question: "IOTAの学習があるときもBNTとXDSを採掘しますか？",
+          answer:
+            "IOTAの学習が優先されます。作業が来たらAgentはアイドル採掘を停止します。プロセスの起動だけでなく、IOTA、BNT、XDSの状態をまとめて確認します。",
+        },
+        {
+          question: "端末ごとにスレッド数を変えられますか？",
+          answer:
+            "はい。端末ごとにBNTとXDSのスレッド数を別々に設定でき、どちらか一方だけをオフにもできます。",
+        },
+      ],
+    ]),
     sources: [
-      { name: "IOTA Watch Agent", url: "https://github.com/molimao/iota/tree/main/scripts/device-agent" },
+      {
+        name: "IOTA Watch Agent",
+        url: "https://github.com/molimao/iota/tree/main/scripts/device-agent",
+      },
       { name: "Seine Miner", url: "https://github.com/zpalmtree/seine" },
     ],
     related: ["iota-miner-id-lookup-and-save", "blocknet-bnt-monitor-guide"],
@@ -274,4 +543,9 @@ export const monitorFeatureGuides: Article[] = [
       ],
     ]),
   },
-];
+] satisfies Article[];
+
+export const monitorFeatureGuides: Article[] = monitorFeatureGuideDrafts.map((guide) => ({
+  ...guide,
+  summary: guide.description,
+}));

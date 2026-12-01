@@ -988,5 +988,9 @@
   "Sign in to sync devices across browsers. Free: 5 devices per project. Pro: 100 per project.": "로그인하면 브라우저 간에 기기를 동기화할 수 있습니다. 무료는 프로젝트당 3대, Pro는 프로젝트당 100대입니다.",
   "Sign in to sync devices across browsers. Free: 3 devices per project. Pro: 50 per project.": "로그인하면 브라우저 간에 기기를 동기화할 수 있습니다. 무료는 프로젝트당 3대, Pro는 프로젝트당 100대입니다.",
   "Sign in to sync devices across browsers. Free: 3 devices per project. Pro: 100 per project.": "로그인하면 브라우저 간에 기기를 동기화할 수 있습니다. 무료는 프로젝트당 3대, Pro는 프로젝트당 100대입니다.",
-  "To look up devices, the browser sends public Miner IDs to this site’s read-only service. The service requests public telemetry and reward records from iota-web.api.macrocosmos.ai. Quantus lookups send public reward addresses to sqm.quantus.com; XID and fly.ai use public explorer and monthly records. Local list storage does not mean IDs never leave the browser.": "기기를 조회할 때 브라우저는 공개 Miner ID를 이 사이트의 읽기 전용 서비스로 전송합니다. 서비스는 iota-web.api.macrocosmos.ai에서 공개 상태와 보상 기록을 요청합니다. Quantus 조회는 공개 보상 주소를 sqm.quantus.com으로 전송하며 XID와 fly.ai는 공개 탐색기와 월별 기록을 사용합니다. 목록을 로컬에 저장하더라도 ID가 브라우저 밖으로 전송되지 않는다는 뜻은 아닙니다."
+  "To look up devices, the browser sends public Miner IDs to this site’s read-only service. The service requests public telemetry and reward records from iota-web.api.macrocosmos.ai. Quantus lookups send public reward addresses to sqm.quantus.com; XID and fly.ai use public explorer and monthly records. Local list storage does not mean IDs never leave the browser.": "기기를 조회할 때 브라우저는 공개 Miner ID를 이 사이트의 읽기 전용 서비스로 전송합니다. 서비스는 iota-web.api.macrocosmos.ai에서 공개 상태와 보상 기록을 요청합니다. Quantus 조회는 공개 보상 주소를 sqm.quantus.com으로 전송하며 XID와 fly.ai는 공개 탐색기와 월별 기록을 사용합니다. 목록을 로컬에 저장하더라도 ID가 브라우저 밖으로 전송되지 않는다는 뜻은 아닙니다.",
+  "Need help with a field or status?": "화면의 항목이나 상태가 이해되지 않나요?",
+  "The guide explains what each field means and how to check the underlying records.": "사용 안내에서 각 항목의 의미와 원본 기록을 확인하는 방법을 설명합니다.",
+  "Sources": "자료 출처",
+  "Official project links are listed below.": "아래 링크는 프로젝트 공식 자료입니다."
 }

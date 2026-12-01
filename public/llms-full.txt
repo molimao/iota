@@ -641,6 +641,31 @@ Explore IOTA, Blocknet BNT, Pearl PRL, Monero XMR, Quantus, RVN, ERG and ETHW in
 - [TensorCash address not found, missing workers or stale data (en)](https://iotahome.site/en/learn/tsc-address-data-troubleshooting)
 - [TensorCash 주소 조회 실패·워커 누락·오래된 데이터 해결 (ko)](https://iotahome.site/ko/learn/tsc-address-data-troubleshooting)
 - [TensorCashアドレス未検出・ワーカー欠損・更新遅延の確認 (ja)](https://iotahome.site/ja/learn/tsc-address-data-troubleshooting)
+- [IOTA 显示在线，却一直没收益？先别急着重启 (zh)](https://iotahome.site/zh/learn/iota-online-no-rewards-diagnosis)
+- [IOTA 顯示在線，卻一直沒收益？先別急著重啟 (zh-TW)](https://iotahome.site/zh-TW/learn/iota-online-no-rewards-diagnosis)
+- [IOTA says online but rewards stay at zero: check this before restarting (en)](https://iotahome.site/en/learn/iota-online-no-rewards-diagnosis)
+- [IOTA는 온라인인데 보상이 계속 0인가요? 재시작 전에 이것부터 확인하세요 (ko)](https://iotahome.site/ko/learn/iota-online-no-rewards-diagnosis)
+- [IOTAはオンラインなのに報酬が0のまま？再起動の前に確認したいこと (ja)](https://iotahome.site/ja/learn/iota-online-no-rewards-diagnosis)
+- [IOTA 提示注册已过期，收益停了？先看它有没有自己恢复 (zh)](https://iotahome.site/zh/learn/iota-registration-expired)
+- [IOTA 提示註冊已過期，收益停了？先看它有沒有自己恢復 (zh-TW)](https://iotahome.site/zh-TW/learn/iota-registration-expired)
+- [IOTA says your registration expired. Give it a chance to recover (en)](https://iotahome.site/en/learn/iota-registration-expired)
+- [IOTA 등록 만료가 떴나요? 스스로 복구되는지 먼저 확인하세요 (ko)](https://iotahome.site/ko/learn/iota-registration-expired)
+- [IOTAで「登録期限切れ」と出た？まず自然に復帰するか確認 (ja)](https://iotahome.site/ja/learn/iota-registration-expired)
+- [IOTA 一直提示注册失败？先查这几处，别急着重装 (zh)](https://iotahome.site/zh/learn/iota-registration-failed)
+- [IOTA 一直提示註冊失敗？先查這幾處，別急著重裝 (zh-TW)](https://iotahome.site/zh-TW/learn/iota-registration-failed)
+- [IOTA registration keeps failing? Check these before reinstalling (en)](https://iotahome.site/en/learn/iota-registration-failed)
+- [IOTA 등록 실패가 계속되나요? 재설치 전에 이것부터 확인하세요 (ko)](https://iotahome.site/ko/learn/iota-registration-failed)
+- [IOTAの登録失敗が続く？再インストール前に確認したいこと (ja)](https://iotahome.site/ja/learn/iota-registration-failed)
+- [IOTA 一直排队不动，是卡住了吗？先看这三个状态 (zh)](https://iotahome.site/zh/learn/iota-queue-not-moving)
+- [IOTA 一直排隊不動，是卡住了嗎？先看這三個狀態 (zh-TW)](https://iotahome.site/zh-TW/learn/iota-queue-not-moving)
+- [IOTA queue is not moving. Is it stuck? Start with these three checks (en)](https://iotahome.site/en/learn/iota-queue-not-moving)
+- [IOTA 대기 순번이 계속 그대로인가요? 이 세 가지부터 확인하세요 (ko)](https://iotahome.site/ko/learn/iota-queue-not-moving)
+- [IOTAの待機順位が動かない。止まった？まず3つを確認 (ja)](https://iotahome.site/ja/learn/iota-queue-not-moving)
+- [IOTA 一直显示 initializing，要等多久？ (zh)](https://iotahome.site/zh/learn/iota-stuck-initializing)
+- [IOTA 一直顯示 initializing，要等多久？ (zh-TW)](https://iotahome.site/zh-TW/learn/iota-stuck-initializing)
+- [IOTA is stuck on initializing. How long should you wait? (en)](https://iotahome.site/en/learn/iota-stuck-initializing)
+- [IOTA가 계속 initializing이면 얼마나 기다려야 하나요? (ko)](https://iotahome.site/ko/learn/iota-stuck-initializing)
+- [IOTAがinitializingのまま。いつまで待つ？ (ja)](https://iotahome.site/ja/learn/iota-stuck-initializing)
 - [Acurast 换手机后，同一管理者的奖励会重复吗？ (zh)](https://iotahome.site/zh/learn/acurast-phone-replacement-shared-manager)
 - [Acurast 換手機後，同管理者獎勵會重複嗎？ (zh-TW)](https://iotahome.site/zh-TW/learn/acurast-phone-replacement-shared-manager)
 - [Acurast phone replacement and shared manager rewards (en)](https://iotahome.site/en/learn/acurast-phone-replacement-shared-manager)
@@ -2273,7 +2298,7 @@ IOTA Watch 是独立的多项目监控工具，以 Macrocosmos IOTA Train at Hom
 
 本站不是项目官方服务，不托管资金、不签名交易，不保证任务分配、等待时长或收益。未配对 Agent 时不能控制本机；其他项目的账户指标和钱包统计不等于单机实际收益。
 
-[IOTA Train at Home](https://iotahome.site/zh/learn/start-iota-train-at-home) · [Mac Agent](https://iotahome.site/zh/learn/iota-training-stopped-auto-recovery)
+[IOTA Train at Home 入门](https://iotahome.site/zh/learn/start-iota-train-at-home) · [Mac Agent](https://iotahome.site/zh/learn/iota-training-stopped-auto-recovery)
 
 ## 常见问题
 
@@ -2309,7 +2334,7 @@ IOTA Watch 是以 Macrocosmos IOTA Train at Home 為核心的獨立多專案監�
 
 本站並非官方服務，不託管資金、不簽名交易、不保證任務、等待時長或收益。未配對 Agent 不能控制本機；其他專案帳戶或錢包指標不等於單機收益。
 
-[IOTA Train at Home](https://iotahome.site/zh-TW/learn/start-iota-train-at-home) · [Mac Agent](https://iotahome.site/zh-TW/learn/iota-training-stopped-auto-recovery)
+[IOTA Train at Home 入門](https://iotahome.site/zh-TW/learn/start-iota-train-at-home) · [Mac Agent](https://iotahome.site/zh-TW/learn/iota-training-stopped-auto-recovery)
 
 ## 常見問題
 
@@ -2345,7 +2370,7 @@ Lifetime uses official Total Earned without adding Total Paid again. USD is a ma
 
 This is not an official project service. It does not custody funds, sign transactions or guarantee task allocation, wait times or returns. Unpaired Macs cannot be controlled. Account and wallet statistics from other projects do not establish individual-machine earnings.
 
-[IOTA Train at Home](https://iotahome.site/en/learn/start-iota-train-at-home) · [Mac Agent](https://iotahome.site/en/learn/iota-training-stopped-auto-recovery)
+[Start with IOTA Train at Home](https://iotahome.site/en/learn/start-iota-train-at-home) · [Set up the Mac Agent](https://iotahome.site/en/learn/iota-training-stopped-auto-recovery)
 
 ## Common questions
 
@@ -2381,7 +2406,7 @@ IOTA Watch의 어제 보상은 다음 날 정산 기록을 UTC+8 기준 전날�
 
 공식 프로젝트 서비스가 아니며 자금 보관·거래 서명·작업 배정·대기 시간·수익 보장을 하지 않습니다. 연결되지 않은 Mac을 제어하지 못하며 다른 프로젝트의 계정·지갑 통계가 개별 기기 수입을 증명하지 않습니다.
 
-[IOTA Train at Home](https://iotahome.site/ko/learn/start-iota-train-at-home) · [Mac Agent](https://iotahome.site/ko/learn/iota-training-stopped-auto-recovery)
+[IOTA Train at Home 시작하기](https://iotahome.site/ko/learn/start-iota-train-at-home) · [Mac Agent 설정](https://iotahome.site/ko/learn/iota-training-stopped-auto-recovery)
 
 ## 자주 묻는 질문
 
@@ -2417,7 +2442,7 @@ IOTA WatchはMacrocosmos IOTA Train at Homeを中心とした独立マルチプ�
 
 公式サービスではなく、資金保管・取引署名・タスク配分・待ち時間・収益の保証はしません。未ペアリングのMacは制御できず、他プロジェクトのアカウントやウォレット統計は1台の収益を証明しません。
 
-[IOTA Train at Home](https://iotahome.site/ja/learn/start-iota-train-at-home) · [Mac Agent](https://iotahome.site/ja/learn/iota-training-stopped-auto-recovery)
+[IOTA Train at Homeを始める](https://iotahome.site/ja/learn/start-iota-train-at-home) · [Mac Agentの設定](https://iotahome.site/ja/learn/iota-training-stopped-auto-recovery)
 
 ## よくある質問
 
@@ -8071,6 +8096,10 @@ Updated: 2026-10-24
 Published: 2026-11-24
 Updated: 2026-11-24
 
+## 先看结论
+
+用 Quantus 主网公开地址查 2Miners 或 Kryptex 的 Worker、余额与付款，核对时间窗口并按矿池保存。
+
 ## 先找对矿池
 
 打开 [Quantus 监控](https://iotahome.site/zh/projects/quantus)，按挖矿软件里的矿池选择 [2Miners](https://iotahome.site/zh/projects/quantus?pool=2miners) 或 [Kryptex](https://iotahome.site/zh/projects/quantus?pool=kryptex)。填 Quantus 主网公开收款地址，Worker 名称单独在查询结果里核对。也可以切到「链上记录」查看主网地址的区块奖励。
@@ -8083,9 +8112,23 @@ Updated: 2026-11-24
 
 登录后，可在对应矿池保存地址，再把各 Worker 关联到已配对的设备。算力和状态按 Worker 显示，奖励和余额按矿池钱包统计。同一个钱包在 2Miners 与 Kryptex 的账目分别保存。
 
+## 常见问题
+
+### 2Miners 和 Kryptex 的收益为什么不同？
+
+两边统计的时间窗口不同。2Miners 显示最近 24 小时，Kryptex 的当日数据按 UTC 计算，先对齐时间范围再比较。
+
+### 矿池余额是不是已经到钱包？
+
+不是。余额是矿池账上尚未支付的金额，真正到账要看最近付款记录和主网交易。
+
 ### Quantus QTC 礦池怎麼查？2Miners 與 Kryptex 使用指南 (zh-TW)
 Published: 2026-11-24
 Updated: 2026-11-24
+
+## 先看結論
+
+用 Quantus 主網公開地址查 2Miners 或 Kryptex 的 Worker、餘額與付款，核對時間窗口並按礦池儲存。
 
 ## 先選對礦池
 
@@ -8099,9 +8142,23 @@ Updated: 2026-11-24
 
 登入後可在對應礦池儲存地址，再將各 Worker 關聯到已配對的裝置。算力與狀態依 Worker 顯示，獎勵與餘額依礦池錢包統計。同一錢包在兩個礦池的紀錄分開儲存。
 
+## 常見問題
+
+### 2Miners 和 Kryptex 的收益為什麼不同？
+
+兩邊統計的時間範圍不同。2Miners 顯示最近 24 小時，Kryptex 的當日資料按 UTC 計算，先對齊時間再比較。
+
+### 礦池餘額是不是已經到錢包？
+
+不是。餘額是礦池尚未支付的數量，實際到帳要看最近付款紀錄和主網交易。
+
 ### How to check Quantus QTC on 2Miners and Kryptex (en)
 Published: 2026-11-24
 Updated: 2026-11-24
+
+## At a glance
+
+Look up Quantus workers, balances and payouts by mainnet address. Compare pool time windows and save each account by pool.
 
 ## Start with the pool in your miner
 
@@ -8115,9 +8172,23 @@ Open the [Quantus monitor](https://iotahome.site/en/projects/quantus) and choose
 
 Sign in and save the address under the chosen pool. Link each worker to its paired device to find that rig from My devices. Hashrate and status belong to the worker. Rewards and balances belong to the wallet at that pool.
 
+## Common questions
+
+### Why do 2Miners and Kryptex show different rewards?
+
+They use different time windows. 2Miners shows the latest 24 hours, while Kryptex counts the current UTC day. Align the period before comparing them.
+
+### Does the pool balance mean the coins are already in my wallet?
+
+No. A pool balance is still unpaid at the pool. Check recent payouts and the mainnet transaction to confirm receipt.
+
 ### 2Miners와 Kryptex에서 Quantus QTC 채굴 기록 확인하기 (ko)
 Published: 2026-11-24
 Updated: 2026-11-24
+
+## 핵심 내용
+
+Quantus 메인넷 주소로 워커, 잔액과 지급 내역을 조회합니다. 집계 기간을 확인하고 풀별로 주소를 저장하세요.
 
 ## 채굴기에 설정된 풀을 선택하세요
 
@@ -8131,9 +8202,23 @@ Updated: 2026-11-24
 
 로그인 후 풀별로 주소를 저장하고 각각의 워커를 연결된 기기에 매칭하세요. 해시레이트와 상태는 워커별이며 보상과 잔액은 풀의 지갑 단위입니다.
 
+## 자주 묻는 질문
+
+### 2Miners와 Kryptex의 보상이 다른 이유는 무엇인가요?
+
+집계 기간이 다릅니다. 2Miners는 최근 24시간을, Kryptex는 UTC 기준 오늘을 표시하므로 기간을 맞춘 뒤 비교해야 합니다.
+
+### 풀 잔액은 이미 지갑에 들어온 금액인가요?
+
+아닙니다. 풀에 아직 지급되지 않은 금액이므로 최근 지급 내역과 메인넷 거래로 실제 수령 여부를 확인해야 합니다.
+
 ### 2MinersとKryptexでQuantus QTCの採掘記録を確認する (ja)
 Published: 2026-11-24
 Updated: 2026-11-24
+
+## 要点
+
+Quantusメインネットのアドレスでワーカー、残高、支払いを確認します。集計期間を比べてプールごとに保存できます。
 
 ## マイナーの接続先を選ぶ
 
@@ -8146,6 +8231,16 @@ Updated: 2026-11-24
 ## 一つのウォレットで複数台を追跡する
 
 ログイン後にプールごとにアドレスを保存し、各ワーカーをペアリング済み端末に紐づけます。算力と状態はワーカー単位、報酬と残高はプール内のウォレット単位です。
+
+## よくある質問
+
+### 2MinersとKryptexで報酬が違うのはなぜですか？
+
+集計期間が異なります。2Minersは直近24時間、KryptexはUTCの当日分を表示するため、期間を揃えてから比べます。
+
+### プール残高はもうウォレットに入っていますか？
+
+いいえ。プールがまだ支払っていない残高です。最近の支払いとメインネットの取引で着金を確認します。
 - Source: 2Miners Quantus Pool FAQ — https://qtc.2miners.com/faq
 - Source: Kryptex Quantus Pool — https://pool.kryptex.com/qtc
 - Source: Kryptex Pool API — https://pool.kryptex.com/zh-cn/api
@@ -8166,6 +8261,10 @@ Updated: 2026-11-24
 Published: 2026-11-24
 Updated: 2026-11-24
 
+## 先看结论
+
+在 Pearl 项目页查 LuckyPool 的 PRL 与 NOCK。找到对应的原生地址，分别核对最近 24 小时、余额和已支付金额。
+
 ## 从矿工配置找两条地址
 
 打开 [Pearl 监控](https://iotahome.site/zh/projects/prl)，矿池选 LuckyPool。把 PRL 收款地址和双挖配置使用的 Nockchain 原生公开地址分别填进两个输入框，再点查询。Base 上以 0x 开头的包装 NOCK 地址不能用在这个入口。
@@ -8178,9 +8277,23 @@ Updated: 2026-11-24
 
 先确认这台矿工连接的是 LuckyPool，挖矿软件支持 Nockchain 双挖，并使用了对应 NOCK 地址。回 LuckyPool 的 Nockchain 面板核对同一地址。如果连 PRL 矿池也不确定，在 Pearl 监控输入 PRL 地址后点「帮我找矿池」。
 
+## 常见问题
+
+### 为什么 PRL 有数据，NOCK 查不到？
+
+先确认矿工连接的是 LuckyPool、软件确实支持 Nockchain 双挖，并核对配置中的 NOCK 原生地址。PRL 有记录不代表 NOCK 也已正确提交。
+
+### PRL 和 NOCK 的数量能直接相加吗？
+
+不能。两种币的单价和单位不同，应分别查看数量、余额和已支付金额。
+
 ### LuckyPool Pearl + NOCK 雙挖收益怎麼查 (zh-TW)
 Published: 2026-11-24
 Updated: 2026-11-24
+
+## 先看結論
+
+在 Pearl 專案頁查 LuckyPool 的 PRL 與 NOCK。找到對應的原生地址，分別核對最近 24 小時、餘額和已付款。
 
 ## 從礦工設定找兩個地址
 
@@ -8194,9 +8307,23 @@ Updated: 2026-11-24
 
 確認礦工連的是 LuckyPool、軟體支援 Nockchain 雙挖且已設定對應 NOCK 地址。再到 LuckyPool 的 Nockchain 面板核對同一地址。不確定 PRL 礦池時可用「幫我找礦池」。
 
+## 常見問題
+
+### 為什麼有 PRL 資料，卻查不到 NOCK？
+
+先確認礦工連接 LuckyPool、軟體支援 Nockchain 雙挖，並核對設定中的 NOCK 原生地址。有 PRL 紀錄不代表 NOCK 也已正確提交。
+
+### PRL 和 NOCK 的數量能直接相加嗎？
+
+不能。兩種幣的單位和價格不同，應分別查看數量、餘額和已付款。
+
 ### How to check Pearl and NOCK merge-mining rewards on LuckyPool (en)
 Published: 2026-11-24
 Updated: 2026-11-24
+
+## At a glance
+
+Use the native addresses for LuckyPool’s two ledgers. Verify the last 24 hours, unpaid balances and payments for each coin.
 
 ## Find both public addresses in your miner configuration
 
@@ -8210,9 +8337,23 @@ Check your PRL figures, then open the NOCK merge-mining results. Each currency i
 
 Check the configured pool, miner support for Nockchain merge mining and the exact NOCK address. Compare that address on LuckyPool’s Nockchain dashboard. If you are unsure which pool has your PRL records, use Find my pool on the Pearl monitor.
 
+## Common questions
+
+### Why does PRL appear while NOCK is missing?
+
+Check that the miner is connected to LuckyPool, supports Nockchain merge mining and uses the correct native NOCK address. PRL records do not prove NOCK was submitted.
+
+### Can I add PRL and NOCK together?
+
+No. They are different currencies with different units and prices. Review each coin’s amount, balance and payouts separately.
+
 ### LuckyPool에서 Pearl과 NOCK 병합 채굴 보상 확인하기 (ko)
 Published: 2026-11-24
 Updated: 2026-11-24
+
+## 핵심 내용
+
+LuckyPool의 두 기본 주소로 PRL과 NOCK의 최근 24시간 보상, 잔액과 지급을 각각 확인하세요.
 
 ## 채굴기 설정에서 공개 주소 두 개 찾기
 
@@ -8226,9 +8367,23 @@ PRL 장부와 NOCK 병합 채굴 결과를 차례로 확인하세요. 두 통화
 
 풀 연결, 채굴기의 Nockchain 병합 채굴 지원 여부와 주소를 확인하세요. 같은 주소를 LuckyPool의 Nockchain 대시보드에서 대조합니다. PRL 풀이 기억나지 않으면 채굴 풀 찾기를 사용하세요.
 
+## 자주 묻는 질문
+
+### PRL은 보이는데 NOCK이 없는 이유는 무엇인가요?
+
+LuckyPool 연결, Nockchain 병합 채굴 지원 여부와 올바른 기본 NOCK 주소를 확인하세요. PRL 기록만으로 NOCK 제출이 정상이라는 뜻은 아닙니다.
+
+### PRL과 NOCK 수량을 합칠 수 있나요?
+
+아니요. 단위와 가격이 다른 통화입니다. 각 코인의 수량, 잔액과 지급 내역을 따로 확인하세요.
+
 ### LuckyPoolでPearlとNOCKのマージマイニング報酬を確認する (ja)
 Published: 2026-11-24
 Updated: 2026-11-24
+
+## 要点
+
+LuckyPoolの二つのネイティブアドレスで、PRLとNOCKの直近24時間報酬、残高、支払いを照合します。
 
 ## マイナー設定から二つの公開アドレスを探す
 
@@ -8241,6 +8396,16 @@ PRLとNOCKの結果をそれぞれ確認します。通貨ごとにウォレッ�
 ## PRLだけ表示されるとき
 
 接続先がLuckyPoolか、マイナーがNockchainのマージマイニングに対応しているか、NOCKアドレスが一致するかを確認します。同じアドレスをLuckyPoolのNockchain画面と照合します。PRLの接続先が不明な場合は検索機能を使えます。
+
+## よくある質問
+
+### PRLはあるのにNOCKが見つからないのはなぜですか？
+
+LuckyPoolへの接続、Nockchainマージマイニングの対応、正しいネイティブNOCKアドレスを確認します。PRLの記録だけではNOCKも正常に送信されたとは言えません。
+
+### PRLとNOCKの数量を足せますか？
+
+いいえ。単位と価格が異なる通貨です。数量、残高、支払いをコインごとに確認します。
 - Source: LuckyPool Pearl and Nock Setup — https://pearl.luckypool.io/how-to-mine
 - Source: LuckyPool Nockchain Pool — https://nock.luckypool.io/
 
@@ -8259,6 +8424,10 @@ PRLとNOCKの結果をそれぞれ確認します。通貨ごとにウォレッ�
 Published: 2026-11-24
 Updated: 2026-11-24
 
+## 先看结论
+
+免登录查 IOTA 训练和收益。Google 登录后保存刚查的设备，再用「需处理」筛选和时间线查离线或掉队。
+
 ## 公开 Miner ID 能查什么？
 
 从 Train at Home 复制这台设备的公开 Miner ID，打开 [IOTA 监控](https://iotahome.site/zh/projects/iota) 查询。可以看到公开训练状态和取得的收益记录。页面显示「尚未找到」时，先核对 Miner ID 和当前训练名单。收益栏里的横线表示这次没有可确认的金额。
@@ -8271,9 +8440,23 @@ Updated: 2026-11-24
 
 配对 Agent 后，可读取本机排队名次。在「我的设备」用「需处理」筛出 Agent 离线、IOTA 中断或闲时挖矿报错的设备。点「运行时间线」查看最近一次掉队、恢复或 BNT、XDS 接续。设备正常排队时，继续等待任务即可。
 
+## 常见问题
+
+### 免登录查完再登录，会重复添加设备吗？
+
+不会按设计重复添加。登录回来后应自动保存刚才查询的设备；如果该 Miner ID 已在清单中，会打开现有设备。
+
+### 显示「尚未找到」就是设备坏了吗？
+
+不是。先核对完整 Miner ID 和官方当前训练名单；部分名单读取失败时应显示待确认，也不能当成设备故障。
+
 ### IOTA Miner ID 免登入查詢與裝置異常排查 (zh-TW)
 Published: 2026-11-24
 Updated: 2026-11-24
+
+## 先看結論
+
+免登入查 IOTA 訓練與收益。Google 登入後儲存剛查的裝置，再用「待處理」篩選與時間軸排查。
 
 ## 公開 Miner ID 可以查什麼？
 
@@ -8287,9 +8470,23 @@ Updated: 2026-11-24
 
 配對 Agent 後可以讀取本機排隊名次。在裝置頁用「待處理」篩出 Agent 離線、IOTA 中斷或閒時挖礦出錯的裝置。開啟時間軸可看掉隊、恢復和 BNT、XDS 接續紀錄。正常排隊時繼續等候任務即可。
 
+## 常見問題
+
+### 免登入查完再登入，會重複新增裝置嗎？
+
+依設計不會重複。登入回來後會儲存剛才查詢的裝置；若 Miner ID 已在清單中，會開啟現有裝置。
+
+### 顯示「尚未找到」就是裝置故障嗎？
+
+不是。先核對完整 Miner ID 和官方目前名單；部分名單讀取失敗時應顯示待確認，不能當成裝置故障。
+
 ### Check an IOTA Miner ID, save the device and diagnose interruptions (en)
 Published: 2026-11-24
 Updated: 2026-11-24
+
+## At a glance
+
+Check IOTA training and rewards before signing in. Save the lookup with Google sign-in, then use Needs attention and the device timeline.
 
 ## What can a public Miner ID show?
 
@@ -8303,9 +8500,23 @@ Select Sign in and save on the results page. After returning from Google sign-in
 
 Pair the Agent to see the local queue position. Use Needs attention in My devices to find an offline Agent, interrupted training or idle-mining errors. Open the timeline to check the interruption, recovery and BNT or XDS handoff. A device in the queue is waiting for a task.
 
+## Common questions
+
+### Will signing in add the same device twice?
+
+The flow is designed to avoid duplicates. After sign-in, it saves the device you just checked or opens the existing entry for that Miner ID.
+
+### Does Not found mean the device is broken?
+
+No. First check the full Miner ID against the current official roster. If some rosters could not be read, the result stays unknown instead of blaming the device.
+
 ### IOTA Miner ID 조회와 기기 저장, 학습 중단 확인하기 (ko)
 Published: 2026-11-24
 Updated: 2026-11-24
+
+## 핵심 내용
+
+로그인 전에 IOTA 학습과 보상을 조회하세요. Google 로그인으로 저장한 뒤 확인 필요 필터와 타임라인을 사용합니다.
 
 ## 공개 Miner ID로 무엇을 조회하나요?
 
@@ -8319,9 +8530,23 @@ Train at Home에서 기기의 공개 Miner ID를 복사해 [IOTA 모니터](http
 
 Agent를 연결하면 로컬 대기 순번을 확인할 수 있습니다. 내 기기의 확인 필요 필터는 오프라인, IOTA 학습 중단과 유휴 채굴 오류를 보여 줍니다. 타임라인에서 중단·복구·BNT 및 XDS 전환을 확인하세요. 정상 대기 중인 기기는 다음 작업을 기다리면 됩니다.
 
+## 자주 묻는 질문
+
+### 로그인하지 않고 조회한 뒤 로그인하면 기기가 중복 추가되나요?
+
+중복되지 않도록 설계되었습니다. 로그인 후 방금 조회한 기기를 저장하거나 같은 Miner ID의 기존 항목을 엽니다.
+
+### 찾을 수 없음은 기기 고장인가요?
+
+아닙니다. 전체 Miner ID와 공식 현재 명단을 먼저 확인하세요. 일부 명단을 읽지 못하면 기기 고장이 아니라 확인 대기로 표시됩니다.
+
 ### IOTA Miner IDの照会・保存と学習中断の確認 (ja)
 Published: 2026-11-24
 Updated: 2026-11-24
+
+## 要点
+
+ログインせずにIOTAの学習と報酬を確認。Googleログインで保存し、「要対応」とタイムラインで中断を確認します。
 
 ## 公開 Miner ID で何を確認できる？
 
@@ -8334,7 +8559,18 @@ Train at Homeから公開 Miner IDをコピーし、[IOTAモニター](https://i
 ## 「要対応」で中断した端末を探す
 
 Agentをペアリングすると端末の待機順位を取得できます。「要対応」ではオフライン、学習中断、アイドル採掘エラーを絞り込めます。タイムラインで復旧やBNT・XDSへの切り替えを確認します。通常の待機中は次のタスクを待ちます。
+
+## よくある質問
+
+### ログインせずに照会した端末が重複して追加されますか？
+
+重複しない設計です。ログイン後は直前に照会した端末を保存するか、同じMiner IDの既存項目を開きます。
+
+### 「見つからない」は端末の故障ですか？
+
+違います。完全なMiner IDと公式の現在の一覧を先に確認します。一部の一覧を取得できない場合は故障ではなく確認待ちになります。
 - Source: Macrocosmos Train at Home User Guide — https://docs.macrocosmos.ai/product-and-services/tah/tah-user-guide
+- Source: Macrocosmos Train at Home FAQ — https://docs.macrocosmos.ai/product-and-services/tah/faqs
 
 ### How to set up BNT and XDS idle mining while IOTA waits
 - zh-CN: https://iotahome.site/zh/learn/iota-bnt-xds-idle-mining
@@ -8351,6 +8587,10 @@ Agentをペアリングすると端末の待機順位を取得できます。「
 Published: 2026-11-24
 Updated: 2026-11-24
 
+## 先看结论
+
+在 IOTA 项目页设置 Pro 自动闲时挖矿，每台设备分别为 BNT 和 XDS 选择关闭或 1–8 线程。
+
 ## 在 IOTA 项目页启用
 
 先配对兼容的 Mac Agent 并启用 Pro，再到 [IOTA 项目页](https://iotahome.site/zh/projects/iota#idle-mining) 打开「自动闲时挖矿」。BNT 可配置一个共用收款地址。XDS 使用专用挖矿钱包，启用前请核对页面显示的钱包授权范围。
@@ -8363,9 +8603,23 @@ Updated: 2026-11-24
 
 保存后回到 IOTA 项目列表查看每台设备的挖矿状态和算力。矿工启动、测到算力和钱包收到付款是三个不同的结果。核对 BNT 付款用矿池钱包记录，查看接续过程用设备时间线。
 
+## 常见问题
+
+### IOTA 有训练任务时，还会继续挖 BNT 和 XDS 吗？
+
+IOTA 训练优先。轮到训练时，Agent 应停止闲时矿工；确认状态时同时看 IOTA、BNT 和 XDS 三处，不能只看进程是否启动。
+
+### 每台设备的 BNT 和 XDS 线程可以不同吗？
+
+可以。每台设备可分别设置 BNT 与 XDS 的线程数，也可单独关闭其中一项。
+
 ### IOTA 等待訓練時怎麼挖 BNT 和 XDS？閒時挖礦與執行緒設定 (zh-TW)
 Published: 2026-11-24
 Updated: 2026-11-24
+
+## 先看結論
+
+在 IOTA 專案頁設定 Pro 自動閒時挖礦，每台裝置可分別關閉 BNT 或 XDS，或選 1–8 執行緒。
 
 ## 在 IOTA 專案頁啟用
 
@@ -8379,9 +8633,23 @@ Updated: 2026-11-24
 
 儲存後回到 IOTA 專案清單檢查各裝置的狀態和算力。礦工啟動、取得算力及錢包收到付款是不同結果。BNT 到帳要看礦池錢包，接續歷程可看裝置時間軸。
 
+## 常見問題
+
+### IOTA 有訓練任務時，還會繼續挖 BNT 和 XDS 嗎？
+
+IOTA 訓練優先。輪到訓練時，Agent 應停止閒時礦工；確認時要一起看 IOTA、BNT 和 XDS，不能只看程序是否啟動。
+
+### 每台裝置的 BNT 和 XDS 執行緒可以不同嗎？
+
+可以。每台裝置能分別設定 BNT 與 XDS 的執行緒，也可單獨關閉其中一項。
+
 ### How to set up BNT and XDS idle mining while IOTA waits (en)
 Published: 2026-11-24
 Updated: 2026-11-24
+
+## At a glance
+
+Set up Pro automatic idle mining on the IOTA project page. Choose Off or 1–8 threads per device for BNT and XDS independently.
 
 ## Enable it from the IOTA project page
 
@@ -8395,9 +8663,23 @@ Choose Off or 1–8 threads per device on each of the BNT and XDS tabs. Both min
 
 After saving, check each device’s mining status and hashrate in the IOTA project list. A started process, measured hashrate and a wallet payout are different milestones. Use the pool wallet to confirm BNT payouts and the device timeline to review handoffs.
 
+## Common questions
+
+### Do BNT and XDS keep mining when IOTA has work?
+
+IOTA training takes priority. The Agent should stop idle miners when training work arrives. Check IOTA, BNT and XDS status, not only whether a process started.
+
+### Can each device use different thread counts?
+
+Yes. Each device can set its own BNT and XDS thread counts, and either miner can be switched off independently.
+
 ### IOTA 대기 중 BNT와 XDS 유휴 채굴 설정하기 (ko)
 Published: 2026-11-24
 Updated: 2026-11-24
+
+## 핵심 내용
+
+IOTA 프로젝트에서 Pro 자동 유휴 채굴을 설정하세요. 기기별로 BNT와 XDS를 각각 끄거나 스레드 1~8개를 선택할 수 있습니다.
 
 ## IOTA 프로젝트에서 켜기
 
@@ -8411,9 +8693,23 @@ BNT와 XDS 탭에서 각 기기를 끄거나 스레드를 1~8개로 설정하세
 
 저장 후 IOTA 목록에서 기기별 상태와 해시레이트를 확인하세요. 프로그램 실행, 해시레이트 측정, 지갑 지급은 각각 확인합니다. BNT 지급은 풀 지갑 기록에서, 전환은 기기 타임라인에서 확인할 수 있습니다.
 
+## 자주 묻는 질문
+
+### IOTA 학습 작업이 오면 BNT와 XDS도 계속 채굴하나요?
+
+IOTA 학습이 우선입니다. 작업이 오면 Agent가 유휴 채굴기를 중지해야 합니다. 프로세스 실행 여부만 보지 말고 IOTA, BNT와 XDS 상태를 함께 확인하세요.
+
+### 기기마다 스레드 수를 다르게 설정할 수 있나요?
+
+네. 각 기기에서 BNT와 XDS 스레드 수를 따로 정하고 각각 끌 수 있습니다.
+
 ### IOTAの待機中にBNTとXDSのアイドル採掘を設定する (ja)
 Published: 2026-11-24
 Updated: 2026-11-24
+
+## 要点
+
+IOTAページでProの自動アイドル採掘を設定します。端末ごとにBNTとXDSを個別にオフ、または1〜8スレッドにできます。
 
 ## IOTAページから有効にする
 
@@ -8426,6 +8722,16 @@ BNTとXDSの各タブで、端末ごとにオフまたは1〜8スレッドを選
 ## 稼働と支払いを確認する
 
 保存後はIOTAの一覧で端末ごとの採掘状態と算力を確認します。プロセスの起動、実測算力、ウォレットへの支払いは別々に確認します。BNTの支払いはプールのウォレット、切り替え履歴は端末のタイムラインで確認できます。
+
+## よくある質問
+
+### IOTAの学習があるときもBNTとXDSを採掘しますか？
+
+IOTAの学習が優先されます。作業が来たらAgentはアイドル採掘を停止します。プロセスの起動だけでなく、IOTA、BNT、XDSの状態をまとめて確認します。
+
+### 端末ごとにスレッド数を変えられますか？
+
+はい。端末ごとにBNTとXDSのスレッド数を別々に設定でき、どちらか一方だけをオフにもできます。
 - Source: IOTA Watch Agent — https://github.com/molimao/iota/tree/main/scripts/device-agent
 - Source: Seine Miner — https://github.com/zpalmtree/seine
 
@@ -18431,6 +18737,1126 @@ TSCデータがない場合はアドレス・選択プール・元の情報源�
 同期・制限・障害で表示が遅れることがあります。古いデータには前回の記録と時刻が残り、取得失敗は新たに報告されたゼロではありません。プール平均も機器速度より遅れる場合があります。[TensorCash監視](https://iotahome.site/ja/projects/tsc)の取得時刻と[プール・ワーカーガイド](https://iotahome.site/ja/learn/tsc-pool-worker-monitor)を確認してください。
 - Source: TensorCash mining pools — https://tensorcash.org/pools
 - Source: TensorCash address balance API — https://tensorcash.org/docs/api/tscscan/addresses-address-balance
+
+### IOTA says online but rewards stay at zero: check this before restarting
+- zh-CN: https://iotahome.site/zh/learn/iota-online-no-rewards-diagnosis
+- zh-TW: https://iotahome.site/zh-TW/learn/iota-online-no-rewards-diagnosis
+- en: https://iotahome.site/en/learn/iota-online-no-rewards-diagnosis
+- ko: https://iotahome.site/ko/learn/iota-online-no-rewards-diagnosis
+- ja: https://iotahome.site/ja/learn/iota-online-no-rewards-diagnosis
+- Published: 2026-12-01
+- Updated: 2026-12-01
+- Publisher: IOTA Watch (independent monitor)
+- Topics: IOTA
+
+### IOTA 显示在线，却一直没收益？先别急着重启 (zh-CN)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## 先看结论
+
+设备在线、Agent 也在跑，收益还是 0，并不一定坏了。排队、记账延迟和本机掉线看起来很像，花一分钟把三处状态分开看，就知道该继续等还是动手处理。
+
+## 先分清：是在等，还是已经出了问题
+
+把 Miner ID 粘到下面，先看当前状态。只是排队、初始化或网页还没更新，就让它继续跑；如果本机明确显示程序停止、崩溃、注册失败或掉线，再去 [设备页](https://iotahome.site/zh/machines) 处理。别靠反复重启碰运气。
+
+## 这三个地方，说的不是同一件事
+
+| 你现在看到的 |
+| --- |
+| 官方名单 | 告诉你最近一次统计里有没有在跑、速度多少。网页刚刷新，不代表官方数据也刚更新。 |
+| 本机在线 | 只说明这台电脑还在向我们报平安。网页开着时约 10 秒一次，关掉后约 1 分钟一次；大约 1 分钟没消息才算掉线。 |
+| 收益记录 | 看最新一笔收益是什么时候。累计收益是从开始到现在的总数，不是今天刚赚的。 |
+
+## 按这个顺序看，一分钟就能判断
+
+先确认 Miner ID 没换。再看官方状态旁边的时间，然后看本机是否在线、有没有排队或报错，最后看最新收益是几点。前三项都正常，只是今天还没记账，就先等；只有本机明确说停了、崩了或注册失败，才去处理。
+
+## 为什么平台要等到 6 小时才提醒
+
+刚跑几小时没收益很常见，太早提醒只会让人反复重启。Pro 提醒会等到香港时间早上 6 点后，并确认设备确实在线、在训练、今天记账还是 0、最近 6 小时也没有新收益，才通知你。数据没拿到、状态太旧或还在排队时，不会硬报故障。
+
+## 这些情况，先别重启
+
+还在 queued、initializing、waiting，或者今天只是还没记账，都不等于坏了。收益 0 可能只是还没轮到任务、官方还没记账，或者网页还没同步。先看更新时间，别一看到 0 就重启。
+
+## 常见问题
+
+### 累计收益明明有，为什么今天还是 0？
+
+累计是以前赚到的总数；今天 0 只说明今天暂时还没有新记账。两个数字不要相加，也不要把累计当成这一小时赚的钱。
+
+### 网页没更新，是不是电脑已经停了？
+
+不一定。网页拉取失败，不代表本机停了。看数据旁的时间，再看 Agent 是否在线、训练进程是否还在；本机没有明确报错时，先别乱动。
+
+### IOTA 顯示在線，卻一直沒收益？先別急著重啟 (zh-TW)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## 先看結論
+
+裝置在線、Agent 也在跑，收益仍是 0，不代表一定壞了。排隊、記帳延遲和本機掉線看起來很像，花一分鐘分開確認，就知道該繼續等還是處理。
+
+## 先分清：是在等，還是已經出了問題
+
+把 Miner ID 貼到下面，先看目前狀態。只是排隊、初始化或網頁尚未更新，就讓它繼續跑；若本機明確顯示程序停止、崩潰、註冊失敗或掉線，再到 [設備頁](https://iotahome.site/zh-TW/machines) 處理。別靠反覆重啟碰運氣。
+
+## 這三個地方，說的不是同一件事
+
+| 你現在看到的 |
+| --- |
+| 官方名單 | 告訴你最近一次統計裡有沒有在跑、速度多少。網頁剛更新，不代表官方資料也剛更新。 |
+| 本機在線 | 只代表這台電腦還會向我們回報。網頁開著時約 10 秒一次，關掉後約 1 分鐘一次；約 1 分鐘沒消息才算掉線。 |
+| 收益紀錄 | 看最新一筆收益是什麼時候。累計收益是從開始到現在的總數，不是今天剛賺的。 |
+
+## 依這個順序看，一分鐘就能判斷
+
+先確認 Miner ID 沒換。再看官方狀態旁的時間，然後看本機是否在線、有沒有排隊或報錯，最後看最新收益是幾點。前三項都正常，只是今天尚未記帳，就先等；只有本機明確表示停止、崩潰或註冊失敗，才去處理。
+
+## 為什麼平台要等到 6 小時才提醒
+
+剛跑幾小時沒收益很常見，太早提醒只會讓人反覆重啟。Pro 提醒會等到香港時間早上 6 點後，確認裝置確實已在線、正在訓練、今天仍是 0、近 6 小時也沒有新收益，才通知你。資料未取得、狀態太舊或仍在排隊時，不會硬報故障。
+
+## 這些情況，先別重啟
+
+仍在 queued、initializing、waiting，或今天只是尚未記帳，都不等於壞了。收益 0 可能只是還沒輪到任務、官方尚未記帳或網頁未同步。先看更新時間，別看到 0 就重啟。
+
+## 常見問題
+
+### 累計收益明明有，為什麼今天還是 0？
+
+累計是以往賺到的總數；今天 0 只代表今天暫時還沒有新記帳。兩個數字不要相加，也不要把累計當成這一小時賺的錢。
+
+### 網頁沒更新，是不是電腦已經停了？
+
+不一定。網頁取得失敗，不代表本機停了。看資料旁的時間，再看 Agent 是否在線、訓練程序是否還在；本機沒有明確報錯時，先別亂動。
+
+### IOTA says online but rewards stay at zero: check this before restarting (en)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## At a glance
+
+A live device and Agent do not guarantee a reward today. Queuing, delayed accounting and an actual local fault can look the same, so check the three separately before touching anything.
+
+## First tell waiting apart from a real fault
+
+Paste the Miner ID below and start with the current state. Let it keep running if it is only queued, initializing or waiting for a site refresh. Open [My devices](https://iotahome.site/en/machines) only when the local report clearly shows a stopped worker, crash, registration failure or lost connection.
+
+## These three signals answer different questions
+
+| What you see |
+| --- |
+| Official status | Shows whether the last official sample was working and how fast. Refreshing this page does not make an old official sample new. |
+| Local connection | Only shows that the computer is still checking in. It reports about every 10 seconds while this page is open and about once a minute when it is closed; roughly a minute without a report counts as disconnected. |
+| Reward history | Shows when the latest reward was recorded. Lifetime rewards are the total since the beginning, not money earned today. |
+
+## Check these in order
+
+Confirm the Miner ID first. Then read the time beside the official status, check whether the computer is connected and whether it shows a queue or error, and finally look at the latest reward time. If those are normal and today simply has no reward yet, wait. Act only for a clear local stop, crash or registration failure.
+
+## Why the alert waits six hours
+
+A few quiet hours are common, and an early warning would only encourage pointless restarts. The Pro alert waits until after 06:00 Hong Kong time and checks that the device is online, training, still at zero today and has had no new reward for six hours. It stays quiet when data is missing, stale or still queued.
+
+## Do not restart yet if you see this
+
+Queued, initializing, waiting or simply no reward yet does not mean the app failed. Zero can mean no task has arrived, accounting is pending or this page has not synced. Read the timestamp before restarting.
+
+## Common questions
+
+### Lifetime rewards are positive. Why is today still zero?
+
+Lifetime is everything earned so far. Today shows only new records for the current accounting day. Do not add the two together or treat the lifetime total as this hour's income.
+
+### The page is stale. Has the computer stopped?
+
+Not necessarily. A failed page refresh does not stop the computer. Check the timestamp, the Agent connection and the training process. If local reports show no clear error, leave it alone for now.
+
+### IOTA는 온라인인데 보상이 계속 0인가요? 재시작 전에 이것부터 확인하세요 (ko)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## 핵심 내용
+
+기기가 온라인이고 Agent도 실행 중이어도 오늘 보상이 꼭 생기는 것은 아닙니다. 대기, 정산 지연, 실제 로컬 문제는 비슷해 보이므로 세 가지를 나눠 확인한 뒤 움직이세요.
+
+## 기다리는 중인지 실제 문제인지부터 구분하세요
+
+아래에 Miner ID를 붙여 현재 상태부터 보세요. 단순 대기, 초기화, 웹 갱신 지연이라면 계속 실행하세요. 로컬 보고에 워커 중지, 충돌, 등록 실패나 연결 끊김이 분명히 보일 때만 [내 기기](https://iotahome.site/ko/machines)에서 처리하세요.
+
+## 이 세 신호는 서로 다른 것을 알려 줍니다
+
+| 화면에 보이는 것 |
+| --- |
+| 공식 상태 | 최근 공식 통계에서 작업 중이었는지, 속도가 어땠는지 보여 줍니다. 이 페이지를 새로고침해도 오래된 공식 표본이 새로워지지는 않습니다. |
+| 로컬 연결 | 컴퓨터가 아직 연결되어 있다는 뜻입니다. 이 페이지가 열려 있으면 약 10초마다, 닫으면 약 1분마다 보고하며 약 1분 동안 소식이 없어야 연결 끊김으로 봅니다. |
+| 보상 내역 | 최근 보상이 언제 기록됐는지 보여 줍니다. 누적 보상은 시작부터 지금까지의 합계이며 오늘 새로 번 돈이 아닙니다. |
+
+## 이 순서로 보면 금방 판단할 수 있습니다
+
+Miner ID가 바뀌지 않았는지 먼저 확인하세요. 공식 상태 옆 시각, 기기 연결 여부, 대기·오류, 최근 보상 시각을 차례로 봅니다. 모두 정상이고 오늘 보상만 아직 없다면 기다리세요. 로컬 보고에 중지, 충돌, 등록 실패가 분명할 때만 조치합니다.
+
+## 알림이 6시간 뒤에 오는 이유
+
+몇 시간 동안 보상이 없을 수 있어 너무 일찍 알리면 불필요한 재시작만 하게 됩니다. Pro 알림은 홍콩 시간 06:00 이후, 기기가 온라인·학습 중이고 오늘 보상이 여전히 0이며 최근 6시간 새 보상이 없다는 조건을 모두 확인한 뒤 알립니다. 데이터가 없거나 오래됐거나 대기 중이면 알리지 않습니다.
+
+## 이런 경우에는 아직 재시작하지 마세요
+
+queued, initializing, waiting이거나 오늘 보상만 아직 없는 것은 고장이 아닙니다. 작업이 아직 오지 않았거나 공식 정산·웹 동기화가 끝나지 않았을 수 있습니다. 시각을 보고 재시작하세요.
+
+## 자주 묻는 질문
+
+### 누적 보상은 있는데 오늘은 왜 0인가요?
+
+누적은 지금까지 번 총액이고 오늘 값은 오늘 새로 기록된 보상만 보여 줍니다. 두 값을 더하거나 누적을 이번 시간 수익으로 보면 안 됩니다.
+
+### 웹이 갱신되지 않으면 컴퓨터도 멈춘 건가요?
+
+아닙니다. 웹 조회 실패가 PC 중지를 뜻하지 않습니다. 데이터 시각, Agent 연결, 학습 프로세스를 확인하세요. 로컬 보고에 분명한 오류가 없다면 아직 건드리지 마세요.
+
+### IOTAはオンラインなのに報酬が0のまま？再起動の前に確認したいこと (ja)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## 要点
+
+端末とAgentが動いていても、今日の報酬が必ずあるとは限りません。待機、記帳の遅れ、ローカルの不具合は同じに見えるため、3つを分けて確認してから動きます。
+
+## 待機中か、実際に問題が起きているかを先に見分ける
+
+Miner IDを下に貼り、まず現在の状態を確認します。単なる待機、初期化、Web更新待ちなら実行を続けます。ローカル報告にワーカー停止、クラッシュ、登録失敗、接続断が明確にある場合だけ[デバイス画面](https://iotahome.site/ja/machines)で対処します。
+
+## この3つは、それぞれ別のことを示しています
+
+| 画面に見えるもの |
+| --- |
+| 公式ステータス | 直近の公式サンプルで動作していたか、速度がいくつだったかを示します。この画面を更新しても、古い公式サンプルが新しくなるわけではありません。 |
+| ローカル接続 | このPCがまだ接続していることを示すだけです。画面を開いている間は約10秒ごと、閉じると約1分ごとに報告し、約1分届かなければ接続断と判定します。 |
+| 報酬履歴 | 最新の報酬がいつ記録されたかを示します。累計報酬は開始から現在までの合計で、今日新たに得た金額ではありません。 |
+
+## この順に見れば、すぐ判断できます
+
+まずMiner IDが変わっていないことを確認します。次に公式ステータス横の時刻、PCの接続、待機やエラー、最新報酬の時刻を見ます。どれも正常で今日の報酬だけがまだなら待ちます。ローカル報告に停止・クラッシュ・登録失敗が明確な場合だけ対処します。
+
+## 通知が6時間後なのはなぜ？
+
+数時間報酬がないのはよくあり、早すぎる通知は不要な再起動を招きます。Pro通知は香港時間6:00以降、端末がオンラインで学習中、当日0のまま、直近6時間に新しい報酬なしをすべて確認した場合だけ送ります。データ欠損、古い状態、待機中なら通知しません。
+
+## これなら、まだ再起動しない
+
+queued、initializing、waiting、または今日の報酬がまだないだけなら故障ではありません。タスク未着、記帳待ち、Web同期待ちの可能性があります。時刻を見てから再起動します。
+
+## よくある質問
+
+### 累計報酬はあるのに、なぜ今日は0？
+
+累計はこれまで獲得した合計、今日は当日の新しい記録だけです。足し合わせたり、累計を直近1時間の収入として扱ったりしません。
+
+### 画面が更新されないと、PCも止まった？
+
+いいえ。Web取得失敗はPC停止ではありません。時刻、Agentの接続、学習プロセスを確認します。ローカル報告に明確なエラーがなければ、しばらくそのままにします。
+- Source: Macrocosmos · Train at Home user guide — https://docs.macrocosmos.ai/product-and-services/tah/tah-user-guide
+- Source: Macrocosmos · Scoring, rewards and kicking — https://docs.macrocosmos.ai/subnets/subnet-9-iota/scoring-rewards-and-kicking
+- Source: IOTA Watch · Agent source code — https://github.com/molimao/iota/tree/main/scripts/device-agent
+
+### IOTA says your registration expired. Give it a chance to recover
+- zh-CN: https://iotahome.site/zh/learn/iota-registration-expired
+- zh-TW: https://iotahome.site/zh-TW/learn/iota-registration-expired
+- en: https://iotahome.site/en/learn/iota-registration-expired
+- ko: https://iotahome.site/ko/learn/iota-registration-expired
+- ja: https://iotahome.site/ja/learn/iota-registration-expired
+- Published: 2026-12-01
+- Updated: 2026-12-01
+- Publisher: IOTA Watch (independent monitor)
+- Topics: IOTA
+
+### IOTA 提示注册已过期，收益停了？先看它有没有自己恢复 (zh-CN)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## 先看结论
+
+看到这句话，先别急着认定电脑坏了。旧注册失效后，IOTA 通常会自己重新注册；Train at Home 和 Agent 都还在时，先给它几分钟。
+
+## 先让它自己注册，连续失败再动手
+
+Train at Home 和 Agent 都开着时，先别退出。下面输入 Miner ID，过几分钟再看一次。只要它开始排队或进入训练，就继续跑；如果一直停在过期、程序退出，或之后又出现注册失败，再去 [设备页](https://iotahome.site/zh/machines) 处理。
+
+## 先分清：过期、失败，还是只是排队
+
+| 你眼前看到的情况 |
+| --- |
+| 注册过期 | 旧注册失效了，但训练程序可能还在。先等下一次注册结果，不要一看到红字就重启。 |
+| 注册失败 | 这次注册没有通过。先看网络和 Miner ID，再确认错误是不是一直重复。 |
+| 普通排队 | 程序正常，也有排队名次。这时只是还没轮到，继续等，不用因为算力显示 0 就重启。 |
+
+## 先看时间，别被旧消息吓到
+
+先看这条提示的时间。设备页还会单独显示最近一次心跳；如果心跳是刚刚的，而过期提示已经很久没变，可以先观察，不必马上重启。若心跳也停了，才说明现在连本机应用都没有正常回应。
+
+## 等的时候，只看这三个变化
+
+一是本机还连着没有，二是“注册已过期”会不会消失，三是官方名单里有没有重新出现这台设备。刚恢复时没有收益很正常，别用一次刷新结果决定要不要重启。
+
+## 一直没有恢复，留好这几样
+
+记下 Train at Home 版本、当前轮次、第一次看到过期的时间，以及后面有没有出现注册失败或程序退出。真需要求助时再发这些；发日志前一定删掉密码、令牌、钱包私钥和助记词。
+
+## 常见问题
+
+### 为什么说注册过期了，排队名次还在？
+
+这两句话不一定是在同一秒发生。排队名次可能是刚才留下的，过期提示也可能来自更晚的一次注册失败。先看设备时间线上各自的时间，再判断哪个才是现在的状态。
+
+### 它会自己重新注册吗？
+
+会尝试。Agent 会把官方应用里看到的重新注册状态报给你，但不会替它编一个“成功了”。最后能不能注册上，还要看 Train at Home、网络和项目当时的状态。
+
+### IOTA 提示註冊已過期，收益停了？先看它有沒有自己恢復 (zh-TW)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## 先看結論
+
+看到這句話，先別急著認定電腦壞了。舊註冊失效後，IOTA 通常會自己重新註冊；Train at Home 和 Agent 都還在時，先給它幾分鐘。
+
+## 先讓它自己註冊，連續失敗再處理
+
+Train at Home 和 Agent 都開著時，先別退出。下面輸入 Miner ID，過幾分鐘再看一次。只要開始排隊或進入訓練，就繼續跑；如果一直停在過期、程序退出，或之後又出現註冊失敗，再到 [設備頁](https://iotahome.site/zh-TW/machines) 處理。
+
+## 先分清：過期、失敗，還是只是排隊
+
+| 你眼前看到的情況 |
+| --- |
+| 註冊過期 | 舊註冊失效了，但訓練程序可能還在。先等下一次註冊結果，不要一看到紅字就重啟。 |
+| 註冊失敗 | 這次註冊沒有通過。先看網路和 Miner ID，再確認錯誤是不是一直重複。 |
+| 一般排隊 | 程序正常，也有排隊名次。這時只是還沒輪到，繼續等，不用因為算力顯示 0 就重啟。 |
+
+## 先看時間，別被舊訊息嚇到
+
+先看這條提示的時間。設備頁還會單獨顯示最近一次心跳；心跳是剛剛的，而過期提示很久沒變，可以先觀察，不必馬上重啟。若心跳也停了，才代表現在連本機應用都沒有正常回應。
+
+## 等的時候，只看這三個變化
+
+一是本機還連著沒有，二是「註冊已過期」會不會消失，三是官方名單裡有沒有重新出現這台設備。剛恢復時沒有收益很正常，別用一次刷新結果決定要不要重啟。
+
+## 一直沒有恢復，留好這幾樣
+
+記下 Train at Home 版本、目前輪次、第一次看到過期的時間，以及後面有沒有出現註冊失敗或程序退出。真的需要求助時再發這些；發日誌前一定刪掉密碼、權杖、錢包私鑰與助記詞。
+
+## 常見問題
+
+### 為什麼說註冊過期了，排隊名次還在？
+
+這兩句話不一定是在同一秒發生。排隊名次可能是剛才留下的，過期提示也可能來自更晚的一次註冊失敗。先看設備時間線上各自的時間，再判斷哪個才是現在狀態。
+
+### 它會自己重新註冊嗎？
+
+會嘗試。Agent 會把官方應用裡看到的重新註冊狀態報給你，但不會替它編一個「成功了」。最後能不能註冊上，還要看 Train at Home、網路和專案當下狀態。
+
+### IOTA says your registration expired. Give it a chance to recover (en)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## At a glance
+
+This does not usually mean the computer is broken. IOTA normally tries to register again after the old registration expires. If Train at Home and the Agent are still running, give it a few minutes first.
+
+## Let it try again. Step in only if it keeps failing
+
+Leave Train at Home and the Agent running. Enter the Miner ID below and check again in a few minutes. If it moves into the queue or starts training, keep it running. Open [My devices](https://iotahome.site/en/machines) only if it stays expired, the app exits or registration failures follow.
+
+## Which one is it: expired, failed or still queued?
+
+| What you see |
+| --- |
+| Registration expired | The old registration is invalid, but the worker may still be running. Wait for the next registration result instead of restarting at the first warning. |
+| Registration failed | This registration was not accepted. Check the connection and Miner ID, then see whether the same error keeps returning. |
+| Ordinary queue | The worker is healthy and has a queue position. It simply has not been selected yet. Keep waiting; zero throughput alone is not a reason to restart. |
+
+## Check the time before trusting the warning
+
+Look at when the warning appeared. The device page also shows the latest heartbeat. If the heartbeat is new but the expiry message has not changed for a while, watch it for now. If the heartbeat has also stopped, the local app is no longer responding normally.
+
+## While you wait, watch these three things
+
+Check whether the computer is still connected, whether the expiry message clears and whether the device returns to the official roster. It is normal to see no reward right after recovery, so do not decide from one refresh.
+
+## If it stays broken, keep this information
+
+Note the Train at Home version, current run, when the expiry first appeared and whether a registration failure or app exit followed. Share this only if you need help, and remove passwords, tokens, wallet private keys and seed phrases from any logs.
+
+## Common questions
+
+### Why is a queue position still showing after registration expired?
+
+The two messages may not describe the same moment. A queue position can come from slightly earlier, while the expiry may come from a later registration attempt. Check both times in the timeline before deciding what is true now.
+
+### Will it register again automatically?
+
+It will try. The Agent reports what the official app says about re-registration, but it does not pretend the attempt succeeded. Whether it actually registers still depends on Train at Home, the network and the project at that moment.
+
+### IOTA 등록 만료가 떴나요? 스스로 복구되는지 먼저 확인하세요 (ko)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## 핵심 내용
+
+이 문구가 떠도 컴퓨터가 고장 났다고 단정할 필요는 없습니다. 이전 등록이 만료되면 IOTA가 보통 스스로 다시 등록합니다. Train at Home과 Agent가 실행 중이라면 몇 분만 기다려 보세요.
+
+## 먼저 스스로 다시 등록하게 두고, 계속 실패할 때만 조치하세요
+
+Train at Home과 Agent를 모두 켜 둔 채 아래에 Miner ID를 입력하고 몇 분 뒤 다시 확인하세요. 대기나 학습으로 넘어가면 그대로 실행하세요. 계속 만료 상태이거나 앱이 종료되고 등록 실패가 이어질 때만 [내 기기](https://iotahome.site/ko/machines)에서 처리하세요.
+
+## 만료, 실패, 단순 대기 중 무엇인가요?
+
+| 화면에 보이는 상황 |
+| --- |
+| 등록 만료 | 이전 등록은 만료됐지만 학습 프로그램은 계속 실행 중일 수 있습니다. 경고가 보인다고 바로 재시작하지 말고 다음 등록 결과를 기다리세요. |
+| 등록 실패 | 이번 등록이 통과되지 않았습니다. 연결과 Miner ID를 확인한 뒤 같은 오류가 반복되는지 보세요. |
+| 일반 대기 | 워커가 정상이고 대기 순번도 있습니다. 아직 차례가 오지 않았을 뿐입니다. 처리량이 0이라는 이유만으로 재시작하지 마세요. |
+
+## 오래된 메시지인지 시각부터 확인하세요
+
+이 경고가 언제 나타났는지 보세요. 기기 페이지에는 최근 하트비트도 따로 표시됩니다. 하트비트는 최신인데 만료 메시지가 그대로라면 잠시 지켜봐도 됩니다. 하트비트까지 끊겼다면 로컬 앱이 정상 응답하지 않는 상태입니다.
+
+## 기다리는 동안 이 세 가지만 보세요
+
+기기가 계속 연결돼 있는지, 만료 메시지가 사라지는지, 공식 명단에 기기가 다시 보이는지 확인하세요. 복구 직후 보상이 없는 것은 정상이므로 한 번의 새로고침만으로 재시작을 결정하지 마세요.
+
+## 계속 복구되지 않으면 이것들을 남겨 두세요
+
+Train at Home 버전, 현재 런, 처음 만료를 본 시각, 이후 등록 실패나 앱 종료가 있었는지 적어 두세요. 도움이 필요할 때만 공유하고, 로그에서는 비밀번호·토큰·지갑 개인키·시드를 반드시 지우세요.
+
+## 자주 묻는 질문
+
+### 등록 만료인데 대기 순번은 왜 남아 있나요?
+
+두 메시지가 같은 순간의 상태는 아닐 수 있습니다. 대기 순번은 조금 전 기록일 수 있고 만료 메시지는 더 늦은 등록 시도에서 나왔을 수 있습니다. 타임라인의 시각을 보고 현재 상태를 판단하세요.
+
+### 자동으로 다시 등록되나요?
+
+다시 시도합니다. Agent는 공식 앱에서 확인한 재등록 상태를 알려 주지만 성공했다고 꾸며내지는 않습니다. 실제 성공 여부는 Train at Home, 네트워크, 프로젝트 상태에 달려 있습니다.
+
+### IOTAで「登録期限切れ」と出た？まず自然に復帰するか確認 (ja)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## 要点
+
+この表示だけでPCが壊れたと思う必要はありません。以前の登録が切れると、IOTAは通常そのまま再登録を試みます。Train at HomeとAgentが動いているなら、数分待ってみましょう。
+
+## まず自然な再登録を待ち、失敗が続く時だけ対処
+
+Train at HomeとAgentは開いたまま、下のMiner IDで数分後にもう一度確認します。待機や学習へ進んだらそのまま動かします。期限切れのまま、アプリ終了、その後の登録失敗が続く場合だけ[デバイス画面](https://iotahome.site/ja/machines)で処理します。
+
+## 期限切れ、失敗、単なる待機のどれ？
+
+| 画面に見えている状況 |
+| --- |
+| 登録期限切れ | 以前の登録は無効ですが、学習プロセスは動いているかもしれません。警告を見てすぐ再起動せず、次の登録結果を待ちます。 |
+| 登録失敗 | 今回の登録は通りませんでした。接続とMiner IDを確認し、同じエラーが続くかを見ます。 |
+| 通常の待機 | ワーカーは正常で順位もあります。まだ順番が来ていないだけです。処理量が0というだけで再起動しません。 |
+
+## 古い表示かどうか、まず時刻を確認
+
+この警告が出た時刻を見ます。デバイス画面には最新の応答時刻も表示されます。応答は新しく、期限切れ表示がしばらく変わらないなら、まず観察します。応答まで止まった場合は、ローカルアプリが正常に応答していません。
+
+## 待つ間は、この3つだけを見る
+
+PCがつながっているか、期限切れ表示が消えるか、公式名簿にデバイスが戻るかを見ます。復帰直後に報酬がないのは普通なので、1回の更新だけで再起動を決めません。
+
+## 復帰しない場合に残しておくもの
+
+Train at Homeのバージョン、現在のラウンド、期限切れを最初に見た時刻、その後の登録失敗やアプリ終了を控えます。助けが必要な時だけ共有し、ログからパスワード、トークン、秘密鍵、シードを必ず削除します。
+
+## よくある質問
+
+### 登録期限切れなのに、待機順位が残るのは？
+
+2つの表示が同じ瞬間の状態とは限りません。待機順位は少し前の記録で、期限切れはその後の登録失敗かもしれません。タイムラインの各時刻を見て、今の状態を判断します。
+
+### 自動で再登録される？
+
+試行します。Agentは公式アプリで確認できた再登録状態を伝えますが、成功したようには見せかけません。実際に通るかはTrain at Home、通信、プロジェクトの状態次第です。
+- Source: Macrocosmos · Train at Home user guide — https://docs.macrocosmos.ai/product-and-services/tah/tah-user-guide
+- Source: Macrocosmos · Scoring, rewards and kicking — https://docs.macrocosmos.ai/subnets/subnet-9-iota/scoring-rewards-and-kicking
+- Source: IOTA Watch · Agent source code — https://github.com/molimao/iota/tree/main/scripts/device-agent
+
+### IOTA registration keeps failing? Check these before reinstalling
+- zh-CN: https://iotahome.site/zh/learn/iota-registration-failed
+- zh-TW: https://iotahome.site/zh-TW/learn/iota-registration-failed
+- en: https://iotahome.site/en/learn/iota-registration-failed
+- ko: https://iotahome.site/ko/learn/iota-registration-failed
+- ja: https://iotahome.site/ja/learn/iota-registration-failed
+- Published: 2026-12-01
+- Updated: 2026-12-01
+- Publisher: IOTA Watch (independent monitor)
+- Topics: IOTA
+
+### IOTA 一直提示注册失败？先查这几处，别急着重装 (zh-CN)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## 先看结论
+
+它说明这次注册没有通过，值得比“排队中”多看一眼。但偶尔失败一次，不代表要重装整台电脑，也不代表累计收益会消失。
+
+## 先让错误自己过一轮，连续失败再处理
+
+先确认 Miner ID 完整、没有多空格，再看 Train at Home 能不能正常联网。下面输入 ID 看下一次状态；如果还是同一条错误，或者程序跟着退出、崩溃，再按 [设备恢复说明](https://iotahome.site/zh/learn/mac-status-and-restart) 处理。
+
+## 看到不同提示，大概率卡在不同地方
+
+| 页面上的提示 |
+| --- |
+| 域名解析失败 | 这台电脑找不到项目地址。先看 Wi‑Fi、路由器和 DNS，不用删应用，更不用换钱包。 |
+| 项目接口不可达 | 网络能找到地址，但连接项目时失败。看看其他设备是不是也一样；网络恢复后再等下一次注册。 |
+| Miner ID 或项目拒绝 | 网络没问题时，常见原因是 ID 多空格、少了字符，或项目暂时不接受这台设备。重新复制公开 ID 再看一次，别输入私钥、助记词或 coldkey。 |
+
+## 失败一次，和一直失败不一样
+
+先等下一次上报。下一轮恢复了，就继续跑；同样的错误反复出现，或错误一出现 Train at Home 就退出，才需要处理。没拿到日志时，页面会直接显示没数据，不会替你猜成“网络没事”。
+
+## 先别重装，重装会把线索一起清掉
+
+Train at Home 和 Agent 先保持原样。很多失败只是短暂断网，重装以后反而看不到原来的报错，问题可能拖得更久。
+
+## 恢复了，会先看到什么？
+
+先看到设备一直有回应，“注册失败”消失，然后变成排队、初始化或训练。程序重新跑起来还不算已经赚到钱；真正有收益，要再等官方记上账。
+
+## 常见问题
+
+### 注册失败以后，累计收益会清零吗？
+
+不会。累计收益是以前已经记上的总数；这次失败只是让当前这一轮暂时进不了训练。一次注册失败不会把以前赚到的记录删掉。
+
+### 查到这里还不行，什么时候找官方？
+
+网络、Miner ID 和公开 hotkey 都确认过了，同一条错误还在，或者 Train at Home 里出现了这个页面看不到的错误，再把时间、版本、轮次和去掉隐私信息的日志发给 Macrocosmos。
+
+### IOTA 一直提示註冊失敗？先查這幾處，別急著重裝 (zh-TW)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## 先看結論
+
+它代表這次註冊沒有通過，值得比「排隊中」多看一眼。但偶爾失敗一次，不代表要重裝整台電腦，也不代表累計收益會消失。
+
+## 先讓錯誤自己過一輪，連續失敗再處理
+
+先確認 Miner ID 完整、沒有多空格，再看 Train at Home 能不能正常連網。下面輸入 ID 看下一次狀態；如果還是同一條錯誤，或程序跟著退出、崩潰，再依 [設備恢復說明](https://iotahome.site/zh-TW/learn/mac-status-and-restart) 處理。
+
+## 看到不同提示，大概率卡在不同地方
+
+| 畫面上的提示 |
+| --- |
+| 網域解析失敗 | 這台電腦找不到專案網址。先看 Wi‑Fi、路由器和 DNS，不用刪應用，更不用換錢包。 |
+| 專案介面不可達 | 網路能找到網址，但連線專案時失敗。看看其他設備是不是也一樣；網路恢復後再等下一次註冊。 |
+| Miner ID 或專案拒絕 | 網路沒問題時，常見原因是 ID 多空格、少了字元，或專案暫時不接受這台設備。重新複製公開 ID 再看一次，別輸入私鑰、助記詞或 coldkey。 |
+
+## 失敗一次，和一直失敗不一樣
+
+先等下一次回報。下一輪恢復了就繼續跑；同樣錯誤反覆出現，或錯誤一出現 Train at Home 就退出，才需要處理。未取得日誌時，頁面會直接顯示沒有資料，不會替你猜成「網路沒事」。
+
+## 先別重裝，重裝會把線索一起清掉
+
+Train at Home 和 Agent 先保持原樣。很多失敗只是短暫斷網，重裝以後反而看不到原本的錯誤，問題可能拖得更久。
+
+## 恢復了，會先看到什麼？
+
+先看到設備一直有回應，「註冊失敗」消失，然後變成排隊、初始化或訓練。程序重新跑起來還不算已經賺到錢；真正有收益，要再等官方記上帳。
+
+## 常見問題
+
+### 註冊失敗以後，累計收益會歸零嗎？
+
+不會。累計收益是以前已經記上的總數；這次失敗只是讓目前這一輪暫時進不了訓練。一次註冊失敗不會把以前賺到的紀錄刪掉。
+
+### 查到這裡還不行，什麼時候找官方？
+
+網路、Miner ID 和公開 hotkey 都確認過了，同一條錯誤還在，或 Train at Home 裡出現這個頁面看不到的錯誤，再把時間、版本、輪次和去掉隱私資訊的日誌發給 Macrocosmos。
+
+### IOTA registration keeps failing? Check these before reinstalling (en)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## At a glance
+
+It means this registration attempt was rejected, so it deserves a closer look than a normal queue. One failure does not mean you need to reinstall everything, and it does not erase lifetime rewards.
+
+## Let the next attempt run. Step in if the failure repeats
+
+Check that the Miner ID is complete and has no extra spaces, then make sure Train at Home can connect. Enter the ID below and see what the next attempt reports. If the same error returns, or the app exits or crashes with it, use the [device recovery guide](https://iotahome.site/en/learn/mac-status-and-restart).
+
+## Different messages usually point to different problems
+
+| What the page says |
+| --- |
+| DNS lookup failed | This computer cannot find the project address. Check Wi‑Fi, the router and DNS first. There is no reason to delete the app or change the wallet. |
+| Project API unreachable | The network can reach the address, but the project connection fails. Check whether other devices are affected too, then wait for another registration after connectivity returns. |
+| Miner ID or project rejection | If the network is fine, check for extra spaces or missing characters in the ID, or the project may be rejecting this device for now. Copy the public ID again. Never enter a private key, seed phrase or coldkey. |
+
+## One failed retry and a repeating failure are different
+
+Wait for the next report. If it recovers, keep going. Act when the same error repeats or Train at Home exits as soon as the error appears. When a log is missing, the page says so instead of guessing that the connection is fine.
+
+## Do not reinstall yet. It also wipes away the clues
+
+Leave Train at Home and the Agent as they are. Many failures are just a short connection problem. Reinstalling can hide the original error and make a brief interruption last longer.
+
+## What happens when it recovers?
+
+The device should keep responding, the failure message should clear and the state should move to queued, initializing or training. Starting again is not a reward yet. Wait for the official record before calling it earned.
+
+## Common questions
+
+### Will a failed registration reset lifetime rewards?
+
+No. Lifetime rewards are totals already recorded in the past. This failure only keeps the current round from entering training for now. It does not delete earlier earnings.
+
+### When should I ask the IOTA project for help?
+
+If the connection, Miner ID and public hotkey are confirmed but the same error remains, or Train at Home shows an error this page cannot see, send Macrocosmos the time, version, run and logs with private information removed.
+
+### IOTA 등록 실패가 계속되나요? 재설치 전에 이것부터 확인하세요 (ko)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## 핵심 내용
+
+이번 등록이 통과되지 않았다는 뜻이므로 일반 대기보다 한 번 더 확인할 필요가 있습니다. 가끔 한 번 실패한다고 전체 재설치가 필요한 것도 아니고 누적 보상이 사라지지도 않습니다.
+
+## 다음 시도를 먼저 보세요. 실패가 반복될 때 조치하세요
+
+Miner ID가 빠지지 않았고 불필요한 공백이 없는지 확인한 뒤 Train at Home이 정상적으로 연결되는지 보세요. 아래에 ID를 입력하고 다음 상태를 확인하세요. 같은 오류가 다시 나오거나 앱 종료·충돌이 함께 생기면 [기기 복구 안내](https://iotahome.site/ko/learn/mac-status-and-restart)를 따르세요.
+
+## 메시지마다 막힌 곳이 다를 수 있습니다
+
+| 화면의 메시지 |
+| --- |
+| DNS 조회 실패 | 이 컴퓨터가 프로젝트 주소를 찾지 못하고 있습니다. Wi‑Fi, 공유기, DNS를 먼저 확인하세요. 앱 삭제나 지갑 변경은 필요하지 않습니다. |
+| 프로젝트 API 연결 실패 | 주소는 찾았지만 프로젝트 연결이 실패했습니다. 다른 기기도 같은지 확인하고, 연결이 돌아온 뒤 다음 등록 결과를 기다리세요. |
+| Miner ID 또는 프로젝트 거부 | 네트워크가 정상이라면 ID에 공백이 더 들어갔거나 글자가 빠졌는지, 또는 프로젝트가 이 기기를 잠시 거부하는지 확인하세요. 공개 ID를 다시 복사해 보세요. 개인키, 시드, coldkey는 입력하지 마세요. |
+
+## 한 번의 실패와 반복 실패는 다릅니다
+
+다음 보고를 기다리세요. 다음 시도에서 복구되면 계속 실행합니다. 같은 오류가 반복되거나 오류가 날 때 Train at Home이 종료되면 조치가 필요합니다. 로그가 없으면 사이트는 연결이 괜찮다고 추측하지 않고 데이터가 없다고 표시합니다.
+
+## 아직 재설치하지 마세요. 단서까지 지워집니다
+
+Train at Home과 Agent를 그대로 두세요. 많은 실패는 짧은 연결 문제입니다. 재설치하면 원래 오류가 사라져 문제를 더 오래 끌 수 있습니다.
+
+## 복구되면 무엇부터 보이나요?
+
+기기 응답이 계속되고 등록 실패가 사라지며 대기, 초기화, 학습 상태로 넘어가야 합니다. 다시 실행된 것만으로 보상이 생긴 것은 아니며 공식 정산 기록을 기다려야 합니다.
+
+## 자주 묻는 질문
+
+### 등록 실패 후 누적 보상이 0이 되나요?
+
+아니요. 누적 보상은 지금까지 기록된 합계입니다. 이번 실패는 현재 라운드가 잠시 학습에 들어가지 못한다는 뜻일 뿐이며 이전 보상 기록을 지우지 않습니다.
+
+### 여기까지 확인해도 안 되면 언제 공식 지원에 문의해야 하나요?
+
+연결, Miner ID, 공개 hotkey를 확인했는데도 같은 오류가 계속되거나 Train at Home에 이 페이지에서 볼 수 없는 오류가 있다면 시각, 버전, 런, 개인정보를 지운 로그를 Macrocosmos에 보내 확인하세요.
+
+### IOTAの登録失敗が続く？再インストール前に確認したいこと (ja)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## 要点
+
+今回の登録が通らなかった状態なので、通常の待機より少し詳しく見ます。たまに1回失敗しても、全部を再インストールする必要も、累計報酬が消えることもありません。
+
+## まず次の試行を待ち、失敗が続く時に対処
+
+Miner IDが欠けていないか、余分な空白がないかを確認し、Train at Homeが正常に通信できるかも見ます。下にIDを入力して次の結果を確認します。同じエラーが再び出る、またはアプリ終了やクラッシュが伴う場合は[デバイス復旧ガイド](https://iotahome.site/ja/learn/mac-status-and-restart)を使います。
+
+## 表示が違えば、止まっている場所も違います
+
+| 画面の表示 |
+| --- |
+| DNS解決失敗 | このPCがプロジェクトのアドレスを見つけられません。まずWi‑Fi、ルーター、DNSを確認します。アプリ削除やウォレット変更は不要です。 |
+| プロジェクトAPI接続不可 | アドレスは見つかるものの、プロジェクト接続に失敗しています。他の機器も同じか確認し、通信復旧後に次の登録結果を待ちます。 |
+| Miner IDまたはプロジェクト拒否 | 通信が正常なら、IDの余分な空白や欠けた文字、またはプロジェクトが一時的にこの端末を受け付けていない可能性があります。公開IDをコピーし直します。秘密鍵、シード、coldkeyは入力しません。 |
+
+## 1回の失敗と、ずっと失敗するのは違う
+
+次の報告を待ちます。次の試行で復帰したら続けます。同じエラーが繰り返される、またはエラーと同時にTrain at Homeが終了する場合は対処します。ログがない時は通信正常と推測せず、データなしと表示します。
+
+## まず再インストールしない。手がかりまで消えます
+
+Train at HomeとAgentはそのままにします。短い通信障害のことも多く、再インストールすると元のエラーが見えなくなり、長引くことがあります。
+
+## 復旧すると、まず何が変わる？
+
+端末の応答が続き、登録失敗が消え、待機・初期化・学習へ進むことを確認します。再起動しただけでは報酬ではなく、公式の記帳を待ちます。
+
+## よくある質問
+
+### 登録失敗で累計報酬は0になる？
+
+いいえ。累計報酬はこれまで記録された合計です。今回の失敗は現在のラウンドが一時的に学習へ入れないだけで、以前の記録を消すものではありません。
+
+### ここまで見ても直らない時、いつ公式へ聞く？
+
+通信、Miner ID、公開hotkeyを確認しても同じエラーが続く、またはこの画面にないエラーがTrain at Homeにある場合、時刻、バージョン、ラウンド、個人情報を除いたログをMacrocosmosへ送ります。
+- Source: Macrocosmos · Train at Home user guide — https://docs.macrocosmos.ai/product-and-services/tah/tah-user-guide
+- Source: Macrocosmos · Scoring, rewards and kicking — https://docs.macrocosmos.ai/subnets/subnet-9-iota/scoring-rewards-and-kicking
+- Source: IOTA Watch · Agent source code — https://github.com/molimao/iota/tree/main/scripts/device-agent
+
+### IOTA queue is not moving. Is it stuck? Start with these three checks
+- zh-CN: https://iotahome.site/zh/learn/iota-queue-not-moving
+- zh-TW: https://iotahome.site/zh-TW/learn/iota-queue-not-moving
+- en: https://iotahome.site/en/learn/iota-queue-not-moving
+- ko: https://iotahome.site/ko/learn/iota-queue-not-moving
+- ja: https://iotahome.site/ja/learn/iota-queue-not-moving
+- Published: 2026-12-01
+- Updated: 2026-12-01
+- Publisher: IOTA Watch (independent monitor)
+- Topics: IOTA
+
+### IOTA 一直排队不动，是卡住了吗？先看这三个状态 (zh-CN)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## 先看结论
+
+名次不动，有时只是还没轮到你，有时才是本机已经出问题。先看设备还连不连、训练程序还在不在，再看看排队信息是不是已经变旧。
+
+## 程序还好好跑着，就先等；程序没了，才处理
+
+在下面输入 Miner ID，再去 [设备页](https://iotahome.site/zh/machines) 看一眼最近心跳和训练程序。设备还在回应、状态是 queued、程序也在跑，就继续等。只有程序已经停止、崩溃，或被项目移出时，才恢复一次。
+
+## 同样是不动，其实是三种情况
+
+| 屏幕上的组合 |
+| --- |
+| 新鲜名次 + 心跳 + worker 运行 | 排在你前面的人还没结束，继续等就行。名次暂时不变，不等于程序坏了。 |
+| 旧名次 + 新心跳 + worker 运行 | 设备还在正常报平安，只是排队数字还没刷新。先看训练状态，别急着重启。 |
+| 旧名次 + 心跳中断或 worker 停止 | 这时候旧名次已经不可信了，本机确实出问题。先把 Agent 和训练程序恢复起来。 |
+
+## 排队数字也会过期
+
+如果这个数字已经超过五分钟没更新，它可能只是之前留下的。先看旁边的时间，再结合心跳和程序状态判断；别把五分钟前的排队当成现在还在排队。
+
+## 为什么没有一不动就提醒？
+
+因为名次停几分钟很常见，马上提醒只会让人乱重启。Pro 会等同一个名次持续大约二十分钟，并确认最近的记录还是新的，才提醒你；正常排队或历史不够时不会吓你。
+
+## 重启不会让你插队
+
+它不会改变官方怎么分配任务。只有程序停止、崩溃、注册一直失败，或网络和心跳都恢复了仍然回不到状态时，才认真做一次恢复，并记下前后发生了什么。
+
+## 常见问题
+
+### 全网明明有空位，为什么还没轮到我？
+
+那个数字是所有任务加在一起，不是专门留给你的空位。不同任务要的设备、数据和要求不一样，所以有空位也不代表马上能进。
+
+### 排队名次为什么会突然后退？
+
+重新注册、重新连线，或者同时排队的人发生变化，都可能让官方返回一个新名次。先看它接下来还会不会继续变，不用拿一次变化判断设备坏了。
+
+### IOTA 一直排隊不動，是卡住了嗎？先看這三個狀態 (zh-TW)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## 先看結論
+
+名次不動，有時只是還沒輪到你，有時才是本機已經出問題。先看設備還連不連、訓練程序還在不在，再看看排隊資訊是不是已經變舊。
+
+## 程序還好好跑著，就先等；程序沒了，才處理
+
+在下面輸入 Miner ID，再到 [設備頁](https://iotahome.site/zh-TW/machines) 看一眼最近心跳和訓練程序。設備還在回應、狀態是 queued、程序也在跑，就繼續等。只有程序已經停止、崩潰，或被專案移出時，才恢復一次。
+
+## 同樣是不動，其實是三種情況
+
+| 畫面上的組合 |
+| --- |
+| 新鮮名次 + 心跳 + worker 執行 | 排在你前面的人還沒結束，繼續等就行。名次暫時不變，不等於程序壞了。 |
+| 舊名次 + 新心跳 + worker 執行 | 設備還在正常回報，只是排隊數字還沒刷新。先看訓練狀態，別急著重啟。 |
+| 舊名次 + 心跳中斷或 worker 停止 | 這時候舊名次已經不可信了，本機確實出問題。先把 Agent 和訓練程序恢復起來。 |
+
+## 排隊數字也會過期
+
+如果這個數字已經超過五分鐘沒更新，它可能只是之前留下的。先看旁邊的時間，再結合心跳和程序狀態判斷；別把五分鐘前的排隊當成現在還在排隊。
+
+## 為什麼沒有不動就馬上提醒？
+
+因為名次停幾分鐘很常見，馬上提醒只會讓人亂重啟。Pro 會等同一個名次持續大約二十分鐘，並確認最近紀錄還是新的，才提醒你；正常排隊或歷史不夠時不會嚇你。
+
+## 重啟不會讓你插隊
+
+它不會改變官方怎麼分配任務。只有程序停止、崩潰、註冊一直失敗，或網路和心跳都恢復了仍然回不到狀態時，才認真做一次恢復，並記下前後發生什麼。
+
+## 常見問題
+
+### 全網明明有空位，為什麼還沒輪到我？
+
+那個數字是所有任務加在一起，不是專門留給你的空位。不同任務要的設備、資料和要求不一樣，所以有空位也不代表馬上能進。
+
+### 排隊名次為什麼會突然後退？
+
+重新註冊、重新連線，或同時排隊的人發生變化，都可能讓官方回傳一個新名次。先看它接下來還會不會繼續變，不用拿一次變化判斷設備壞了。
+
+### IOTA queue is not moving. Is it stuck? Start with these three checks (en)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## At a glance
+
+An unchanged rank can simply mean your turn has not come, or the local worker may have stopped. Check whether the device still responds, the training process is running and the queue information is still recent.
+
+## If the worker is still running, wait. If it is gone, fix it
+
+Enter the Miner ID below, then check the latest heartbeat and worker state in [My devices](https://iotahome.site/en/machines). Keep waiting if the device still responds, the state is queued and the worker is running. Recover once only when the worker has stopped, crashed or been removed by the project.
+
+## The same frozen rank can mean three different things
+
+| What you see together |
+| --- |
+| Fresh rank + heartbeat + running worker | The people ahead of you simply have not finished. Keep waiting. A frozen rank does not mean the worker failed. |
+| Old rank + fresh heartbeat + running worker | The device is still checking in, but the queue number has not refreshed. Check the training state before restarting. |
+| Old rank + missing heartbeat or stopped worker | At this point the old rank is no longer trustworthy and the local setup needs attention. Restore the Agent and training process first. |
+
+## A queue number can become stale
+
+If the number has not updated for more than five minutes, it may be left over from earlier. Read the timestamp and compare it with the heartbeat and worker state instead of treating an old queue as the present state.
+
+## Why does the alert wait before saying the queue is stuck?
+
+A rank can stay the same for minutes without a problem, and an immediate alert would encourage needless restarts. The Pro alert waits for the same rank to last about 20 minutes and checks that the latest record is still recent. Ordinary waiting or missing history stays quiet.
+
+## Restarting will not move you up the queue
+
+It does not change how the project assigns tasks. Do one careful recovery only after a stopped worker, crash or repeated registration failure, or when the device still cannot return to a state after its heartbeat recovers. Note what happened before and after.
+
+## Common questions
+
+### The network shows open slots. Why am I still queued?
+
+That number combines openings across many runs. It is not a slot reserved for your device. Different runs require different hardware and data, so an opening somewhere does not mean your turn is next.
+
+### Why can the queue position suddenly move backward?
+
+Re-registration, reconnection or changes among other participants can produce a new rank. Watch whether it continues to change instead of treating one move as proof that the device is broken.
+
+### IOTA 대기 순번이 계속 그대로인가요? 이 세 가지부터 확인하세요 (ko)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## 핵심 내용
+
+순번이 그대로인 것은 아직 차례가 오지 않았기 때문일 수도 있고, 로컬 학습 프로그램이 멈춰서일 수도 있습니다. 기기가 계속 응답하는지, 학습 프로그램이 실행 중인지, 대기 정보가 최신인지 확인하세요.
+
+## 학습 프로그램이 살아 있으면 기다리고, 사라졌을 때만 조치하세요
+
+아래에 Miner ID를 입력하고 [내 기기](https://iotahome.site/ko/machines)에서 최근 하트비트와 학습 프로세스를 확인하세요. 기기가 응답하고 queued 상태이며 프로세스도 실행 중이라면 계속 기다리세요. 프로세스가 중지·충돌했거나 프로젝트에서 제외됐을 때만 한 번 복구하세요.
+
+## 똑같이 멈춘 순번에도 세 가지 상황이 있습니다
+
+| 화면에서 함께 보이는 것 |
+| --- |
+| 최신 순번 + 하트비트 + 실행 중 워커 | 앞선 사용자가 아직 끝나지 않은 정상 대기입니다. 계속 기다리세요. 순번이 잠시 그대로인 것은 프로세스 고장이 아닙니다. |
+| 오래된 순번 + 최신 하트비트 + 실행 워커 | 기기는 정상 응답 중인데 대기 숫자만 아직 갱신되지 않았습니다. 재시작하기 전에 학습 상태를 보세요. |
+| 오래된 순번 + 하트비트 중단·워커 중지 | 이때는 이전 순번을 믿을 수 없고 로컬 설정에 문제가 있습니다. Agent와 학습 프로세스를 먼저 복구하세요. |
+
+## 대기 숫자도 오래될 수 있습니다
+
+숫자가 5분 넘게 갱신되지 않았다면 이전 기록일 수 있습니다. 옆의 시각, 하트비트, 프로세스 상태를 함께 보고 이전 대기를 현재 상태로 오해하지 마세요.
+
+## 순번이 멈췄다고 바로 알리지 않는 이유는?
+
+순번이 몇 분 그대로인 것은 흔하므로 바로 알리면 불필요한 재시작만 늘어납니다. Pro 알림은 같은 순번이 약 20분 지속되고 최근 기록도 충분히 새로울 때만 알립니다. 정상 대기나 기록 부족은 알리지 않습니다.
+
+## 재시작해도 대기 순서가 앞당겨지지 않습니다
+
+공식 작업 배정 방식은 바뀌지 않습니다. 프로세스 중지, 충돌, 등록 실패 반복이 있거나 하트비트와 연결이 돌아온 뒤에도 상태로 돌아가지 않을 때만 한 번 신중히 복구하고 전후 상황을 기록하세요.
+
+## 자주 묻는 질문
+
+### 네트워크에 빈자리가 보이는데 왜 아직 제 차례가 아닌가요?
+
+그 숫자는 여러 런의 빈자리를 합친 것이며 내 기기 몫으로 남겨 둔 자리가 아닙니다. 런마다 요구하는 기기와 데이터가 달라서 빈자리가 있다고 바로 들어갈 수 있는 것은 아닙니다.
+
+### 대기 순번이 갑자기 뒤로 갈 수 있나요?
+
+재등록, 재연결, 다른 참가자 변화로 공식 순번이 새로 바뀔 수 있습니다. 한 번의 변화로 기기 고장을 판단하지 말고 이후에도 계속 바뀌는지 보세요.
+
+### IOTAの待機順位が動かない。止まった？まず3つを確認 (ja)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## 要点
+
+順位が動かないのは、まだ順番が来ていないだけのことも、ローカルの学習プロセスが止まったせいのこともあります。端末の応答、学習プロセスの実行、待機情報の新しさを確認します。
+
+## ワーカーが動いているなら待ち、消えていたら対処
+
+下にMiner IDを入力し、[デバイス画面](https://iotahome.site/ja/machines)で最新の応答と学習プロセスを確認します。端末が応答し、queuedでプロセスも動いていれば待ちます。停止・クラッシュ・プロジェクトからの除外がある時だけ1回復旧します。
+
+## 同じ不動でも、3つの状況があります
+
+| 画面で一緒に見えるもの |
+| --- |
+| 新しい順位 + 応答 + 実行中ワーカー | 前の人がまだ終わっていない通常待機です。待ち続けます。順位が一時的に同じでもプロセス故障ではありません。 |
+| 古い順位 + 新しい応答 + 実行中ワーカー | 端末は正常に応答中で、順位だけがまだ更新されていません。再起動前に学習状態を確認します。 |
+| 古い順位 + 応答途切れ・ワーカー停止 | この時点で古い順位は信用できず、ローカル側に問題があります。Agentと学習プロセスを先に復旧します。 |
+
+## 待機順位の数字も古くなります
+
+5分以上更新されていない数字は、以前の記録かもしれません。時刻、応答、プロセス状態を合わせて見て、古い待機を現在の状態と勘違いしないようにします。
+
+## 動かないとすぐ通知しないのは？
+
+順位が数分同じなのは普通で、すぐ通知すると不要な再起動を招きます。Pro通知は同じ順位が約20分続き、最新記録も新しい場合だけ知らせます。通常待機や履歴不足では通知しません。
+
+## 再起動しても順番が早くなるわけではありません
+
+公式のタスク配分は変わりません。プロセス停止、クラッシュ、登録失敗の反復、または応答と通信が戻っても状態に戻らない時だけ、前後を記録して1回慎重に復旧します。
+
+## よくある質問
+
+### 全体に空きがあるのに、なぜまだ待機中？
+
+その数字は複数runの空きを合わせたもので、自分の端末用に空いている枠ではありません。runごとに必要な機器やデータが違うため、空きがあってもすぐ入れるとは限りません。
+
+### 待機順位が急に後ろへ戻るのは？
+
+再登録、再接続、他の参加者の変化で公式順位が新しく返ることがあります。1回の変化で故障と決めず、その後も変わり続けるかを見ます。
+- Source: Macrocosmos · Train at Home user guide — https://docs.macrocosmos.ai/product-and-services/tah/tah-user-guide
+- Source: Macrocosmos · Scoring, rewards and kicking — https://docs.macrocosmos.ai/subnets/subnet-9-iota/scoring-rewards-and-kicking
+- Source: IOTA Watch · Agent source code — https://github.com/molimao/iota/tree/main/scripts/device-agent
+
+### IOTA is stuck on initializing. How long should you wait?
+- zh-CN: https://iotahome.site/zh/learn/iota-stuck-initializing
+- zh-TW: https://iotahome.site/zh-TW/learn/iota-stuck-initializing
+- en: https://iotahome.site/en/learn/iota-stuck-initializing
+- ko: https://iotahome.site/ko/learn/iota-stuck-initializing
+- ja: https://iotahome.site/ja/learn/iota-stuck-initializing
+- Published: 2026-12-01
+- Updated: 2026-12-01
+- Publisher: IOTA Watch (independent monitor)
+- Topics: IOTA
+
+### IOTA 一直显示 initializing，要等多久？ (zh-CN)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## 先看结论
+
+这个状态表示 IOTA 正在准备训练。刚进入时等一下很正常；一直不出来、时间不再变化，或者同时出现报错和程序退出，才需要处理。
+
+## 先看它有没有继续往前走
+
+先记下第一次看到的时间和当前轮次，过几分钟再看一次。时间还在更新、设备也有回应，就继续等；如果时间一直不变，同时又有崩溃、注册失败或程序退出，再去 [设备页](https://iotahome.site/zh/machines) 处理。
+
+## 看到初始化，先看这三件事
+
+| 你现在看到的 |
+| --- |
+| 阶段时间变化 | 时间一直在变，说明它还在往前走。继续观察，不用催它。 |
+| 心跳持续但阶段停滞 | 设备还在回应，但这一步停住了。先看日志有没有新内容，不要因为收益还是 0 就重启。 |
+| 心跳中断或 worker 退出 | 这时本机已经没有正常回应了。先把连接和训练程序恢复起来，再看会不会重新初始化。 |
+
+## 別盯著同一句話數秒
+
+页面会自己刷新，所以看到很多次 initializing 很正常。真正要看的是旁边的时间有没有往前走，以及日志里有没有新内容。时间都没变，就再等等；完全没时间信息时，先别猜。
+
+## 看到 404 或 4xx，不代表账号被封
+
+它可能只是模型文件、任务资源或项目服务短暂出了问题。把页面、时间、当前轮次和完整报错记下来，再找项目确认。别因为这个数字就换钱包、重建 Miner ID 或反复重装。
+
+## 怎樣算恢復成功？
+
+先看到训练程序重新跑、状态时间继续往前走，才算这台电脑恢复正常。之后能不能进入训练、什么时候有收益，还要看官方分配，没人能保证几分钟内到账。
+
+## 常见问题
+
+### 初始化的时候 CPU 很高，是不是坏了？
+
+很多准备和解压阶段都会吃 CPU，不一定坏了。高 CPU 也不等于正在赚钱，还是要看时间有没有前进、有没有算力，以及日志有没有继续更新。
+
+### 到底等多久才算太久？
+
+不同轮次准备的内容不一样，官方没有一个适用于所有情况的固定分钟数。所以这里不会给你瞎编倒计时，只会告诉你时间有没有动、有没有明确报错。
+
+### IOTA 一直顯示 initializing，要等多久？ (zh-TW)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## 先看結論
+
+這個狀態代表 IOTA 正在準備訓練。剛進入時等一下很正常；一直不出來、時間不再變化，或同時出現報錯和程序退出，才需要處理。
+
+## 先看它有沒有繼續往前走
+
+先記下第一次看到的時間和目前輪次，過幾分鐘再看一次。時間還在更新、設備也有回應，就繼續等；如果時間一直不變，同時又有崩潰、註冊失敗或程序退出，再到 [設備頁](https://iotahome.site/zh-TW/machines) 處理。
+
+## 看到初始化，先看這三件事
+
+| 你現在看到的 |
+| --- |
+| 階段時間變化 | 時間一直在變，代表它還在往前走。繼續觀察，不用催它。 |
+| 心跳持續但階段停滯 | 設備還在回應，但這一步停住了。先看日誌有沒有新內容，不要因為收益仍是 0 就重啟。 |
+| 心跳中斷或 worker 退出 | 這時本機已經沒有正常回應了。先把連線和訓練程序恢復起來，再看會不會重新初始化。 |
+
+## 別盯著同一句話數秒
+
+頁面會自己刷新，所以看到很多次 initializing 很正常。真正要看的是旁邊的時間有沒有往前走，以及日誌裡有沒有新內容。時間都沒變，就再等等；完全沒有時間資訊時，先別猜。
+
+## 看到 404 或 4xx，不代表帳號被封
+
+它可能只是模型檔、任務資源或專案服務短暫出了問題。把頁面、時間、目前輪次和完整報錯記下來，再找專案確認。別因為這個數字就換錢包、重建 Miner ID 或反覆重裝。
+
+## 怎樣算恢復成功？
+
+先看到訓練程序重新跑、狀態時間繼續往前走，才算這台電腦恢復正常。之後能不能進入訓練、什麼時候有收益，還要看官方分配，沒人能保證幾分鐘內到帳。
+
+## 常見問題
+
+### 初始化的時候 CPU 很高，是不是壞了？
+
+很多準備和解壓階段都會吃 CPU，不一定壞了。高 CPU 也不等於正在賺錢，還是要看時間有沒有前進、有沒有算力，以及日誌有沒有繼續更新。
+
+### 到底等多久才算太久？
+
+不同輪次準備的內容不一樣，官方沒有一個適用所有情況的固定分鐘數。所以這裡不會給你亂編倒數，只會告訴你時間有沒有動、有沒有明確報錯。
+
+### IOTA is stuck on initializing. How long should you wait? (en)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## At a glance
+
+The app is preparing for training. It is normal to wait when initializing has just started. Act only when it stays there without progress, or when an error or app exit appears at the same time.
+
+## First see whether it is still making progress
+
+Note when you first saw it and the current run, then check again in a few minutes. Keep waiting while the time advances and the device still responds. If it stops advancing and a crash, registration failure or app exit also appears, use [My devices](https://iotahome.site/en/machines).
+
+## While it initializes, watch these three things
+
+| What you see |
+| --- |
+| Stage time changes | The time keeps moving, so it is still making progress. Keep watching and do not rush it. |
+| Heartbeat continues, stage stalls | The device still responds, but this step has stopped. Check whether the log is still moving; zero rewards alone do not justify a restart. |
+| Heartbeat missing or worker exits | The local setup is no longer responding normally. Restore the connection and training process, then see whether initialization starts again. |
+
+## Do not judge by staring at the same label
+
+The page refreshes on its own, so seeing initializing repeatedly is normal. Check whether the nearby time advances and whether new log lines appear. If neither changes, wait a little longer; if there is no time information, do not guess.
+
+## A 404 or 4xx does not mean your account was banned
+
+It can come from a temporary problem with model files, run resources or the project service. Note the page, time, current run and full error, then check with the project. Do not change wallets, recreate the Miner ID or reinstall repeatedly because of the number alone.
+
+## When is it actually working again?
+
+The computer is working again only after the training process runs and the state time advances. Whether it enters training and when a reward arrives are later decisions from the project, and nobody can promise them within a set number of minutes.
+
+## Common questions
+
+### CPU is high while initializing. Is something wrong?
+
+CPU often rises while data is being prepared or unpacked. That does not mean the app has failed, but it also does not mean you are earning. Check whether the time moves, throughput appears and the log keeps updating.
+
+### How long is too long?
+
+Runs prepare different amounts of data, and the project does not provide one fixed time limit for every case. This page will not invent a countdown. It shows whether the time is moving and whether a specific error appears.
+
+### IOTA가 계속 initializing이면 얼마나 기다려야 하나요? (ko)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## 핵심 내용
+
+IOTA가 학습을 준비하고 있다는 뜻입니다. 막 시작했다면 기다리는 것이 정상입니다. 시간이 더 이상 바뀌지 않거나 오류와 앱 종료가 함께 나타날 때만 조치하세요.
+
+## 먼저 계속 진행 중인지 확인하세요
+
+처음 본 시각과 현재 런을 적고 몇 분 뒤 다시 확인하세요. 시각이 계속 갱신되고 기기도 응답하면 기다립니다. 시각이 멈춘 상태에서 충돌·등록 실패·앱 종료가 함께 나타나면 [내 기기](https://iotahome.site/ko/machines)에서 처리하세요.
+
+## 초기화 중에는 이 세 가지를 보세요
+
+| 화면에 보이는 것 |
+| --- |
+| 단계 시각 변화 | 시간이 계속 바뀌면 아직 진행 중입니다. 지켜보고 조급하게 건드리지 마세요. |
+| 하트비트는 계속, 단계는 정체 | 기기는 응답하지만 이 단계에서 멈췄습니다. 로그가 계속 바뀌는지 확인하고, 보상이 0이라는 이유만으로 재시작하지 마세요. |
+| 하트비트 중단·워커 종료 | 이제 로컬 환경이 정상 응답하지 않습니다. 연결과 학습 프로세스를 먼저 복구한 뒤 초기화가 다시 시작되는지 보세요. |
+
+## 같은 문구만 초 단위로 보지 마세요
+
+페이지는 스스로 새로고침되므로 initializing이 여러 번 보이는 것은 정상입니다. 옆의 시각이 앞으로 가는지, 로그에 새 내용이 있는지 확인하세요. 둘 다 바뀌지 않으면 조금 더 기다리고, 시각 정보가 없으면 추측하지 마세요.
+
+## 404나 4xx가 계정 정지라는 뜻은 아닙니다
+
+모델 파일, 런 리소스, 프로젝트 서비스의 일시적 문제일 수 있습니다. 화면, 시각, 현재 런, 전체 오류를 적은 뒤 프로젝트에 확인하세요. 숫자 하나 때문에 지갑 변경, Miner ID 재생성, 반복 재설치를 하지 마세요.
+
+## 어떤 상태면 복구된 건가요?
+
+학습 프로세스가 다시 실행되고 상태 시각이 계속 앞으로 가야 컴퓨터가 정상으로 돌아온 것입니다. 이후 학습 진입과 보상 시점은 프로젝트가 정하며 몇 분 안에 보장할 수 없습니다.
+
+## 자주 묻는 질문
+
+### 초기화 중 CPU가 높으면 문제인가요?
+
+자료 준비나 압축 해제 중에는 CPU가 높아질 수 있으며 고장은 아닐 수 있습니다. 하지만 CPU가 높다고 수익이 나는 것도 아니므로 시각과 처리량, 로그가 계속 갱신되는지 확인하세요.
+
+### 얼마나 오래 기다려야 너무 긴 건가요?
+
+런마다 준비하는 양이 달라 모든 경우에 맞는 공식 고정 시간은 없습니다. 그래서 이 페이지는 남은 시간을 지어내지 않고 시각이 움직이는지, 명확한 오류가 있는지만 알려 줍니다.
+
+### IOTAがinitializingのまま。いつまで待つ？ (ja)
+Published: 2026-12-01
+Updated: 2026-12-01
+
+## 要点
+
+IOTAが学習準備をしている状態です。始まったばかりなら待つのは普通です。時刻が進まず、エラーやアプリ終了が同時に起きた場合に対処します。
+
+## まず、進み続けているか確認
+
+最初に見た時刻と現在のラウンドを控え、数分後にもう一度確認します。時刻が進み、端末も応答する間は待ちます。時刻が止まり、クラッシュ・登録失敗・アプリ終了も重なる場合は[デバイス画面](https://iotahome.site/ja/machines)で処理します。
+
+## 初期化中は、この3つを見る
+
+| 画面に見えるもの |
+| --- |
+| 段階の時刻変化 | 時刻が進み続けるなら処理中です。そのまま観察し、急かさないようにします。 |
+| 応答は継続、段階は停滞 | 端末は応答していますが、この段階で止まっています。ログに新しい内容があるか確認し、報酬0だけで再起動しません。 |
+| 応答途切れ・ワーカー終了 | ローカル環境が正常に応答していません。接続と学習プロセスを先に復旧し、初期化が再開するか確認します。 |
+
+## 同じ表示を秒単位で見ない
+
+画面は自動更新されるため、initializingが何度も表示されるのは正常です。近くの時刻が進むか、ログに新しい行があるかを見ます。どちらも変わらなければもう少し待ち、時刻情報がなければ推測しません。
+
+## 404や4xxでも、アカウント停止とは限りません
+
+モデルファイル、runリソース、プロジェクトサービスの一時的な問題のこともあります。画面、時刻、現在のラウンド、完全なエラーを控えてからプロジェクトへ確認します。数字だけでウォレット変更、Miner ID再作成、再インストールを繰り返しません。
+
+## 復旧したと言えるのは？
+
+学習プロセスが再実行され、状態時刻が進んで初めてPCが正常に戻ったと言えます。その後の学習開始や報酬の時期はプロジェクト次第で、数分以内とは保証できません。
+
+## よくある質問
+
+### 初期化中にCPUが高いのは故障？
+
+データ準備や展開中はCPUが高くなることがあり、故障とは限りません。ただしCPUが高いから報酬が出ているわけでもないので、時刻、処理量、ログの更新を確認します。
+
+### どのくらい待つと長すぎる？
+
+runごとに準備量が違い、すべてに当てはまる公式の固定時間はありません。この画面は残り時間を作らず、時刻が動くか、明確なエラーがあるかだけを示します。
+- Source: Macrocosmos · Train at Home user guide — https://docs.macrocosmos.ai/product-and-services/tah/tah-user-guide
+- Source: Macrocosmos · Scoring, rewards and kicking — https://docs.macrocosmos.ai/subnets/subnet-9-iota/scoring-rewards-and-kicking
+- Source: IOTA Watch · Agent source code — https://github.com/molimao/iota/tree/main/scripts/device-agent
 
 ### Acurast phone replacement and shared manager rewards
 - zh-CN: https://iotahome.site/zh/learn/acurast-phone-replacement-shared-manager
