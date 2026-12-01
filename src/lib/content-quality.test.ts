@@ -4,15 +4,46 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync, existsSync } from "node:fs";
 import { articles, articleDates, getArticle } from "../components/site/articles";
 import { computeGuides } from "../components/site/compute-guides";
+import { iotaDiagnosticGuides } from "../components/site/iota-diagnostic-guides";
 import { ArticleView } from "../components/site/pages";
 import { LocaleContext } from "../components/site/locale";
 import { seo } from "../components/site/seo";
 import { projectsSeo } from "../components/projects-seo";
-import { buildArticleMarkdown, buildLlmsTxt, buildLlmsFullTxt } from "./crawl";
+import { buildArticleMarkdown, buildLlmsTxt, buildLlmsFullTxt, crawlPages } from "./crawl";
 import { discoveryCopy } from "./product-discovery";
 import { LOCALES, ORIGIN } from "./site";
 import { sumTodayUnits } from "./earnings";
 const schemas = (a: ReturnType<typeof seo>) => a.scripts.map((s) => JSON.parse(s.children));
+it("turns each IOTA search-intent diagnosis into a usable lookup and FAQ page", () => {
+  expect(iotaDiagnosticGuides.map((article) => article.slug)).toEqual([
+    "iota-online-no-rewards-diagnosis",
+    "iota-registration-expired",
+    "iota-registration-failed",
+    "iota-queue-not-moving",
+    "iota-stuck-initializing",
+  ]);
+  for (const article of iotaDiagnosticGuides) {
+    expect(article.lookup).toBe("iota");
+    expect(crawlPages.some((page) => page.path === `learn/${article.slug}`)).toBe(true);
+    for (const locale of LOCALES) {
+      const html = renderToStaticMarkup(
+        createElement(
+          LocaleContext.Provider,
+          { value: locale },
+          createElement(ArticleView, { article, section: "learn", related: [] }),
+        ),
+      );
+      expect(html).toContain('id="diagnostic-lookup"');
+      expect(html).toContain("start-form");
+      expect(html).toContain("Miner ID");
+      expect(article.body[locale].filter((block) => block.startsWith("## ")).length).toBeGreaterThanOrEqual(3);
+      expect(article.questions?.[locale].length).toBeGreaterThanOrEqual(2);
+      const types = schemas(seo(locale, "learn", article.slug)).map((item) => item["@type"]);
+      expect(types).toContain("Article");
+      expect(types).toContain("FAQPage");
+    }
+  }
+});
 it("gives each localized tool and tutorial a distinct title and task", () => {
   for (const locale of LOCALES) {
     const titles = computeGuides.map((a) => a.title[locale]);

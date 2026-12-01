@@ -199,3 +199,15 @@ it("excludes background prices, empty queries and arbitrary project names from q
   expect(queryAnalyticsProject(["pool-account", "ethw", "private-wallet"])).toBe("ethw");
   expect(queryAnalyticsProject(["pool-account", "alice@example.com", "private-wallet"])).toBe(null);
 });
+
+it("records activation milestones once per account and device without exposing identifiers", async () => {
+  const a = await import("./analytics");
+  a.trackActivationEvent("agent_connected", "user-private:device-private", { project: "iota" });
+  a.trackActivationEvent("agent_connected", "user-private:device-private", { project: "iota" });
+  const events = window
+    .dataLayer!.map((x) => Array.from(x as ArrayLike<unknown>))
+    .filter((x) => x[1] === "agent_connected");
+  expect(events).toHaveLength(1);
+  expect(events[0]?.[2]).toMatchObject({ project: "iota" });
+  expect(JSON.stringify(events)).not.toMatch(/user-private|device-private/);
+});

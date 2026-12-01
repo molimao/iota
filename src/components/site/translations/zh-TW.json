@@ -932,5 +932,9 @@
   "Device status is checked about every 30 seconds; rewards about every two minutes. Official sample time and the time this site fetched the data are different. Manual refresh has a 15-second cooldown.": "設備狀態約每 30 秒檢查一次，收益資料約每 2 分鐘檢查一次。官方採樣時間與本站取得時間不同。手動重新整理有 15 秒冷卻。",
   "Sign in with the same Google account, or export the list and import it in the other browser. The unsigned local list does not sync by itself.": "登入同一個 Google 帳號即可同步，也可匯出清單並在另一個瀏覽器匯入。未登入的本機清單不會自動同步。",
   "Here IOTA refers to the Train at Home subnet alpha token used by the upstream reward API. It is not a TAO amount and not IOTA Layer 1. The dashboard also shows a USD estimate from the public SN9 market price; that is not an official settlement rate. Lifetime rewards use the total earned amount; paid amounts are not added again.": "這裡的 IOTA 是 Train at Home 上游收益 API 使用的子網 alpha 代幣，不是 TAO，也不是 IOTA 公鏈幣。監控頁會依 SN9 公開市場價格顯示美元估值，並非官方結算價。累計收益採用 total earned，不會重複加入已支付金額。",
-  "This site could not finish a successful official read for more than five minutes. Last good numbers stay on the cards. It does not prove the device is offline.": "本站已超過 5 分鐘未能成功讀取完整官方資料。卡片會保留上次成功取得的數字，並不表示設備已離線。"
+  "This site could not finish a successful official read for more than five minutes. Last good numbers stay on the cards. It does not prove the device is offline.": "本站已超過 5 分鐘未能成功讀取完整官方資料。卡片會保留上次成功取得的數字，並不表示設備已離線。",
+  "看不懂字段或状态？": "看不懂欄位或狀態？",
+  "使用说明解释每个字段的含义，以及如何核对原始记录。": "使用說明會解釋每個欄位的含義，以及如何核對原始紀錄。",
+  "资料来源": "資料來源",
+  "下列链接来自项目官方资料。": "下列連結來自專案官方資料。"
 }

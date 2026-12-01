@@ -3,7 +3,7 @@ import { IotaPublicLookupForm } from "./iota-public-lookup-form";
 import { AgentPairing } from "./agent-pairing";
 import { IdleBntEntry, IdleBntListStatus, idleBntSettingsQuery, idleMiningCopy } from "./idle-bnt";
 import { IDLE_MINING_SOURCE } from "@/lib/checkout-intent";
-import type { AgentInfo } from "@/lib/device-agent";
+import { agentDisplayPhase, agentOnline, type AgentInfo } from "@/lib/device-agent";
 import type { IdleBntConfig } from "@/lib/idle-bnt";
 import { useQuery } from "@tanstack/react-query";
 import { SyncGuidance } from "./sync-guidance";
@@ -21,10 +21,11 @@ import { agentCopy } from "./device-agent-copy";
 import { DeviceAgentSummary } from "./device-agent-summary";
 import { useBilling } from "@/hooks/use-billing";
 import { onboardingCopy, projectHelpPath } from "@/lib/onboarding";
-import { trackFunnelEvent } from "@/lib/analytics";
+import { trackActivationEvent, trackFunnelEvent } from "@/lib/analytics";
 import { minerIdError, shortId } from "@/lib/ss58";
 import { useRouterState } from "@tanstack/react-router";
 import { useMemo } from "react";
+import { diagnoseDevice } from "@/lib/diagnose";
 import { ProjectAbout } from "./project-about";
 import { QuietDetails, simpleCopy } from "./simple-ui";
 import { monitorViewCopy } from "./monitor-views";
@@ -181,10 +182,66 @@ function SavedIotaDashboard({
   const displayViews = dash.views.map(view=>{
     const device=agentEvidence.devices?.find(d=>d.bindings.some(b=>b.project==="iota"&&b.identifier===view.entry.hotkey));
     const agent=agentEvidence.enabled ? agentEvidence.query.data?.find(a=>a.deviceId===device?.id) : undefined;
-    return {...view,bucket:iotaDeviceDisplay(view.status,agent,agentEvidence.query.isError,agentNow || Date.now()).bucket};
+    const now=agentNow || Date.now();
+    return {
+      ...view,
+      bucket:iotaDeviceDisplay(view.status,agent,agentEvidence.query.isError,now).bucket,
+      diagnosis:diagnoseDevice({
+        status:view.status,
+        miner:view.miner,
+        earnings:view.earnings,
+        earningsUsable:view.earningsUsable,
+        statusFetchedAt:view.statusFetchedAt,
+        agent,
+        now,
+      }),
+    };
   });
   const displayCounts = { contributing: 0, waiting: 0, attention: 0, pending: 0 };
   for (const view of displayViews) displayCounts[view.bucket]++;
+  useEffect(() => {
+    if (!auth.userId || agentEvidence.query.isError) return;
+    const now = agentNow || Date.now();
+    const agents = agentEvidence.query.data ?? [];
+    for (const view of displayViews) {
+      const device = agentEvidence.devices?.find((row) =>
+        row.bindings.some(
+          (binding) => binding.project === "iota" && binding.identifier === view.entry.hotkey,
+        ),
+      );
+      const agent = agents.find((row) => row.deviceId === device?.id);
+      if (!agent || !agentOnline(agent.lastSeen, now)) continue;
+      const occurrence = `${auth.userId}:${agent.deviceId}`;
+      trackActivationEvent("agent_connected", occurrence, { project: "iota" });
+      const phase = agentDisplayPhase(
+        agent,
+        { status: view.status, fetchedAt: view.statusFetchedAt },
+        now,
+      );
+      if (["training", "working", "uploading", "merging"].includes(phase))
+        trackActivationEvent("agent_first_training", occurrence, { project: "iota" });
+      if (
+        (view.todayUsable && (view.earnings?.todayUnits ?? 0) > 0) ||
+        (view.lifetimeUsable && (view.earnings?.totalEarnedUnits ?? 0) > 0)
+      )
+        trackActivationEvent("agent_first_reward", occurrence, { project: "iota" });
+      if (agent.snapshot.idleBnt?.state === "mining")
+        trackActivationEvent("idle_mining_enabled", occurrence, { project: "bnt" });
+    }
+  }, [
+    agentEvidence.devices,
+    agentEvidence.query.data,
+    agentEvidence.query.isError,
+    agentNow,
+    auth.userId,
+    displayViews,
+  ]);
+  useEffect(() => {
+    if (!auth.userId || !idleMiningCheckout || billing.data?.plan !== "pro") return;
+    trackActivationEvent("pro_activated", auth.userId, {
+      reason: billing.data.status ?? "active",
+    });
+  }, [auth.userId, billing.data, idleMiningCheckout]);
   const [removeTarget, setRemoveTarget] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [pairAfterAdd,setPairAfterAdd] = useState<string | null>(null);

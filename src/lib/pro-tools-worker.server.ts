@@ -6,7 +6,8 @@ import type { Json } from "@/integrations/supabase/types";
 import { watchDb } from "./watch-db";
 import { authenticateReportCron } from "./daily-report-cron-auth.server";
 import { collectReportBinding } from "./daily-report-collect.server";
-import { collectAlertSignal, alertResource, type AlertReason } from "./pro-alerts.server";
+import { collectAlertSignal, alertResource } from "./pro-alerts.server";
+import { ALERT_REASONS, type AlertReason } from "./pro-alert-reasons";
 import { aggregateDailyReport, applyMarketUsd, reportDayWindow, type ReportReading } from "./daily-report";
 import { historySchema, dailySnapshotSchema, summarizeMonth } from "./pro-tools";
 import { fetchIotaUsdPrice } from "./iota-price.server";
@@ -151,7 +152,7 @@ async function notify(j: Job) {
       const v = z
         .object({
           event: binding.pick({ name: true, project: true, identifier: true }).extend({
-            reason: z.enum(["iota_not_found", "iota_idle", "provider_offline"]).optional(),
+            reason: z.enum(ALERT_REASONS).optional(),
           }),
           since: z.string().datetime({ offset: true }),
         })

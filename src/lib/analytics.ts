@@ -22,7 +22,14 @@ type FunnelEvent =
   | "query_failed"
   | "sync_started"
   | "sync_completed"
-  | "sync_failed";
+  | "sync_failed"
+  | "agent_pairing_started"
+  | "agent_install_opened"
+  | "agent_connected"
+  | "agent_first_training"
+  | "agent_first_reward"
+  | "idle_mining_enabled"
+  | "pro_activated";
 type EventContext = {
   project?: string;
   outcome?: "found" | "not_found";
@@ -221,6 +228,36 @@ export function trackPageView(path: string) {
     lastPath = path;
   } catch {
     /* Never interfere with routing. */
+  }
+}
+
+/** Product activation milestones are sent once per account and milestone. */
+export function trackActivationEvent(
+  event:
+    | "agent_pairing_started"
+    | "agent_install_opened"
+    | "agent_connected"
+    | "agent_first_training"
+    | "agent_first_reward"
+    | "idle_mining_enabled"
+    | "pro_activated",
+  occurrence: string,
+  context: EventContext = {},
+) {
+  try {
+    if (!init()) return;
+    const key = `iota-ga4-activation:${event}:${occurrence}`;
+    if (localStorage.getItem(key)) return;
+    window.gtag?.("event", event, {
+      send_to: measurementId(),
+      page_location: window.location.origin + window.location.pathname,
+      page_title: "IOTA Watch",
+      ...sourceContext(),
+      ...context,
+    });
+    localStorage.setItem(key, "1");
+  } catch {
+    /* Activation telemetry never blocks the product. */
   }
 }
 

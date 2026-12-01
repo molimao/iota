@@ -15,6 +15,7 @@ import { currentIotaContent } from "./current-iota-content";
 import { macStatusGuide } from "./mac-status-guide";
 import { mergeProjectDepth, withProjectDepth } from "./project-depth";
 import { monitorFeatureGuides } from "./monitor-feature-guides";
+import { iotaDiagnosticGuides } from "./iota-diagnostic-guides";
 
 /** Native editorial copy; never pass through the legacy two-language expander. */
 export const projectGuides: Article[] = [
@@ -1477,6 +1478,7 @@ function originalIotaCatalog(): Article[] {
     ...problemGuides.map(currentIotaContent),
     ...searchSupportGuides.map(refreshIotaGuide),
     ...iotaTierGuides,
+    ...iotaDiagnosticGuides,
   ]).filter((guide) => guide.project === "iota");
 }
 

@@ -1,4 +1,10 @@
 import type { DeviceStatus } from "./device-status";
+import {
+  agentDisplayPhase,
+  agentOnline,
+  currentAgentReason,
+  type AgentInfo,
+} from "./device-agent";
 import { formatIota } from "./earnings";
 import type { DeviceEarnings, MinerRecord } from "./iota-types";
 
@@ -29,6 +35,9 @@ export type DiagnoseInput = {
   miner: MinerRecord | null;
   earnings: DeviceEarnings | null;
   earningsUsable: boolean;
+  agent?: AgentInfo | undefined;
+  statusFetchedAt?: number | null | undefined;
+  now?: number | undefined;
 };
 
 const TONE_RANK: Record<DiagnosisTone, number> = { ok: 0, info: 1, warn: 2 };
@@ -50,6 +59,271 @@ const RUNNING_FINE: DiagnosisNote = {
   },
   steps: [],
 };
+
+function agentNote(input: DiagnoseInput): DiagnosisNote | null {
+  const agent = input.agent;
+  if (!agent) return null;
+  const now = input.now ?? Date.now();
+  if (!agentOnline(agent.lastSeen, now)) {
+    return {
+      code: "agent_offline",
+      tone: "warn",
+      title: { zh: "本机 Agent 心跳已停", en: "The local Agent heartbeat stopped" },
+      cause: {
+        zh: "最近 90 秒没有收到这台电脑的 Agent 心跳。这只能说明本机状态未知，不能证明训练已经停止。",
+        en: "No Agent heartbeat from this computer in the last 90 seconds. Local state is unknown; this does not prove training stopped.",
+      },
+      steps: [
+        {
+          zh: "先检查电脑是否休眠、断网，以及 Agent 是否仍在运行。",
+          en: "Check whether the computer slept, lost network, or stopped the Agent.",
+        },
+        {
+          zh: "恢复心跳后再看排队、训练和收益，不要只凭这一条重启 Train at Home。",
+          en: "Once the heartbeat returns, recheck queue, training and rewards. Do not restart Train at Home based only on this.",
+        },
+      ],
+      slug: "mac-status-and-restart",
+    };
+  }
+
+  const phase = agentDisplayPhase(
+    agent,
+    { status: input.status, fetchedAt: input.statusFetchedAt ?? null },
+    now,
+  );
+  const reason = currentAgentReason(agent, now);
+  if (reason?.code === "registration_failed") {
+    return {
+      code: "registration_failed",
+      tone: "warn",
+      title: { zh: "本机注册失败，当前不会进入训练", en: "Local registration failed, so training cannot start" },
+      cause: {
+        zh: "Agent 在最近的本机日志中读到了注册失败。心跳仍在线，但项目还没有接受这次训练注册。",
+        en: "The Agent found a registration failure in the latest local log. The heartbeat is online, but the project has not accepted this training registration.",
+      },
+      steps: [
+        {
+          zh: "确认 Miner ID 未变，且电脑网络可以访问项目接口。",
+          en: "Confirm the Miner ID has not changed and the computer can reach the project API.",
+        },
+        {
+          zh: "查看最新注册日志后再处理；不要为了清掉提示连续重启。",
+          en: "Inspect the latest registration log before acting. Do not restart repeatedly just to clear the message.",
+        },
+      ],
+      slug: "iota-registration-failed",
+    };
+  }
+  if (reason?.code === "registration_expired") {
+    return {
+      code: "registration_expired",
+      tone: "warn",
+      title: { zh: "注册已过期，正在等待重新注册", en: "Registration expired; waiting to register again" },
+      cause: {
+        zh: "本机日志显示上一段注册已经过期。当前收益为 0 可能是这段等待造成的，但仍要等下一次注册结果。",
+        en: "The local log says the previous registration expired. Zero rewards may come from this wait, but the next registration result still needs to arrive.",
+      },
+      steps: [
+        {
+          zh: "保持 Train at Home 和 Agent 运行，等待下一次注册或排队状态。",
+          en: "Keep Train at Home and the Agent running while waiting for the next registration or queue state.",
+        },
+        {
+          zh: "只有在训练进程明确停止、日志反复失败时才做恢复操作。",
+          en: "Run recovery only when the training process is clearly stopped or the log keeps failing.",
+        },
+      ],
+      slug: "iota-registration-expired",
+    };
+  }
+  if (["reset_loop", "api_dns", "api_unreachable", "worker_crashed", "kicked"].includes(reason?.code ?? "")) {
+    return {
+      code: reason!.code,
+      tone: "warn",
+      title: {
+        zh:
+          reason!.code === "reset_loop"
+            ? "本机在反复重置注册"
+            : reason!.code === "api_dns"
+              ? "本机无法解析项目域名"
+              : reason!.code === "api_unreachable"
+                ? "本机连不上项目接口"
+                : reason!.code === "worker_crashed"
+                  ? "训练进程刚崩溃过"
+                  : "项目把本机移出了当前训练",
+        en:
+          reason!.code === "reset_loop"
+            ? "The local Agent is repeatedly resetting registration"
+            : reason!.code === "api_dns"
+              ? "The computer cannot resolve the project domain"
+              : reason!.code === "api_unreachable"
+                ? "The computer cannot reach the project API"
+                : reason!.code === "worker_crashed"
+                  ? "The training process crashed"
+                  : "The project removed this computer from the current run",
+      },
+      cause: {
+        zh: "这是 Agent 从本机日志读到的具体原因。网页会继续显示状态，但不要把 0 收益解释成正常排队。",
+        en: "This is the specific cause read from the local log. The site will keep updating, but zero rewards should not be treated as ordinary queuing.",
+      },
+      steps: [
+        {
+          zh: "先查看本机诊断中的原始状态和发生时间，再检查网络、磁盘空间或应用日志。",
+          en: "Check the original local status and time first, then inspect connectivity, disk space, or the app log.",
+        },
+        {
+          zh: "问题明确属于进程停止或崩溃后再恢复；连续重置时先停手收集日志。",
+          en: "Recover after confirming the worker stopped or crashed. If resets continue, stop and collect the log first.",
+        },
+      ],
+      slug: "mac-status-and-restart",
+    };
+  }
+  if (phase === "queued") {
+    const position = agent.snapshot.queue?.position;
+    return {
+      code: "agent_queued",
+      tone: "info",
+      title: {
+        zh: position ? `本机在线，正在排队 #${position}` : "本机在线，正在等待任务",
+        en: position ? `Online and queued at #${position}` : "Online and waiting for a task",
+      },
+      cause: {
+        zh: "这是本机 Agent 的排队状态。排队名次不是预计等待时间，也不能换算今天会赚多少。",
+        en: "This is the local Agent queue state. The rank is not an ETA and does not determine today's rewards.",
+      },
+      steps: [
+        {
+          zh: "保持训练运行；只有排位持续不变并伴随训练进程停止时，才需要继续排查。",
+          en: "Keep training running. Investigate further only if the rank stays unchanged and the worker also stops.",
+        },
+        {
+          zh: "空闲挖矿由用户单独开启；IOTA 开始训练后会自动让出优先权。",
+          en: "Idle mining is a separate opt-in; IOTA takes priority when training starts.",
+        },
+      ],
+      slug: "iota-queue-not-moving",
+    };
+  }
+  if (phase === "preparing") {
+    return {
+      code: "agent_preparing",
+      tone: "info",
+      title: { zh: "本机在线，正在注册或初始化", en: "Online and registering or initializing" },
+      cause: {
+        zh: "Agent 能看到训练进程，但本机还没有报出可确认的训练进度。",
+        en: "The Agent can see the worker, but the computer has not reported confirmed training progress yet.",
+      },
+      steps: [
+        {
+          zh: "等待下一次本机状态上报；不要把初始化中的空收益直接当成故障。",
+          en: "Wait for the next local report. Do not treat empty rewards during initialization as a fault.",
+        },
+        {
+          zh: "超过多次上报仍停在同一步时，再看注册失败、网络错误或应用日志。",
+          en: "If several reports remain on the same step, check registration errors, connectivity, or the app log.",
+        },
+      ],
+      slug: "iota-stuck-initializing",
+    };
+  }
+  if (phase === "stopped" || phase === "workerStopped") {
+    return {
+      code: phase === "stopped" ? "agent_stopped" : "worker_stopped",
+      tone: "warn",
+      title: {
+        zh: phase === "stopped" ? "本机 Train at Home 已停止" : "应用开着，但训练进程已停止",
+        en: phase === "stopped" ? "Train at Home is stopped" : "The app is open, but the worker stopped",
+      },
+      cause: {
+        zh: "Agent 最近一次心跳在线，但本机没有运行中的训练进程。",
+        en: "The latest Agent heartbeat is online, but no training worker is running locally.",
+      },
+      steps: [
+        {
+          zh: "在这台电脑上查看应用状态和最近日志。",
+          en: "Check the app state and recent log on this computer.",
+        },
+        {
+          zh: "确认是主动停止或进程退出后，再使用启动或恢复操作。",
+          en: "After confirming a deliberate stop or worker exit, use Start or recovery.",
+        },
+      ],
+      slug: "mac-status-and-restart",
+    };
+  }
+  if (phase === "blocked") {
+    return {
+      code: "agent_blocked",
+      tone: "warn",
+      title: { zh: "本机训练被中断", en: "Local training is interrupted" },
+      cause: {
+        zh: "Agent 读到训练进程仍在，但项目状态或本机错误阻止了继续训练。",
+        en: "The Agent sees a running worker, but a project state or local error is blocking training.",
+      },
+      steps: [
+        {
+          zh: "查看本机最近状态和日志，确认具体错误。",
+          en: "Check the latest local state and log to identify the error.",
+        },
+        {
+          zh: "不要只因为收益为 0 连续重新启动。",
+          en: "Do not repeatedly restart just because rewards are zero.",
+        },
+      ],
+      slug: "mac-status-and-restart",
+    };
+  }
+  if (phase === "waiting") {
+    return {
+      code: "agent_waiting",
+      tone: "info",
+      title: { zh: "本机在线，本轮没有待处理任务", en: "Online with no task in this round" },
+      cause: {
+        zh: "本机训练进程在运行，但当前状态表示没有可以确认的计算任务。",
+        en: "The local worker is running, but its current state shows no confirmed compute task.",
+      },
+      steps: [
+        {
+          zh: "保持运行，等下一轮任务；空收益在这个阶段可能只是没有记账任务。",
+          en: "Keep it running and wait for the next task. Empty rewards may simply mean no accounted task yet.",
+        },
+        {
+          zh: "若同时出现错误或进程停止，再按对应原因处理。",
+          en: "If an error or stopped worker also appears, handle that specific cause.",
+        },
+      ],
+      slug: "iota-online-no-rewards-diagnosis",
+    };
+  }
+  if (
+    ["working", "training", "uploading", "merging"].includes(phase) &&
+    ["not_found", "unknown", "refresh_interrupted"].includes(input.status)
+  ) {
+    return {
+      code: "agent_active",
+      tone: "info",
+      title: { zh: "本机在线且已有训练活动", en: "Online with local training activity" },
+      cause: {
+        zh: "本机 Agent 最近一次上报显示应用和训练进程正常。公开名单或网页收益还没有同步，不等于本机已经停止。",
+        en: "The latest local Agent report shows the app and worker running. A missing roster entry or unsynced reward does not mean the computer stopped.",
+      },
+      steps: [
+        {
+          zh: "保持训练，等待官方名单和记账下一次更新。",
+          en: "Keep training and wait for the next official roster and accounting update.",
+        },
+        {
+          zh: "只有本机明确报错或进程停止时，才进入恢复流程。",
+          en: "Enter recovery only when the computer reports an error or the worker stops.",
+        },
+      ],
+      slug: "mac-status-and-restart",
+    };
+  }
+  return null;
+}
 
 function statusNote(input: DiagnoseInput): DiagnosisNote {
   switch (input.status) {
@@ -283,9 +557,16 @@ function rewardNotes(input: DiagnoseInput): DiagnosisNote[] {
 }
 
 export function diagnoseDevice(input: DiagnoseInput): Diagnosis {
-  const primary = statusNote(input);
+  const local = agentNote(input);
+  const official = statusNote(input);
+  const primary = local ?? official;
   const rewards = rewardNotes(input);
-  const notes = primary.code === "ok" && rewards.length ? rewards : [primary, ...rewards];
+  const supportingOfficial =
+    local && official.code !== "ok" && official.tone !== "warn" ? [official] : [];
+  const notes =
+    primary.code === "ok" && rewards.length
+      ? rewards
+      : [primary, ...supportingOfficial, ...rewards];
   const tone = notes.reduce<DiagnosisTone>(
     (worst, note) => (TONE_RANK[note.tone] > TONE_RANK[worst] ? note.tone : worst),
     "ok",

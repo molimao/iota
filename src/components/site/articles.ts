@@ -21,6 +21,7 @@ import { editionDate } from "@/lib/content-dates";
 import { mergeDepthArticle, mergeProjectDepth, projectDepthGuides } from "./project-depth";
 import { PROJECTS } from "@/lib/projects";
 import { monitorFeatureGuides } from "./monitor-feature-guides";
+import { iotaDiagnosticGuides } from "./iota-diagnostic-guides";
 
 export type Article = {
   slug: string;
@@ -40,6 +41,8 @@ export type Article = {
     source: string;
   };
   decision?: { title: Record<Locale, string>; action: Record<Locale, string> };
+  /** Render a real public lookup tool above the article body. */
+  lookup?: "iota";
   summary?: Record<Locale, string>;
   questions?: Record<Locale, Array<{ question: string; answer: string }>>;
   keywords?: Record<Locale, string[]>;
@@ -65,6 +68,7 @@ export const articles: Article[] = mergeProjectDepth([
   csdGuide,
   tscGuide,
   ...tscSearchGuides,
+  ...iotaDiagnosticGuides,
   ...expansionGuides,
 ]).filter((article) => article.project !== "gonka");
 
@@ -124,6 +128,7 @@ const baseArticleClusterMeta: Record<
       ...searchSupportGuides.map((a) => a.slug),
       ...iotaTierGuides.map((a) => a.slug),
       ...monitorFeatureGuides.filter((a) => a.project === "iota").map((a) => a.slug),
+      ...iotaDiagnosticGuides.map((a) => a.slug),
     ],
   },
   pools: {
@@ -292,6 +297,31 @@ const relatedBySlug: Record<string, string[]> = {
     "how-rewards-work",
   ],
   "device-not-found": ["find-miner-id", "device-status", "what-refresh-interrupted-means"],
+  "iota-online-no-rewards-diagnosis": [
+    "iota-queue-not-moving",
+    "iota-registration-failed",
+    "how-rewards-work",
+  ],
+  "iota-registration-expired": [
+    "iota-registration-failed",
+    "iota-queue-not-moving",
+    "mac-status-and-restart",
+  ],
+  "iota-registration-failed": [
+    "iota-registration-expired",
+    "mac-status-and-restart",
+    "iota-online-no-rewards-diagnosis",
+  ],
+  "iota-queue-not-moving": [
+    "iota-online-no-rewards-diagnosis",
+    "iota-stuck-initializing",
+    "mac-status-and-restart",
+  ],
+  "iota-stuck-initializing": [
+    "iota-queue-not-moving",
+    "mac-status-and-restart",
+    "iota-online-no-rewards-diagnosis",
+  ],
 };
 
 export function getArticle(slug: string) {

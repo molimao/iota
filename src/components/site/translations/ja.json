@@ -988,5 +988,9 @@
   "Sign in to sync devices across browsers. Free: 5 devices per project. Pro: 100 per project.": "ログインするとブラウザー間でデバイスを同期できます。無料は各プロジェクト3台、Proは各100台です。",
   "Sign in to sync devices across browsers. Free: 3 devices per project. Pro: 50 per project.": "ログインするとブラウザー間でデバイスを同期できます。無料は各プロジェクト3台、Proは各100台です。",
   "Sign in to sync devices across browsers. Free: 3 devices per project. Pro: 100 per project.": "ログインするとブラウザー間でデバイスを同期できます。無料は各プロジェクト3台、Proは各100台です。",
-  "To look up devices, the browser sends public Miner IDs to this site’s read-only service. The service requests public telemetry and reward records from iota-web.api.macrocosmos.ai. Quantus lookups send public reward addresses to sqm.quantus.com; XID and fly.ai use public explorer and monthly records. Local list storage does not mean IDs never leave the browser.": "デバイスの照会時、ブラウザーは公開Miner IDを当サイトの読み取り専用サービスに送信します。サービスはiota-web.api.macrocosmos.aiに公開状態と報酬記録を要求します。Quantusの照会では公開報酬アドレスをsqm.quantus.comに送信し、XIDとfly.aiは公開エクスプローラーと月次記録を使用します。一覧のローカル保存は、IDがブラウザーの外に送信されないことを意味しません。"
+  "To look up devices, the browser sends public Miner IDs to this site’s read-only service. The service requests public telemetry and reward records from iota-web.api.macrocosmos.ai. Quantus lookups send public reward addresses to sqm.quantus.com; XID and fly.ai use public explorer and monthly records. Local list storage does not mean IDs never leave the browser.": "デバイスの照会時、ブラウザーは公開Miner IDを当サイトの読み取り専用サービスに送信します。サービスはiota-web.api.macrocosmos.aiに公開状態と報酬記録を要求します。Quantusの照会では公開報酬アドレスをsqm.quantus.comに送信し、XIDとfly.aiは公開エクスプローラーと月次記録を使用します。一覧のローカル保存は、IDがブラウザーの外に送信されないことを意味しません。",
+  "Need help with a field or status?": "項目や状態の意味が分からないときは",
+  "The guide explains what each field means and how to check the underlying records.": "利用ガイドで各項目の意味と元の記録を確認する方法を説明しています。",
+  "Sources": "資料",
+  "Official project links are listed below.": "以下のリンクはプロジェクトの公式資料です。"
 }
