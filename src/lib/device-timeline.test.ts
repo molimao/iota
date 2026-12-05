@@ -48,3 +48,10 @@ it("reports observations and gaps without inventing start or recovery events", (
     expect.objectContaining({ project: "bnt", started: false }),
   ]);
 });
+
+it("keeps an IOTA-only history informative when the process was open without confirmed training", () => {
+  const sample = point(0, { idleBnt: { state: "mining", hashrate: 4.82 } });
+  expect(deviceTimeline([sample], true, true)).toEqual([
+    expect.objectContaining({ project: "iota", state: "running", at: sample.sampledAt }),
+  ]);
+});

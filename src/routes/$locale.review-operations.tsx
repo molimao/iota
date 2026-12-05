@@ -98,7 +98,7 @@ function Review() {
             locale={locale}
           />
           <IotaProjectDeviceViews
-            views={data.views}
+            views={data.views.map((view, i) => ({ ...view, todayTraining: i === 0 ? now - 600_000 : 0 }))}
             layout={layout}
             usdPerIota={6.6}
             now={now}

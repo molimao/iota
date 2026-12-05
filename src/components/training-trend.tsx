@@ -12,13 +12,13 @@ import {
 } from "recharts";
 import { useLocale } from "@/components/site/locale";
 import { formatCount } from "@/lib/format";
-import type { TrainingRow } from "@/lib/training";
+import { IOTA_THROUGHPUT_DISPLAY_UNIT, iotaTokensPerHour, type TrainingRow } from "@/lib/training";
 
 export default function TrainingTrend({ rows }: { rows: TrainingRow[] }) {
   const { t, en, locale } = useLocale();
   const gradientId = useId();
   const [metric, setMetric] = useState<"tokens" | "throughput" | "cumulative">("tokens");
-  const labels = { tokens: t("训练 Token"), throughput: t("吞吐量"), cumulative: t("累计 Token") };
+  const labels = { tokens: t("训练 Token"), throughput: `${t("吞吐量")} · ${IOTA_THROUGHPUT_DISPLAY_UNIT}`, cumulative: t("累计 Token") };
   const available = rows.filter((row) => row[metric] !== null).length;
   const compact = new Intl.NumberFormat(LANGUAGE_TAG[locale], {
     notation: "compact",
@@ -50,7 +50,9 @@ export default function TrainingTrend({ rows }: { rows: TrainingRow[] }) {
         >
           <ResponsiveContainer width="100%" height={230}>
             <AreaChart
-              data={[...rows].reverse()}
+              data={[...rows].reverse().map((row) => metric === "throughput" && row.throughput !== null
+                ? { ...row, throughput: iotaTokensPerHour(row.throughput) }
+                : row)}
               margin={{ top: 18, right: 12, bottom: 0, left: 0 }}
             >
               <defs>

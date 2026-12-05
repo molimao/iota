@@ -61,7 +61,7 @@ it("keeps zero valid, excludes stale/missing/nonfinite/negative/future values an
 });
 it("scales base hash units without scaling tokens or treating wallet counts as compute", () => {
   expect(formatCompute(2500000, "H/s", "en")).toEqual({ value: "2.5", unit: "MH/s" });
-  expect(formatCompute(2700, "tokens/s", "en")).toEqual({ value: "2,700", unit: "tokens/s" });
+  expect(formatCompute(2700, "tokens/s", "en")).toEqual({ value: "9,720,000", unit: "tokens/h" });
   expect(
     computeSummary(
       [

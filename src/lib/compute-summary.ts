@@ -1,3 +1,4 @@
+import { IOTA_THROUGHPUT_DISPLAY_UNIT, iotaTokensPerHour } from "./training";
 import type { FleetBinding, FleetProject } from "./fleet";
 import type { PoolRateUnit } from "./pool-monitor";
 export type ComputeReading = {
@@ -105,12 +106,13 @@ export function computeSummary(entries: ComputeEntry[], now = Date.now()) {
   return [...groups.values()];
 }
 export function formatCompute(value: number, unit: ComputeReading["unit"], locale: string) {
-  const scale =
-    unit === "tokens/s"
-      ? 0
-      : value > 0
-        ? Math.min(6, Math.max(0, Math.floor(Math.log10(value) / 3)))
-        : 0;
+  if (unit === "tokens/s") {
+    return {
+      value: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(iotaTokensPerHour(value)),
+      unit: IOTA_THROUGHPUT_DISPLAY_UNIT,
+    };
+  }
+  const scale = value > 0 ? Math.min(6, Math.max(0, Math.floor(Math.log10(value) / 3))) : 0;
   return {
     value: new Intl.NumberFormat(locale, { maximumFractionDigits: scale ? 2 : 1 }).format(
       value / 1000 ** scale,

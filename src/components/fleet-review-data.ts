@@ -148,7 +148,7 @@ export function reviewReading(binding: FleetBinding): ProjectReading {
       return {
         officialRun: { id: idle ? "4.13.7.10-tah" : "4.13.7.11-tah", stale: false },
         status: idle ? "waiting" : "training",
-        activity: idle ? "—" : "24.8 tokens/s",
+        activity: idle ? "—" : "89,280 tokens/h",
         compute: {
           value: idle ? 0 : 24.8,
           unit: "tokens/s",

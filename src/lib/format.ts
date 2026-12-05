@@ -1,6 +1,14 @@
 import { LANGUAGE_TAG, type SiteLocale as Locale } from "./site";
 import { localizeText } from "@/components/site/localization";
 
+import { IOTA_THROUGHPUT_DISPLAY_UNIT, iotaTokensPerHour } from "./training";
+
+export function formatIotaThroughput(rate: number | null | undefined, locale: Locale = "zh") {
+  if (rate == null || !Number.isFinite(rate)) return "—";
+  const value = new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: 1 }).format(iotaTokensPerHour(rate));
+  return `${value} ${IOTA_THROUGHPUT_DISPLAY_UNIT}`;
+}
+
 function intlLocale(locale: Locale): string {
   return locale === "en" ? "en-GB" : LANGUAGE_TAG[locale];
 }

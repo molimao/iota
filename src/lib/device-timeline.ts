@@ -9,7 +9,7 @@ export type TimelineEvent =
 
 const contributing = ["working", "uploading", "merging"];
 
-export function deviceTimeline(points: DeviceTimelinePoint[], hasIota: boolean): TimelineEvent[] {
+export function deviceTimeline(points: DeviceTimelinePoint[], hasIota: boolean, iotaOnly = false): TimelineEvent[] {
   const events: TimelineEvent[] = [];
   let previous: DeviceTimelinePoint | undefined;
   let previousPhase: AgentPhase | undefined;
@@ -38,7 +38,7 @@ export function deviceTimeline(points: DeviceTimelinePoint[], hasIota: boolean):
           (previousPhase && (phase === "stopped" || phase === "workerStopped"))) interrupted = true;
       const resumed = interrupted && contributing.includes(phase) && !reason;
       if (phase !== previousPhase || reason?.code !== previousReason || resumed) {
-        if (phase !== "unknown" && phase !== "running") {
+        if (phase !== "unknown" && (iotaOnly || phase !== "running")) {
           const state = resumed ? "resumed" : requeued ? "requeued" : phase;
           events.push({ at, project: "iota", state, reason, ...(phase === "queued" && snapshot.queue ? { position: snapshot.queue.position } : {}) });
         }
@@ -48,7 +48,7 @@ export function deviceTimeline(points: DeviceTimelinePoint[], hasIota: boolean):
       previousReason = reason?.code;
     }
 
-    for (const [project, key] of [["bnt", "idleBnt"], ["xds", "idleXds"]] as const) {
+    if (!iotaOnly) for (const [project, key] of [["bnt", "idleBnt"], ["xds", "idleXds"]] as const) {
       const mining = point.snapshot[key];
       const before = previous?.snapshot[key];
       if (!mining || mining.state === before?.state) continue;

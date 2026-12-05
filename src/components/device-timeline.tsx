@@ -50,24 +50,31 @@ function eventLabel(event: TimelineEvent, locale: SiteLocale) {
   return idleMiningCopy.states[event.state][locale];
 }
 
-export function DeviceTimeline({ deviceId, userId, hasIota, preview }: {
+export function useDeviceTimeline(deviceId: string | undefined, userId: string | null) {
+  const read = useServerFn(getDeviceTimeline);
+  return useQuery({
+    queryKey: ["device-timeline", userId, deviceId],
+    queryFn: () => read({ data: { deviceId: deviceId! } }),
+    enabled: !!deviceId && !!userId,
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+    retry: false,
+  });
+}
+
+export function DeviceTimeline({ deviceId, userId, hasIota, preview, iotaOnly = false }: {
   deviceId: string;
   userId: string | null;
   hasIota: boolean;
   preview: boolean;
+  iotaOnly?: boolean;
 }) {
   const { locale } = useLocale();
-  const read = useServerFn(getDeviceTimeline);
-  const query = useQuery({
-    queryKey: ["device-timeline", userId, deviceId],
-    queryFn: () => read({ data: { deviceId } }),
-    enabled: !preview && !!userId,
-    refetchInterval: 60000,
-    retry: false,
-  });
-  const events = deviceTimeline(preview ? previewPoints() : query.data ?? [], hasIota);
+  const query = useDeviceTimeline(preview ? undefined : deviceId, userId);
+  const events = deviceTimeline(preview ? previewPoints() : query.data ?? [], hasIota, iotaOnly);
   const format = new Intl.DateTimeFormat(LANGUAGE_TAG[locale], {
     month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit",
+    ...(iotaOnly ? { timeZone: "Asia/Hong_Kong" } : {}),
   });
   if (!preview && query.isPending) return <p role="status">{timelineCopy.loading[locale]}</p>;
   if (query.isError) return <p role="alert">{timelineCopy.error[locale]} <button className="fleet-outline" onClick={() => void query.refetch()}>{timelineCopy.retry[locale]}</button></p>;

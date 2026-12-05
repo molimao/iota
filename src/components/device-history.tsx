@@ -6,17 +6,17 @@ import { RefreshCw } from "lucide-react";
 import { useLocale } from "@/components/site/locale";
 import { DataHealth } from "@/components/data-health";
 import { getDeviceSeries } from "@/lib/iota.functions";
-import { formatCount, formatPct, formatSecondsTimestamp } from "@/lib/format";
+import { formatCount, formatIotaThroughput, formatPct, formatSecondsTimestamp } from "@/lib/format";
 import { trainingRows } from "@/lib/training";
 import type { DeviceView } from "@/hooks/use-iota-dashboard";
 
 const TrainingTrend = lazy(() => import("./training-trend"));
 
-export function DeviceHistory({ view, now }: { view: DeviceView; now: number }) {
+export function DeviceHistory({ view, now, agentRun }: { view: DeviceView; now: number; agentRun?: string | undefined }) {
   const { t, en, locale } = useLocale();
   const [period, setPeriod] = useState<"day" | "week" | "month">("week");
   const runIds = [
-    ...new Set([view.miner?.run_id, ...view.runIds].filter((id): id is string => !!id)),
+    ...new Set([view.miner?.run_id, agentRun, ...view.runIds].filter((id): id is string => !!id)),
   ];
   const [selectedRun, setSelectedRun] = useState("");
   const runId = runIds.includes(selectedRun) ? selectedRun : runIds[0];
@@ -188,7 +188,7 @@ export function DeviceHistory({ view, now }: { view: DeviceView; now: number }) 
                   <td>{formatCount(row.tokens, locale)}</td>
                   <td>{formatPct(row.contribution, 1, locale)}</td>
                   <td>{row.rank && row.participants ? `${row.rank}/${row.participants}` : "—"}</td>
-                  <td>{formatCount(row.throughput, locale)}</td>
+                  <td>{formatIotaThroughput(row.throughput, locale)}</td>
                   <td>{formatCount(row.cumulative, locale)}</td>
                   <td>{formatSecondsTimestamp(row.timestamp, locale)}</td>
                 </tr>

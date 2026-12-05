@@ -1,7 +1,8 @@
 import { Dashboard, IotaLookup } from "@/components/dashboard";
 import { IdleBntEntry } from "@/components/idle-bnt";
 import { reviewDevices } from "@/components/fleet-review-data";
-import type { AgentInfo } from "@/lib/device-agent";
+import { IotaTodayTraining } from "@/components/iota-today-training";
+import type { AgentInfo, DeviceTimelinePoint } from "@/lib/device-agent";
 import { OverviewReview } from "@/components/overview-review";
 import { ProjectRequest } from "@/components/project-request";
 import { PlatformPage } from "@/components/platform-page";
@@ -41,6 +42,9 @@ export const Route = createFileRoute("/$locale/review")({
 });
 
 function Review() {
+  const training = useRouterState({
+    select: (s) => new URLSearchParams(s.location.searchStr).get("training") === "1",
+  });
   const overview = useRouterState({
     select: (s) => new URLSearchParams(s.location.searchStr).get("overview") === "1",
   });
@@ -65,6 +69,7 @@ function Review() {
   const lookup = useRouterState({
     select: (s) => new URLSearchParams(s.location.searchStr).get("lookup") === "1",
   });
+  if (training) return <TodayTrainingReview />;
   if (lookup) return <IotaLookup preview id="5C9yEy27yLNG5BDMxVwS8RyGBneZB1ouShazFhGZVP8thK5z" />;
   if (xds) return <DiscreteReview />;
   if (bnt) return <BntReview />;
@@ -73,6 +78,36 @@ function Review() {
   if (machines) return <DeviceAgentPage preview />;
   if (request) return <ProjectRequest preview defaultOpen />;
   return isPlatform(p) ? <PlatformPage key={p} project={p} demo /> : <FleetReview />;
+}
+
+function TodayTrainingReview() {
+  const start = Date.parse("2026-12-04T00:00:00+08:00");
+  const now = start + 11 * 3_600_000;
+  const points = Array.from({ length: 108 }, (_, i): DeviceTimelinePoint => {
+    const sampledAt = new Date(start + (i + 24) * 300_000).toISOString();
+    const training = (i >= 24 && i < 48) || (i >= 66 && i < 84);
+    return {
+      sampledAt,
+      snapshot: {
+        appRunning: true,
+        workerRunning: true,
+        trainingState: training ? { phase: "training", status: "forward", observedAt: sampledAt } : null,
+      },
+    };
+  });
+  const view = { miner: null, status: "not_found" as const };
+  return (
+    <main className="fleet-workspace" style={{ maxWidth: 760 }}>
+      <ReviewLabel />
+      <h1>IOTA · 今日训练数据</h1>
+      <h2>Mac Studio</h2>
+      <IotaTodayTraining view={view} now={now} userId={null} agent={undefined} previewPoints={points} />
+      <h2>Mac mini</h2>
+      <IotaTodayTraining view={view} now={now} userId={null} agent={undefined} previewPoints={points.map((p) =>
+        ({ ...p, snapshot: { ...p.snapshot, trainingState: null } })
+      )} />
+    </main>
+  );
 }
 
 function DiscreteReview() {

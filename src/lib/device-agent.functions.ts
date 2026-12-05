@@ -133,6 +133,14 @@ export const getAgentHistory = createServerFn({ method: "POST" })
     return z.array(agentHistoryPointSchema).max(289).parse(r.data);
   });
 
+export const getIotaTodayTraining = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const result = await watchDb(context.supabase).rpc("watch_iota_today_training", {});
+    if (result.error) throw new Error("iota_today_training_unavailable");
+    return z.record(z.string(), z.object({ sampledAt: z.number(), trainedAt: z.number().nullable() })).parse(result.data);
+  });
+
 export const getDeviceTimeline = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(device)

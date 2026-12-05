@@ -1,5 +1,8 @@
 import type { CumulativeTokens, EpochMetrics, ThroughputSeries } from "./iota-types";
 
+export const IOTA_THROUGHPUT_DISPLAY_UNIT = "tokens/h";
+export const iotaTokensPerHour = (tokensPerSecond: number) => tokensPerSecond * 3600;
+
 export type TrainingRow = {
   epoch: number;
   timestamp: number | null;

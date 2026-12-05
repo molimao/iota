@@ -105,7 +105,7 @@ export function operationsReviewData(now: number) {
     const view = views.find((v) => v.entry.hotkey === binding.identifier)!;
     return {
       status: view.miner ? "training" : "waiting",
-      activity: view.miner ? "2,700 tokens/s" : "—",
+      activity: view.miner ? "9,720,000 tokens/h" : "—",
       today: String((view.earnings!.todayUnits ?? 0) / 1e8),
       todayUsdValue: ((view.earnings!.todayUnits ?? 0) / 1e8) * 6.6,
       lifetime: String((view.earnings!.totalEarnedUnits ?? 0) / 1e8),

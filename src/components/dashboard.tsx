@@ -6,6 +6,7 @@ import { IDLE_MINING_SOURCE } from "@/lib/checkout-intent";
 import { agentDisplayPhase, agentOnline, type AgentInfo } from "@/lib/device-agent";
 import type { IdleBntConfig } from "@/lib/idle-bnt";
 import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { SyncGuidance } from "./sync-guidance";
 import "./project-device-views.css";
 import { ProjectAgentControls } from "./project-agent-controls";
@@ -62,8 +63,14 @@ import {
   type StatusBucket,
 } from "@/lib/device-status";
 import { RECONCILE_NOTES, type Diagnosis } from "@/lib/diagnose";
-import { formatIota, formatUsd, iotaUnitsToUsd } from "@/lib/earnings";
-import { formatAgo, formatCount, formatSecondsTimestamp } from "@/lib/format";
+import { formatIota, formatUsd, hongKongDayStartSeconds, iotaUnitsToUsd } from "@/lib/earnings";
+import { formatAgo, formatCount, formatIotaThroughput, formatSecondsTimestamp } from "@/lib/format";
+import { localized as l } from "@/lib/product-discovery";
+import { getIotaTodayTraining } from "@/lib/device-agent.functions";
+import { iotaTodayTraining } from "@/lib/iota-today-training";
+import type { SiteLocale } from "@/lib/site";
+import { IotaTodayTraining } from "./iota-today-training";
+import { DeviceTimeline, timelineCopy } from "./device-timeline";
 import { DeviceHistory } from "@/components/device-history";
 
 type DetailTab = "diagnose" | "overview" | "history" | "rewards";
@@ -179,12 +186,31 @@ function SavedIotaDashboard({
       document.getElementById(IDLE_MINING_SOURCE)?.scrollIntoView({ block: "start" });
   }, [idleMiningCheckout, auth.ready]);
   const agentNow=useAgentClock();
+  const trainingDay = hongKongDayStartSeconds(dash.now);
+  const readTraining = useServerFn(getIotaTodayTraining);
+  const todayTraining = useQuery({
+    queryKey: ["iota-today-training", auth.userId, trainingDay],
+    queryFn: () => readTraining(),
+    enabled: agentEvidence.enabled && dash.views.length > 0,
+    staleTime: 60_000,
+    refetchInterval: 120_000,
+    retry: false,
+  });
   const displayViews = dash.views.map(view=>{
     const device=agentEvidence.devices?.find(d=>d.bindings.some(b=>b.project==="iota"&&b.identifier===view.entry.hotkey));
     const agent=agentEvidence.enabled ? agentEvidence.query.data?.find(a=>a.deviceId===device?.id) : undefined;
     const now=agentNow || Date.now();
     return {
       ...view,
+      todayTraining: (() => {
+        const stored = device ? todayTraining.data?.[device.id] : undefined;
+        const live = iotaTodayTraining([], agent, now);
+        const officialAt = view.miner ? view.miner.timestamp * 1000 : 0;
+        const officialTraining = view.status === "contributing" && (view.miner?.throughput ?? 0) > 0 &&
+          officialAt >= trainingDay * 1000 && officialAt <= now ? officialAt : 0;
+        const trainedAt = Math.max(stored?.trainedAt ?? 0, live.latestTrainingAt ?? 0, officialTraining);
+        return trainedAt || ((stored || live.latestSampleAt) && todayTraining.isSuccess ? 0 : null);
+      })(),
       bucket:iotaDeviceDisplay(view.status,agent,agentEvidence.query.isError,now).bucket,
       diagnosis:diagnoseDevice({
         status:view.status,
@@ -279,6 +305,12 @@ function SavedIotaDashboard({
   const [filter, setFilter] = useState<StatusBucket | "all">("all");
   const file = useRef<HTMLInputElement>(null);
   const active = displayViews.find((v) => v.entry.hotkey === selected);
+  const activeDevice = active && agentEvidence.devices?.find((device) =>
+    device.bindings.some((binding) => binding.project === "iota" && binding.identifier === active.entry.hotkey),
+  );
+  const activeAgent = activeDevice && agentEvidence.enabled
+    ? agentEvidence.query.data?.find((agent) => agent.deviceId === activeDevice.id)
+    : undefined;
   const visible = displayViews
     .filter(
       (view) =>
@@ -772,6 +804,8 @@ function SavedIotaDashboard({
               <DeviceDetail
                 key={active.entry.hotkey}
                 view={active}
+                agent={activeAgent}
+                userId={auth.userId}
                 usdPerIota={dash.usdPerIota}
                 tab={detailTab}
                 onTab={setDetailTab}
@@ -798,18 +832,23 @@ function SavedIotaDashboard({
 }
 function DeviceDetail({
   view,
+  agent,
+  userId,
   usdPerIota,
   tab,
   onTab,
   now,
 }: {
   view: DeviceView;
+  agent: AgentInfo | undefined;
+  userId: string | null;
   usdPerIota: number | null;
   tab: DetailTab;
   onTab: (tab: DetailTab) => void;
   now: number;
 }) {
   const { t, en, locale } = useLocale();
+  const officialHistory = l(["官方训练记录", "官方訓練紀錄", "Official training records", "공식 학습 기록", "公式の学習記録"]);
   const tabs: Array<[DetailTab, string]> = [
     ["diagnose", t("排查")],
     ["overview", t("运行情况")],
@@ -818,6 +857,7 @@ function DeviceDetail({
   ];
   return (
     <>
+      <IotaTodayTraining view={view} now={now} userId={userId} agent={agent} />
       <div className="detail-tabs">
         {tabs.map(([key, label]) => (
           <button
@@ -861,7 +901,7 @@ function DeviceDetail({
               </div>
               <div>
                 <span>{t("吞吐量")}</span>
-                <b>{formatCount(view.miner?.throughput, locale)}</b>
+                <b>{formatIotaThroughput(view.miner?.throughput, locale)}</b>
               </div>
               <div>
                 <span>{iotaAddCopy.today[locale]}</span>
@@ -915,7 +955,15 @@ function DeviceDetail({
             </details>
           </>
         ) : tab === "history" ? (
-          <DeviceHistory view={view} now={now} />
+          agent && userId ? (
+            <>
+              <p>{timelineCopy.description[locale]}</p>
+              <DeviceTimeline deviceId={agent.deviceId} userId={userId} hasIota preview={false} iotaOnly />
+              <QuietDetails title={officialHistory[locale]}>
+                <DeviceHistory view={view} now={now} agentRun={agent.snapshot.appSelectedRun?.id} />
+              </QuietDetails>
+            </>
+          ) : <DeviceHistory view={view} now={now} />
         ) : (
           <>
             <DataHealth
@@ -1079,7 +1127,7 @@ export function IotaLookup({ id, preview = false }: { id: string; preview?: bool
                 ? fleetCopy(locale).loading
                 : t(STATUS_META[view.status].label)}
               {view.statusStale ? ` · ${t("状态为旧数据")}` : ""}
-              {view.miner ? ` · ${view.miner.throughput} tokens/s` : ""}
+              {view.miner ? ` · ${formatIotaThroughput(view.miner.throughput, locale)}` : ""}
             </p>
             <IotaRunLabels runs={[officialRun(view)]} />
             <div className="device-earnings">
@@ -1122,11 +1170,26 @@ export function IotaLookup({ id, preview = false }: { id: string; preview?: bool
   );
 }
 
+const todayStatus = {
+  seen: l(["今天练过", "今天練過", "Trained today", "오늘 학습 확인", "今日の学習を確認"]),
+  unseen: l(["今天未采到训练", "今天未採到訓練", "No training seen today", "오늘 학습 관측 없음", "今日の学習は未確認"]),
+  unknown: l(["今日训练待确认", "今日訓練待確認", "Today's training unknown", "오늘 학습 미확인", "今日の学習状況は不明"]),
+};
+function TodayTrainingLink({ at, locale, onClick }: {
+  at: number | null | undefined;
+  locale: SiteLocale;
+  onClick: () => void;
+}) {
+  if (at === undefined) return null;
+  const text = (at ? todayStatus.seen : at === 0 ? todayStatus.unseen : todayStatus.unknown)[locale];
+  return <button type="button" className="iota-today-status" data-seen={!!at} onClick={onClick}>{text}</button>;
+}
+
 export function IotaProjectDeviceViews({
   views, layout, usdPerIota, now, onOpen, onRemove, preview = false, previewAgents,
   idleMiningPlan, idleMiningSettings,
 }: {
-  views: DeviceView[];
+  views: Array<DeviceView & { todayTraining?: number | null }>;
   layout: "cards" | "list";
   usdPerIota: number | null;
   now: number;
@@ -1173,11 +1236,10 @@ export function IotaProjectDeviceViews({
                             status={view.status}
                             onClick={() => onOpen(view.entry.hotkey, "diagnose")}
                           />
+                          <TodayTrainingLink at={view.todayTraining} locale={locale} onClick={() => onOpen(view.entry.hotkey, "history")} />
                         </td>
                         <td>
-                          {view.miner
-                            ? `${formatCount(view.miner.throughput, locale)} tokens/s`
-                            : "—"}
+                          {formatIotaThroughput(view.miner?.throughput, locale)}
                         </td>
                         <td>
                           <MoneyPair
@@ -1229,11 +1291,14 @@ export function IotaProjectDeviceViews({
                         <span className="device-icon">
                           <Monitor size={22} />
                         </span>
-                        <IotaRosterStatus preview={preview} previewAgent={previewAgents?.[view.entry.hotkey]}
-                          miner={view.entry.hotkey}
-                          status={view.status}
-                          onClick={() => onOpen(view.entry.hotkey, "diagnose")}
-                        />
+                        <div className="iota-device-status-stack">
+                          <IotaRosterStatus preview={preview} previewAgent={previewAgents?.[view.entry.hotkey]}
+                            miner={view.entry.hotkey}
+                            status={view.status}
+                            onClick={() => onOpen(view.entry.hotkey, "diagnose")}
+                          />
+                          <TodayTrainingLink at={view.todayTraining} locale={locale} onClick={() => onOpen(view.entry.hotkey, "history")} />
+                        </div>
                       </div>
                       <h3>
                         <button
@@ -1247,9 +1312,7 @@ export function IotaProjectDeviceViews({
                         <p className="iota-device-rate">
                           {iotaAddCopy.rate[locale]}{" "}
                           <b>
-                            {view.miner
-                              ? `${formatCount(view.miner.throughput, locale)} tokens/s`
-                              : "—"}
+                            {formatIotaThroughput(view.miner?.throughput, locale)}
                           </b>
                         </p>
                         <IotaDeviceRun preview={preview} previewAgent={previewAgents?.[view.entry.hotkey]}

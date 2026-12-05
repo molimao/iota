@@ -26,7 +26,7 @@ export function MonitoringExample() {
           <dt>
             IOTA <small>{copy.training[locale]}</small>
           </dt>
-          <dd>24.8 tokens/s</dd>
+          <dd>89,280 tokens/h</dd>
         </div>
         <div>
           <dt>

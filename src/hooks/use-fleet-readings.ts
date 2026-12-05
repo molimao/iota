@@ -1,3 +1,4 @@
+import { formatIotaThroughput } from "@/lib/format";
 import { poolCumulativeEarnings } from "@/lib/cumulative-earnings";
 import { flyaiWalletStats } from "@/lib/flyai";
 import { bntLabels } from "@/components/bnt-copy";
@@ -440,7 +441,7 @@ export function useFleetReadings(devices: FleetDevice[], ready: boolean) {
           status: view.statusStale ? "refresh_interrupted" : view.status,
           fetchedAt: view.statusFetchedAt,
         },
-        activity: view.miner ? String(view.miner.throughput) + " tokens/s" : "—",
+        activity: formatIotaThroughput(view.miner?.throughput, locale),
         compute: {
           value: view.miner?.throughput ?? null,
           unit: "tokens/s",
