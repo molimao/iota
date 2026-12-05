@@ -7,6 +7,8 @@ import {
   useDiscreteScanSummary,
   type DiscreteScanSummary,
 } from "@/hooks/use-discrete-scan-summary";
+import type { AgentInfo } from "@/lib/device-agent";
+import { OverviewAttention } from "./overview-attention";
 import type { FleetBinding, FleetDevice } from "@/lib/fleet";
 import type { DailyReport } from "@/lib/daily-report";
 import { useLocale } from "./site/locale";
@@ -45,7 +47,7 @@ export function OverviewPage() {
     <OverviewWorkspace
       devices={fleet.devices}
       reading={readings}
-      plan={fleet.plan}
+      attention={matched.enabled ? { agents: matched.query.data, unavailable: matched.query.isError || !!fleet.error } : undefined}
       onRefresh={async () => {
         await Promise.all([
           readings.refresh(),
@@ -68,16 +70,17 @@ export function OverviewWorkspace({
   refreshing = false,
   error,
   xds,
+  attention,
 }: {
   devices: FleetDevice[];
   reading: (b: FleetBinding) => ProjectReading;
-  plan?: "free" | "pro";
   preview?: boolean;
   history?: DailyReport[] | undefined;
   previewPrices?: Partial<Record<import("@/lib/projects").ProjectId, number>> | undefined;
   onRefresh?: (() => Promise<void>) | undefined;
   refreshing?: boolean | undefined;
   error?: string | null;
+  attention?: { agents: readonly AgentInfo[] | undefined; unavailable?: boolean } | undefined;
   xds?:
     { devices: DiscreteDevice[]; summary: DiscreteScanSummary | null; now?: number } | undefined;
 }) {
@@ -114,6 +117,7 @@ export function OverviewWorkspace({
       )}
       {devices.length || xds ? (
         <>
+          {attention && devices.length > 0 && <OverviewAttention devices={devices} agents={attention.agents} unavailable={!!attention.unavailable} locale={locale} preview={preview} />}
           <EarningsBoard
             devices={devices}
             reading={reading}

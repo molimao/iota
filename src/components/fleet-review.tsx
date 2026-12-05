@@ -19,6 +19,9 @@ export function FleetReview() {
   const scenario = useRouterState({
     select: (s) => new URLSearchParams(s.location.searchStr).get("scenario"),
   });
+  const timelineSample = useRouterState({
+    select: (s) => new URLSearchParams(s.location.searchStr).get("sample"),
+  });
   const showTimeline = useRouterState({
     select: (s) => new URLSearchParams(s.location.searchStr).get("timeline") === "1",
   });
@@ -81,7 +84,7 @@ export function FleetReview() {
       </div>
       <FleetWorkspace
         preview
-        initialTimeline={showTimeline ? devices[0]?.id : undefined}
+        initialTimeline={showTimeline ? (devices[reviewDevices().findIndex((device) => device.id === timelineSample)] ?? devices[0])?.id : undefined}
         initialTab={membershipView ? "plans" : "devices"}
         devices={devices}
         plan={plan}

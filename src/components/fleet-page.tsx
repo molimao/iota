@@ -44,6 +44,10 @@ export function FleetPage() {
   const addRequested = useRouterState({
     select: (s) => new URLSearchParams(s.location.searchStr).get("add") === "1",
   });
+  const timeline = useRouterState({
+    select: (s) => new URLSearchParams(s.location.searchStr).get("timeline"),
+  });
+  const initialTimeline = auth.userId ? fleet.devices.find((device) => device.id === timeline)?.id : undefined;
   const initialProject = AVAILABLE_FLEET_PROJECTS.find((p) => p === projectFilter);
   const upgradeProject = AVAILABLE_FLEET_PROJECTS.find((p) => p === upgrade);
   const memberView = useRouterState({
@@ -181,6 +185,7 @@ export function FleetPage() {
       <FleetWorkspace
         syncGuidance={<SyncGuidance />}
         initialAdd={addRequested}
+        initialTimeline={initialTimeline}
         initialInterval={cadence}
         signedIn={!!auth.userId}
         initialProject={initialProject}

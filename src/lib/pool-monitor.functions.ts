@@ -21,12 +21,19 @@ export const findPearlPools = createServerFn({ method: "POST" })
       pool,
       result: await readPoolAccount("prl", address, pool),
     })));
+    const accounts = results.flatMap(({ pool, result }) => {
+      const d = result.data;
+      if (!d || result.stale || result.error ||
+        !(d.workerCount > 0 || [d.balance, d.paid, d.reward, d.hashrate, d.pendingEstimate].some((n) => (n ?? 0) > 0))) return [];
+      return [{
+        pool,
+        paid: d.paid,
+        unpaid: d.balance === null || d.pendingEstimate === null ? null : d.balance + (d.pendingEstimate ?? 0),
+        rolling: d.period === "rolling24h" ? d.reward : null,
+      }];
+    });
     return {
-      pools: results.filter(({ result }) => {
-        const d = result.data;
-        return d && !result.stale && !result.error &&
-          (d.workerCount > 0 || [d.balance, d.paid, d.reward, d.hashrate, d.pendingEstimate].some((n) => (n ?? 0) > 0));
-      }).map(({ pool }) => pool),
+      accounts,
       incomplete: results.some(({ result }) => (result.error && result.error !== "not-found") || result.stale),
     };
   });

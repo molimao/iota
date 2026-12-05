@@ -1,3 +1,4 @@
+import type { AgentInfo } from "@/lib/device-agent";
 import { OverviewWorkspace } from "./overview-page";
 import { reviewDevices, reviewReading } from "./fleet-review-data";
 import { reviewProHistory } from "./pro-tools-review";
@@ -18,13 +19,22 @@ export function OverviewReview() {
   const now = useAgentClock();
   const xds = scenario === "xds" ? discreteReviewData(now) : undefined;
   const pearlUsd = 1.5;
+  const samples: Pick<AgentInfo, "deviceId" | "lastSeen" | "snapshot">[] = scenario === "attention" ? [
+    { deviceId: "studio", lastSeen: new Date(now - 180_000).toISOString(), snapshot: {} },
+    { deviceId: "gpu", lastSeen: new Date(now - 5000).toISOString(), snapshot: { appRunning: true, workerRunning: false, idleBnt: { state: "mining", hashrate: 2.82 } } },
+    { deviceId: "mini", lastSeen: new Date(now - 5000).toISOString(), snapshot: { idleXds: { state: "error", hashrate: null } } },
+    { deviceId: "laptop", lastSeen: new Date(now - 5000).toISOString(), snapshot: { idleBnt: { state: "install_error", hashrate: null } } },
+  ] : [];
+  const sampleAgents = samples.map((agent) => ({
+    ...agent, pending: null, latestCommand: null, logsEnabled: false, recoveryEnabled: false,
+  }));
   return (
     <>
       <p className="overview-preview-label">{fleetCopy(locale).preview}</p>
       <OverviewWorkspace
         preview
+        attention={scenario === "attention" ? { agents: sampleAgents } : undefined}
         previewPrices={{ prl: pearlUsd, quantus: 0.08 }}
-        plan="pro"
         xds={
           xds
             ? { devices: xds.devices, summary: summarizeDiscreteScan(xds.pages), now: xds.now }

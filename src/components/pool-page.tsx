@@ -7,6 +7,7 @@ import { mdsLabels } from "./mds-copy";
 import { useState, useCallback, useEffect } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { findPearlPools, getLuckyPoolNock, getPoolAccount } from "@/lib/pool-monitor.functions";
+import { getMarketPrices } from "@/lib/market-prices.functions";
 import { poolHashrate } from "@/lib/pool-monitor";
 import {
   poolAccountUrl,
@@ -34,6 +35,17 @@ import { localized as l } from "@/lib/product-discovery";
 import "./prl-pool.css";
 
 const PRL_POOL_PREFERENCE = "iota-prl-pool";
+const prlLedger = {
+  title: l(["多矿池对账", "多礦池對帳", "Compare pool balances", "풀별 정산 내역", "プール別の収支"]),
+  query: l(["查所有矿池", "查所有礦池", "Check all pools", "모든 풀 조회", "全プールを検索"]),
+  breakdown: l(["按矿池对账", "按礦池對帳", "Breakdown by pool", "풀별 내역", "プール別の内訳"]),
+  workers: l(["单矿池与 Worker", "單礦池與 Worker", "Pool and worker details", "풀 및 워커 상세", "プールと Worker の詳細"]),
+  paid: l(["累计已付", "累計已付", "Total paid", "누적 지급", "累計支払い"]),
+  unpaid: l(["未付（含待确认）", "未付（含待確認）", "Unpaid (incl. pending)", "미지급 (확인 대기 포함)", "未払い（確認待ちを含む）"]),
+  rolling: l(["近 24 小时收益", "近 24 小時收益", "Last 24 hours earned", "최근 24시간 수익", "過去24時間の収益"]),
+  coverage: l(["有数据的矿池", "有資料的礦池", "Pools reporting", "데이터 제공 풀", "データ取得済みプール"]),
+  quote: l(["报价获取时间", "報價擷取時間", "Quote fetched", "시세 조회 시각", "価格取得時刻"]),
+};
 const qtcCopy = {
   summary: l([
     "查矿池里的 Worker、余额和付款记录。登录后可保存地址。",
@@ -71,7 +83,15 @@ function PoolLookupPage({ project, initialPool }: { project: PoolProject; initia
   const [nockAddress, setNockAddress] = useState("");
   const [invalidNock, setInvalidNock] = useState(false);
   const poolSearch = useMutation({ mutationFn: (wallet: string) => findPearlPools({ data: wallet }) });
-  const matches = poolSearch.variables === input.trim() ? poolSearch.data : undefined;
+  const currentSearch = poolSearch.variables === address && !!address;
+  const matches = currentSearch ? poolSearch.data : undefined;
+  const findPools = poolSearch.mutate;
+  const pearlQuote = useQuery({
+    queryKey: ["prl-reconciliation-quote"],
+    queryFn: () => getMarketPrices({ data: { projects: ["prl"] } }),
+    enabled: project === "prl" && !!matches?.accounts.length,
+    staleTime: 300000,
+  });
   function chooseProvider(next: PoolProvider) {
     setProvider(next);
     if (project !== "prl") return;
@@ -103,7 +123,8 @@ function PoolLookupPage({ project, initialPool }: { project: PoolProject; initia
     setInvalid(false);
     setNockInput("");
     setNockAddress("");
-  }, []);
+    if (project === "prl") findPools(id);
+  }, [findPools, project]);
   const raw = q.data?.data;
   const d =
     raw && (project === "btc" || project === "prl") && q.data?.stale
@@ -120,131 +141,7 @@ function PoolLookupPage({ project, initialPool }: { project: PoolProject; initia
       onSelect={selectSaved}
     />
   );
-  return (
-    <main id="main" className="projects-page pool-page">
-      <header className="project-heading">
-        <h1>
-          {info.name} ·{" "}
-          {project === "tsc" && provider === "chain"
-            ? tscPoolCopy.chain[locale]
-            : poolName(project, provider)}
-        </h1>
-        <p>
-          {project === "tsc"
-            ? tscPoolCopy.summary[locale]
-            : project === "prl"
-              ? prlPoolCopy.summary[locale]
-              : project === "quantus"
-                ? qtcCopy.summary[locale]
-              : poolEditorial[project].summary[locale]}
-        </p>
-      </header>
-      {(project === "prl" || project === "tsc") && (
-        <>
-          <label className="prl-pool-select">
-            {project === "tsc" ? tscPoolCopy.source[locale] : c.pool[locale]}
-            <select
-              value={provider}
-              onChange={(event) => {
-                chooseProvider(event.target.value as PoolProvider);
-              }}
-            >
-              {project === "tsc"
-                ? TSC_POOLS.map((p) => (
-                    <option key={p} value={p}>
-                      {p === "chain" ? tscPoolCopy.chain[locale] : poolName("tsc", p)}
-                    </option>
-                  ))
-                : PRL_POOL_IDS.map((p) => (
-                    <option key={p} value={p}>
-                      {poolName("prl", p)}
-                    </option>
-                  ))}
-            </select>
-          </label>
-          <p className="compute-caption">
-            {project === "tsc" ? tscPoolCopy.scope[locale] : lucky ? prlPoolCopy.nockScope[locale] : prlPoolCopy.scope[locale]}
-          </p>
-        </>
-      )}
-      {project === "tsc" && <p className="compute-caption">{tscPoolCopy.period[locale]}</p>}
-      {project !== "prl" && addressBook}
-      <QuietDetails title={c.query[locale]} open={project === "prl" || !!address || !auth.userId}>
-        <form
-          className="pool-lookup"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const v = input.trim();
-            const bonus = lucky ? nockInput.trim() : "";
-            const nockValid = validNockAddress(bonus);
-            setInvalidNock(!!bonus && !nockValid);
-            if (nockValid && bonus === nockAddress) void nock.refetch();
-            else setNockAddress(nockValid ? bonus : "");
-            setInvalid((!!v || !bonus) && !validPoolAddress(project, v));
-            if (validPoolAddress(project, v)) {
-              if (v === address) void q.refetch();
-              else setAddress(v);
-            } else setAddress("");
-          }}
-        >
-          <label>
-            {project === "csd"
-              ? csdLabels.address[locale]
-              : project === "bnt"
-                ? bntLabels.address[locale]
-                : project === "mds"
-                  ? mdsLabels.address[locale]
-                  : c.wallet[locale]}
-            <input
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              maxLength={120}
-              autoComplete="off"
-              spellCheck={false}
-            />
-          </label>
-          {lucky && (
-            <label>
-              {prlPoolCopy.nockWallet[locale]}
-              <input
-                value={nockInput}
-                onChange={(event) => { setNockInput(event.target.value); setInvalidNock(false); }}
-                maxLength={55}
-                autoComplete="off"
-                spellCheck={false}
-                aria-invalid={invalidNock || undefined}
-              />
-            </label>
-          )}
-          <button className="site-button">{c.query[locale]}</button>
-          {project === "prl" && (
-            <button className="fleet-outline" type="button" disabled={poolSearch.isPending}
-              onClick={() => {
-                const wallet = input.trim();
-                setInvalid(!validPoolAddress("prl", wallet));
-                if (validPoolAddress("prl", wallet)) poolSearch.mutate(wallet);
-              }}>
-              {poolSearch.isPending ? fc.loading : prlPoolCopy.findPool[locale]}
-            </button>
-          )}
-        </form>
-        {project === "prl" && poolSearch.isError && poolSearch.variables === input.trim() &&
-          <p role="alert">{poolWorkerCardsCopy.requestFailed[locale]}</p>}
-        {project === "prl" && matches && (
-          <div className="prl-pool-matches" role="status">
-            <p>{matches.pools.length ? prlPoolCopy.foundPools[locale] : prlPoolCopy.noPool[locale]}</p>
-            {matches.pools.map((pool) => (
-              <button className="fleet-outline" type="button" key={pool} onClick={() => {
-                chooseProvider(pool);
-                setAddress(input.trim());
-                poolSearch.reset();
-              }}>{poolName("prl", pool)}</button>
-            ))}
-            {matches.incomplete && <p>{prlPoolCopy.incompleteSearch[locale]}</p>}
-          </div>
-        )}
-        {invalid && <p role="alert">{fc.invalidId}</p>}
-        {lucky && invalidNock && <p role="alert">{prlPoolCopy.nockScope[locale]}</p>}
+  const poolResults = (<>
         {address && (
           <section aria-live="polite" className="pool-results">
             {q.isPending && <p>{fc.loading}</p>}
@@ -438,6 +335,156 @@ function PoolLookupPage({ project, initialPool }: { project: PoolProject; initia
             <a href={`https://nock.luckypool.io/miner-stats?address=${encodeURIComponent(nockAddress)}`} target="_blank" rel="noreferrer">{c.source[locale]} ↗</a>
           </section>
         )}
+  </>);
+  return (
+    <main id="main" className="projects-page pool-page">
+      <header className="project-heading">
+        <h1>
+          {info.name}{project !== "prl" && (
+            <> · {project === "tsc" && provider === "chain"
+              ? tscPoolCopy.chain[locale]
+              : poolName(project, provider)}</>
+          )}
+        </h1>
+        <p>
+          {project === "tsc"
+            ? tscPoolCopy.summary[locale]
+            : project === "prl"
+              ? prlPoolCopy.summary[locale]
+              : project === "quantus"
+                ? qtcCopy.summary[locale]
+              : poolEditorial[project].summary[locale]}
+        </p>
+      </header>
+      {project === "tsc" && (
+        <>
+          <label className="prl-pool-select">
+            {tscPoolCopy.source[locale]}
+            <select value={provider} onChange={(event) => chooseProvider(event.target.value as PoolProvider)}>
+              {TSC_POOLS.map((p) => (
+                <option key={p} value={p}>
+                  {p === "chain" ? tscPoolCopy.chain[locale] : poolName("tsc", p)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="compute-caption">{tscPoolCopy.scope[locale]}</p>
+          <p className="compute-caption">{tscPoolCopy.period[locale]}</p>
+        </>
+      )}
+      {project !== "prl" && addressBook}
+      <QuietDetails title={c.query[locale]} open={project === "prl" || !!address || !auth.userId}>
+        <form
+          className="pool-lookup"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const v = input.trim();
+            const valid = validPoolAddress(project, v);
+            setInvalid(!valid);
+            if (valid) {
+              if (project === "prl") poolSearch.mutate(v);
+              if (v === address) void q.refetch();
+              else setAddress(v);
+            } else setAddress("");
+          }}
+        >
+          <label>
+            {project === "csd"
+              ? csdLabels.address[locale]
+              : project === "bnt"
+                ? bntLabels.address[locale]
+                : project === "mds"
+                  ? mdsLabels.address[locale]
+                  : c.wallet[locale]}
+            <input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              maxLength={120}
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </label>
+          <button className="site-button" disabled={project === "prl" && poolSearch.isPending}>
+            {project === "prl" ? prlLedger.query[locale] : c.query[locale]}
+          </button>
+        </form>
+        {currentSearch && poolSearch.isPending && <p role="status">{fc.loading}</p>}
+        {currentSearch && poolSearch.isError && <p role="alert">{poolWorkerCardsCopy.requestFailed[locale]}</p>}
+        {matches && !matches.accounts.length && (
+          <p role="status">{matches.incomplete ? prlPoolCopy.incompleteSearch[locale] : prlPoolCopy.noPool[locale]}</p>
+        )}
+        {!!matches?.accounts.length && (
+          <section className="prl-reconciliation" aria-label={prlLedger.title[locale]}>
+            <h2>{prlLedger.title[locale]}</h2>
+            <dl className="prl-ledger-totals">
+              {(["paid", "unpaid", "rolling"] as const).map((key) => {
+                const amounts = matches.accounts.flatMap((account) => account[key] === null ? [] : [account[key]]);
+                const total = amounts.length ? amounts.reduce((sum, amount) => sum + amount, 0) : null;
+                const quote = pearlQuote.data;
+                const price = quote?.stale || quote?.error ? null : quote?.data?.prl;
+                return <div key={key}>
+                  <dt>{prlLedger[key][locale]}</dt>
+                  <dd>{total === null ? "—" : `${value(total)} PRL`}</dd>
+                  {total !== null && price != null && <small>≈ {(total * price).toLocaleString(locale, { style: "currency", currency: "USD" })}</small>}
+                  {amounts.length < matches.accounts.length && <small>{prlLedger.coverage[locale]} {amounts.length}/{matches.accounts.length}</small>}
+                </div>;
+              })}
+            </dl>
+            {matches.incomplete && <p className="compute-caption">{prlPoolCopy.incompleteSearch[locale]}</p>}
+            <QuietDetails title={prlLedger.breakdown[locale]}>
+              {matches.accounts.map((account) => (
+                <div className="prl-ledger-pool" key={account.pool}>
+                  <h3>{poolName("prl", account.pool)}</h3>
+                  <dl>
+                    {(["paid", "unpaid", "rolling"] as const).map((key) => (
+                      <div key={key}>
+                        <dt>{prlLedger[key][locale]}</dt>
+                        <dd>{account[key] === null ? "—" : `${value(account[key])} PRL`}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ))}
+              {!pearlQuote.data?.stale && !pearlQuote.data?.error && pearlQuote.data?.data?.prl != null && pearlQuote.data.fetchedAt != null && (
+                <p className="compute-caption">1 PRL ≈ {value(pearlQuote.data.data.prl)} USD · {prlLedger.quote[locale]} {payoutClock.format(pearlQuote.data.fetchedAt)} (UTC+8)</p>
+              )}
+            </QuietDetails>
+          </section>
+        )}
+        {invalid && <p role="alert">{fc.invalidId}</p>}
+        {project === "prl" && (
+          <QuietDetails title={prlLedger.workers[locale]}>
+            <label className="prl-pool-select">
+              {c.pool[locale]}
+              <select value={provider} onChange={(event) => chooseProvider(event.target.value as PoolProvider)}>
+                {PRL_POOL_IDS.map((pool) => <option key={pool} value={pool}>{poolName("prl", pool)}</option>)}
+              </select>
+            </label>
+            {lucky && (
+              <form className="pool-lookup" onSubmit={(event) => {
+                event.preventDefault();
+                const next = nockInput.trim();
+                const valid = validNockAddress(next);
+                setInvalidNock(!valid);
+                if (!valid) setNockAddress("");
+                else if (next === nockAddress) void nock.refetch();
+                else setNockAddress(next);
+              }}>
+                <label>
+                  {prlPoolCopy.nockWallet[locale]}
+                  <input value={nockInput} onChange={(event) => {
+                    setNockInput(event.target.value);
+                    setInvalidNock(false);
+                  }} maxLength={55} autoComplete="off" spellCheck={false} aria-invalid={invalidNock || undefined} />
+                </label>
+                <button className="fleet-outline">{c.query[locale]}</button>
+              </form>
+            )}
+            {lucky && invalidNock && <p role="alert">{prlPoolCopy.nockScope[locale]}</p>}
+            {poolResults}
+          </QuietDetails>
+        )}
+        {project !== "prl" && poolResults}
       </QuietDetails>
       {project === "prl" && addressBook}
       <ProjectAbout project={project} />

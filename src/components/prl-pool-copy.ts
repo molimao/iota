@@ -50,11 +50,11 @@ export const prlPoolCopy = {
     "選択したプールにこのアドレスの採掘記録がありません。接続先プールと受取アドレスを確認してください。無効なウォレットという意味ではありません。",
   ),
   summary: line(
-    "选择矿机实际连接的矿池，查看钱包收益和旗下 Worker；登录后可保存多个地址。",
-    "選擇礦機實際連接的礦池，查看錢包收益和旗下 Worker；登入後可儲存多個地址。",
-    "Select the pool your miner connects to, then view wallet rewards and its Workers. Sign in to save multiple addresses.",
-    "채굴기가 연결된 풀을 선택해 지갑 보상과 Worker를 확인하세요. 로그인하면 여러 주소를 저장할 수 있습니다.",
-    "マイナーの接続先プールを選択し、ウォレット報酬とWorkerを確認できます。ログインすると複数のアドレスを保存できます。",
+    "填一次 PRL 收款地址，看看各矿池付了多少、还有多少没付。",
+    "填一次 PRL 收款地址，看看各礦池付了多少、還有多少沒付。",
+    "Enter a PRL payout address to see what each pool has paid and what it still owes.",
+    "PRL 지급 주소 하나로 풀별 지급액과 미지급액을 확인하세요.",
+    "PRL の受取アドレスを入力して、各プールの支払い済み額と未払い額を確認できます。",
   ),
   selected: line(
     "保存到所选矿池",
