@@ -46,18 +46,26 @@
 @media (max-width: 360px) {
   .iota-training-metrics dd { font-size: 1rem; }
 }
-.iota-today-status {
-  display: block;
-  margin-top: .32rem;
+.site-shell .dashboard button.iota-today-status {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: 24px;
   padding: 0;
-  max-width: 100%;
   border: 0;
-  background: none;
+  border-radius: 3px;
+  background: transparent;
   color: #b5c2b9;
-  text-align: start;
   font-size: .75rem;
-  white-space: normal;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
 }
-.iota-today-status[data-seen="true"] { color: #a7efbf; }
-.iota-today-status:hover { text-decoration: underline; }
-.iota-device-status-stack { display: grid; justify-items: end; min-width: 0; }
+.site-shell .dashboard button.iota-today-status[data-seen="true"] { color: #a7efbf; }
+.site-shell .dashboard button.iota-today-status:hover span,
+.site-shell .dashboard button.iota-today-status:focus-visible span {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.iota-device-status-stack { display: grid; gap: .15rem; justify-items: start; }
+.device-top .iota-device-status-stack { justify-items: end; }

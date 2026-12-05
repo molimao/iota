@@ -42,6 +42,7 @@ import {
   Upload,
   Monitor,
   ArrowUpRight,
+  ChartNoAxesColumn,
   X,
   LoaderCircle,
 } from "lucide-react";
@@ -1171,8 +1172,8 @@ export function IotaLookup({ id, preview = false }: { id: string; preview?: bool
 }
 
 const todayStatus = {
-  seen: l(["今天练过", "今天練過", "Trained today", "오늘 학습 확인", "今日の学習を確認"]),
-  unseen: l(["今天未采到训练", "今天未採到訓練", "No training seen today", "오늘 학습 관측 없음", "今日の学習は未確認"]),
+  seen: l(["今日已训练", "今日已訓練", "Trained today", "오늘 학습 확인", "今日の学習あり"]),
+  unseen: l(["今日未见训练", "今日未見訓練", "No training seen today", "오늘 학습 기록 없음", "今日の学習記録なし"]),
   unknown: l(["今日训练待确认", "今日訓練待確認", "Today's training unknown", "오늘 학습 미확인", "今日の学習状況は不明"]),
 };
 function TodayTrainingLink({ at, locale, onClick }: {
@@ -1182,7 +1183,12 @@ function TodayTrainingLink({ at, locale, onClick }: {
 }) {
   if (at === undefined) return null;
   const text = (at ? todayStatus.seen : at === 0 ? todayStatus.unseen : todayStatus.unknown)[locale];
-  return <button type="button" className="iota-today-status" data-seen={!!at} onClick={onClick}>{text}</button>;
+  return (
+    <button type="button" className="iota-today-status" data-seen={!!at} onClick={onClick}>
+      <ChartNoAxesColumn size={13} aria-hidden="true" />
+      <span>{text}</span>
+    </button>
+  );
 }
 
 export function IotaProjectDeviceViews({
@@ -1231,12 +1237,14 @@ export function IotaProjectDeviceViews({
                           <IotaDeviceRun preview={preview} previewAgent={previewAgents?.[view.entry.hotkey]} run={officialRun(view)} miner={view.entry.hotkey} />
                         </td>
                         <td>
-                          <IotaRosterStatus preview={preview} previewAgent={previewAgents?.[view.entry.hotkey]}
-                            miner={view.entry.hotkey}
-                            status={view.status}
-                            onClick={() => onOpen(view.entry.hotkey, "diagnose")}
-                          />
-                          <TodayTrainingLink at={view.todayTraining} locale={locale} onClick={() => onOpen(view.entry.hotkey, "history")} />
+                          <div className="iota-device-status-stack">
+                            <IotaRosterStatus preview={preview} previewAgent={previewAgents?.[view.entry.hotkey]}
+                              miner={view.entry.hotkey}
+                              status={view.status}
+                              onClick={() => onOpen(view.entry.hotkey, "diagnose")}
+                            />
+                            <TodayTrainingLink at={view.todayTraining} locale={locale} onClick={() => onOpen(view.entry.hotkey, "history")} />
+                          </div>
                         </td>
                         <td>
                           {formatIotaThroughput(view.miner?.throughput, locale)}
