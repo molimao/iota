@@ -27,6 +27,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: .6rem;
 }
+.iota-training-metrics[data-agent="false"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .iota-training-metrics > div {
   min-width: 0;
   border-top: 1px solid #3a463e;

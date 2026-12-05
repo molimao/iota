@@ -107,6 +107,9 @@ export type WatchDatabase = Omit<Database, "public"> & {
       watch_agent_probe: { Args: { p_hash: string }; Returns: Json };
       watch_idle_bnt_activity: { Args: Record<string, never>; Returns: Json };
       watch_iota_today_training: { Args: Record<string, never>; Returns: Json };
+      watch_iota_official_training_targets: { Args: Record<string, never>; Returns: string[] };
+      watch_iota_official_training_record: { Args: { p_samples: Json }; Returns: undefined };
+      watch_iota_official_training_today: { Args: Record<string, never>; Returns: Json };
       watch_device_timeline: { Args: { p_device: string }; Returns: Json };
       watch_read_agent_history: { Args: { p_device: string }; Returns: Json };
       watch_agent_binding_manifest: { Args: { p_hash: string }; Returns: Json };

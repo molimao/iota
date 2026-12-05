@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { mapConcurrent } from "./concurrent";
 import { aggregateFarmMiners } from "./farm";
 import { validFetchedAt } from "./device-status";
@@ -19,6 +21,8 @@ import type {
   ThroughputSeries,
 } from "./iota-types";
 import { isValidMinerId } from "./ss58";
+import { iotaOfficialTrainingSummary } from "./iota-official-training";
+import { watchDb } from "./watch-db";
 
 const RUN_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const PERIODS = ["day", "week", "month"] as const;
@@ -179,6 +183,14 @@ export const discoverDevices = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<DiscoveryResult> => {
     const { discoverOfficialDevices } = await import("./iota-discovery.server");
     return discoverOfficialDevices(data.hotkeys, data.force, data.hintRunIds);
+  });
+
+export const getIotaOfficialTrainingToday = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const result = await watchDb(context.supabase).rpc("watch_iota_official_training_today");
+    if (result.error) throw new Error("iota_official_training_unavailable");
+    return z.record(z.string(), iotaOfficialTrainingSummary).parse(result.data);
   });
 
 /** Rewards are queried for EVERY saved hotkey, even ones absent from run lists. */

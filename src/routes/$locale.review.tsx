@@ -106,6 +106,13 @@ function TodayTrainingReview() {
       <IotaTodayTraining view={view} now={now} userId={null} agent={undefined} previewPoints={points.map((p) =>
         ({ ...p, snapshot: { ...p.snapshot, trainingState: null } })
       )} />
+      <h2>未安装 Agent · 官方已采到训练</h2>
+      <IotaTodayTraining view={view} now={now} userId={null} agent={undefined} officialTraining={{
+        firstAt: new Date(start + 8 * 3_600_000).toISOString(),
+        lastAt: new Date(start + 9 * 3_600_000 + 36 * 60_000).toISOString(),
+      }} />
+      <h2>未安装 Agent · 尚未采到</h2>
+      <IotaTodayTraining view={view} now={now} userId={null} agent={undefined} />
     </main>
   );
 }

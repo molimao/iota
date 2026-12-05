@@ -68,6 +68,8 @@ import { formatIota, formatUsd, hongKongDayStartSeconds, iotaUnitsToUsd } from "
 import { formatAgo, formatCount, formatIotaThroughput, formatSecondsTimestamp } from "@/lib/format";
 import { localized as l } from "@/lib/product-discovery";
 import { getIotaTodayTraining } from "@/lib/device-agent.functions";
+import { getIotaOfficialTrainingToday } from "@/lib/iota.functions";
+import { officialIotaTrainingAt, type IotaOfficialTrainingSummary } from "@/lib/iota-official-training";
 import { iotaTodayTraining } from "@/lib/iota-today-training";
 import type { SiteLocale } from "@/lib/site";
 import { IotaTodayTraining } from "./iota-today-training";
@@ -197,6 +199,15 @@ function SavedIotaDashboard({
     refetchInterval: 120_000,
     retry: false,
   });
+  const readOfficialTraining = useServerFn(getIotaOfficialTrainingToday);
+  const officialTraining = useQuery({
+    queryKey: ["iota-official-training", auth.userId, trainingDay],
+    queryFn: () => readOfficialTraining(),
+    enabled: auth.ready && !!auth.userId && dash.views.length > 0,
+    staleTime: 60_000,
+    refetchInterval: 120_000,
+    retry: false,
+  });
   const displayViews = dash.views.map(view=>{
     const device=agentEvidence.devices?.find(d=>d.bindings.some(b=>b.project==="iota"&&b.identifier===view.entry.hotkey));
     const agent=agentEvidence.enabled ? agentEvidence.query.data?.find(a=>a.deviceId===device?.id) : undefined;
@@ -206,10 +217,12 @@ function SavedIotaDashboard({
       todayTraining: (() => {
         const stored = device ? todayTraining.data?.[device.id] : undefined;
         const live = iotaTodayTraining([], agent, now);
-        const officialAt = view.miner ? view.miner.timestamp * 1000 : 0;
-        const officialTraining = view.status === "contributing" && (view.miner?.throughput ?? 0) > 0 &&
-          officialAt >= trainingDay * 1000 && officialAt <= now ? officialAt : 0;
-        const trainedAt = Math.max(stored?.trainedAt ?? 0, live.latestTrainingAt ?? 0, officialTraining);
+        const officialAt = officialIotaTrainingAt(view.status === "contributing" ? view.miner : null, now);
+        const archived = officialTraining.data?.[view.entry.hotkey];
+        const trainedAt = Math.max(
+          stored?.trainedAt ?? 0, live.latestTrainingAt ?? 0, officialAt ?? 0,
+          archived ? Date.parse(archived.lastAt) : 0,
+        );
         return trainedAt || ((stored || live.latestSampleAt) && todayTraining.isSuccess ? 0 : null);
       })(),
       bucket:iotaDeviceDisplay(view.status,agent,agentEvidence.query.isError,now).bucket,
@@ -806,6 +819,7 @@ function SavedIotaDashboard({
                 key={active.entry.hotkey}
                 view={active}
                 agent={activeAgent}
+                officialTraining={officialTraining.data?.[active.entry.hotkey]}
                 userId={auth.userId}
                 usdPerIota={dash.usdPerIota}
                 tab={detailTab}
@@ -834,6 +848,7 @@ function SavedIotaDashboard({
 function DeviceDetail({
   view,
   agent,
+  officialTraining,
   userId,
   usdPerIota,
   tab,
@@ -842,6 +857,7 @@ function DeviceDetail({
 }: {
   view: DeviceView;
   agent: AgentInfo | undefined;
+  officialTraining: IotaOfficialTrainingSummary | undefined;
   userId: string | null;
   usdPerIota: number | null;
   tab: DetailTab;
@@ -858,7 +874,7 @@ function DeviceDetail({
   ];
   return (
     <>
-      <IotaTodayTraining view={view} now={now} userId={userId} agent={agent} />
+      <IotaTodayTraining view={view} now={now} userId={userId} agent={agent} officialTraining={officialTraining} />
       <div className="detail-tabs">
         {tabs.map(([key, label]) => (
           <button

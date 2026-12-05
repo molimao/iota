@@ -1,8 +1,8 @@
 import { formatIotaThroughput } from "@/lib/format";
 import type { DeviceView } from "@/hooks/use-iota-dashboard";
 import { iotaTodayTraining } from "@/lib/iota-today-training";
+import { officialIotaTrainingAt, type IotaOfficialTrainingSummary } from "@/lib/iota-official-training";
 import type { AgentInfo, DeviceTimelinePoint } from "@/lib/device-agent";
-import { hongKongDayStartSeconds } from "@/lib/earnings";
 import { localized as l } from "@/lib/product-discovery";
 import { LANGUAGE_TAG } from "@/lib/site";
 import { useDeviceTimeline } from "./device-timeline";
@@ -12,7 +12,7 @@ import "./iota-today-training.css";
 const copy = {
   label: l(["今日训练", "今日訓練", "Today's training", "오늘의 학습", "今日の学習"]),
   first: l(["首次采到训练", "首次採到訓練", "First training seen", "첫 학습 관측", "最初の学習確認"]),
-  last: l(["末次采到训练", "末次採到訓練", "Last training seen", "마지막 학습 관측", "最後の学習確認"]),
+  last: l(["最近采到训练", "最近採到訓練", "Last training seen", "마지막 학습 관측", "最後の学習確認"]),
   coverage: l(["采到训练 / 有上报", "採到訓練 / 有回報", "Training / reported", "학습 감지 / 보고됨", "学習確認 / 報告あり"]),
   note: l(["每 5 分钟算一个采样时段。未上报的时段不计，也不能用来推算训练时长。", "每 5 分鐘算一個採樣時段。未回報的時段不計，也不能用來推算訓練時長。", "One sample window is five minutes. Missing windows are excluded. Counts do not measure training duration.", "5분 단위로 집계해요. 보고가 없는 구간은 제외하며 학습 시간과는 달라요.", "5 分ごとの集計です。報告のない区間は除外し、学習時間の推定には使いません。"]),
   window: l(["香港时间", "香港時間", "Hong Kong time", "홍콩 시간", "香港時間"]),
@@ -23,15 +23,17 @@ const copy = {
   sample: l(["最后一次上报", "最後一次回報", "Last Agent report", "Agent 마지막 보고", "Agent の最終報告"]),
   unsure: l(["暂时无法确认今天是否训练过", "暫時無法確認今天是否訓練過", "Couldn't confirm training today", "오늘 학습 여부를 확인할 수 없어요", "今日の学習は確認できません"]),
   notReported: l(["今天没有本机采样。", "今天沒有本機採樣。", "No Agent samples today.", "오늘 Agent 샘플이 없어요.", "今日の Agent サンプルがありません。"]),
-  notPaired: l(["配对 Agent 后可以查看本机记录。", "配對 Agent 後可以查看本機紀錄。", "Pair an Agent to see local activity.", "Agent를 연결하면 기기 기록을 볼 수 있어요.", "Agent を接続すると本機の記録を確認できます。"]),
+  noOfficial: l(["还没采到今天的官方训练记录，不代表没训练过。", "還沒採到今天的官方訓練紀錄，不代表沒訓練過。", "No official training sample yet. That doesn't mean the device hasn't trained.", "오늘 공식 학습 표본을 아직 수집하지 못했어요. 학습하지 않았다는 뜻은 아니에요.", "今日は公式の学習記録をまだ取得していません。学習していないとは限りません。"]),
+  savedOfficial: l(["记录来自官方采样，不代表此刻正在训练。", "紀錄來自官方採樣，不代表此刻正在訓練。", "Based on official samples. The device may not be training right now.", "공식 표본을 바탕으로 한 기록이며, 지금 학습 중이라는 뜻은 아니에요.", "公式のサンプルに基づく記録です。現在も学習中とは限りません。"]),
   readError: l(["暂时读不到本机历史。", "暫時讀不到本機歷史。", "Agent history is temporarily unavailable.", "Agent 기록을 일시적으로 읽을 수 없어요.", "Agent の履歴を一時的に取得できません。"]),
 };
 
-export function IotaTodayTraining({ view, now, userId, agent, previewPoints }: {
+export function IotaTodayTraining({ view, now, userId, agent, officialTraining, previewPoints }: {
   view: Pick<DeviceView, "miner" | "status">;
   now: number;
   userId: string | null;
   agent: AgentInfo | undefined;
+  officialTraining?: IotaOfficialTrainingSummary | undefined;
   previewPoints?: DeviceTimelinePoint[];
 }) {
   const { locale } = useLocale();
@@ -42,18 +44,23 @@ export function IotaTodayTraining({ view, now, userId, agent, previewPoints }: {
   const clock = new Intl.DateTimeFormat(LANGUAGE_TAG[locale], {
     timeZone: "Asia/Hong_Kong", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   });
-  const officialAt = view.miner ? view.miner.timestamp * 1000 : 0;
-  const official = view.status === "contributing" && (view.miner?.throughput ?? 0) > 0 &&
-    officialAt >= hongKongDayStartSeconds(now) * 1000 && officialAt <= now;
+  const officialAt = officialIotaTrainingAt(view.status === "contributing" ? view.miner : null, now);
+  const first = Math.min(firstTrainingAt ?? Infinity, officialAt ?? Infinity,
+    officialTraining ? Date.parse(officialTraining.firstAt) : Infinity);
+  const last = Math.max(latestTrainingAt ?? 0, officialAt ?? 0,
+    officialTraining ? Date.parse(officialTraining.lastAt) : 0);
+  const showAgentCoverage = Boolean(agent || previewPoints);
 
   let title = copy.unsure[locale];
-  let detail = agent ? copy.notReported[locale] : copy.notPaired[locale];
+  let detail = agent ? copy.notReported[locale] : copy.noOfficial[locale];
   if (latestTrainingAt !== null) {
     title = copy.yes[locale];
     detail = "";
-  } else if (official) {
+  } else if (last > 0) {
     title = copy.official[locale];
-    detail = `${clock.format(officialAt)} · ${formatIotaThroughput(view.miner?.throughput, locale)}`;
+    detail = officialAt !== null && officialAt === last
+      ? `${clock.format(officialAt)} · ${formatIotaThroughput(view.miner?.throughput, locale)}`
+      : copy.savedOfficial[locale];
   } else if (agent && history.isPending) {
     title = copy.loading[locale];
     detail = "";
@@ -67,13 +74,13 @@ export function IotaTodayTraining({ view, now, userId, agent, previewPoints }: {
   return (
     <section className="iota-today-training" aria-label={copy.label[locale]}>
       <div><span>{copy.label[locale]}</span><small>{copy.window[locale]}</small></div>
-      <strong data-training={latestTrainingAt !== null || official ? "seen" : undefined}>{title}</strong>
+      <strong data-training={last > 0 ? "seen" : undefined}>{title}</strong>
       {detail && <p>{detail}</p>}
-      <dl className="iota-training-metrics">
-        <div><dt>{copy.first[locale]}</dt><dd>{firstTrainingAt === null ? "—" : clock.format(firstTrainingAt)}</dd></div>
-        <div><dt>{copy.last[locale]}</dt><dd>{latestTrainingAt === null ? "—" : clock.format(latestTrainingAt)}</dd></div>
-        <div><dt>{copy.coverage[locale]}</dt><dd>{hasCoverage && sampledIntervals ? `${trainingIntervals} / ${sampledIntervals}` : "—"}</dd></div>
-      </dl>
+      {(showAgentCoverage || last > 0) && <dl className="iota-training-metrics" data-agent={showAgentCoverage}>
+        <div><dt>{copy.first[locale]}</dt><dd>{first === Infinity ? "—" : clock.format(first)}</dd></div>
+        <div><dt>{copy.last[locale]}</dt><dd>{last === 0 ? "—" : clock.format(last)}</dd></div>
+        {showAgentCoverage && <div><dt>{copy.coverage[locale]}</dt><dd>{hasCoverage && sampledIntervals ? `${trainingIntervals} / ${sampledIntervals}` : "—"}</dd></div>}
+      </dl>}
       {hasCoverage && sampledIntervals > 0 && <p>{copy.note[locale]}</p>}
     </section>
   );
