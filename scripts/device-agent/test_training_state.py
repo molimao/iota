@@ -1,5 +1,9 @@
 import datetime
+import json
+import os
+import tempfile
 import unittest
+from pathlib import Path
 from test_agent import agent
 
 class TrainingStateTests(unittest.TestCase):
@@ -32,3 +36,45 @@ class TrainingStateTests(unittest.TestCase):
         value=agent.parse_training_state(self.line[:-1]+", 'secret': 'private'}", self.now, self.now-120)
         self.assertNotIn('secret', str(value))
         self.assertEqual(agent.local_training_status([]), (None,None))
+
+
+class IotaTrainingDayTests(unittest.TestCase):
+    midnight = datetime.datetime(2026, 12, 4, 16, tzinfo=datetime.timezone.utc).timestamp()
+
+    def timer(self, name, kind, at):
+        event = {'id': 'local-only', 'name': name, 'type': kind, 'time': at, 'duration': 0.4}
+        return '[info] DEBUG | miner.utils.timer_logger - Timer Logger: ' + json.dumps(event) + '\n'
+
+    def test_only_completed_compute_and_retains_evidence_across_rotation_and_midnight(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            log = root/'2026-12-04-cli.log'
+            log.write_text(self.timer('forward', 'end', self.midnight-1)
+                           + self.timer('forward', 'start', self.midnight+1)
+                           + self.timer('initializing', 'end', self.midnight+2))
+            stamp = (self.midnight+30, self.midnight+30)
+            os.utime(log, stamp)
+            day = agent.IotaTrainingDay(root)
+            self.assertIsNone(day.collect(self.midnight+10))
+            event = self.timer('forward', 'end', self.midnight+12)
+            with log.open('a') as stream:
+                stream.write(event[:-1])
+            os.utime(log, stamp)
+            self.assertIsNone(day.collect(self.midnight+15))
+            with log.open('a') as stream:
+                stream.write('\n')
+            os.utime(log, stamp)
+            self.assertEqual(day.collect(self.midnight+20), {
+                'firstAt': '2026-12-04T16:00:12.000+00:00', 'lastAt': '2026-12-04T16:00:12.000+00:00',
+            })
+            rotated = log.rename(root/'2026-12-04-cli.old.log')
+            log.write_text(self.timer('backward', 'end', self.midnight+24))
+            os.utime(log, stamp)
+            self.assertEqual(day.collect(self.midnight+23)['lastAt'], '2026-12-04T16:00:12.000+00:00')
+            expected = {'firstAt': '2026-12-04T16:00:12.000+00:00', 'lastAt': '2026-12-04T16:00:24.000+00:00'}
+            self.assertEqual(day.collect(self.midnight+30), expected)
+            log.unlink()
+            rotated.unlink()
+            restarted = agent.IotaTrainingDay(root, json.loads(json.dumps(day.completed)))
+            self.assertEqual(restarted.collect(self.midnight+60), expected)
+            self.assertIsNone(restarted.collect(self.midnight+86400))

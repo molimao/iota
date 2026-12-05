@@ -116,6 +116,10 @@ export const agentSnapshot = z
       .nullable()
       .optional(),
     trainingState: trainingStateSchema.nullable().optional(),
+    iotaTrainingToday: z.object({
+      firstAt: z.string().datetime({ offset: true }),
+      lastAt: z.string().datetime({ offset: true }),
+    }).strict().nullable().optional(),
     logs: z.string().max(12000).optional(),
     miners: z
       .array(localMinerObservation)
@@ -171,7 +175,7 @@ export function agentOnline(lastSeen: string | null, now = Date.now()) {
   return Number.isFinite(t) && t <= now + 5000 && now - t < 60000;
 }
 
-export const AGENT_RELEASE = "1.0.23";
+export const AGENT_RELEASE = "1.0.24";
 export const AGENT_DOWNLOAD_URL = `/downloads/iota-watch-agent-${AGENT_RELEASE}.zip`;
 export const LINUX_AGENT_DOWNLOAD_URL = "/downloads/iota-watch-linux-1.0.16.zip";
 export const WINDOWS_AGENT_DOWNLOAD_URL = "/downloads/iota-watch-windows-1.0.0.zip";
@@ -309,6 +313,7 @@ export const agentHistoryPointSchema = z
       workerRunning: true,
       queue: true,
       trainingState: true,
+      iotaTrainingToday: true,
     }),
   })
   .strict();

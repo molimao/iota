@@ -28,7 +28,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = '1.0.23'
+VERSION = '1.0.24'
 ROOT = Path.home() / 'Library/Application Support/IOTA Watch Agent'
 CONFIG = ROOT / 'config.json'
 STATE = ROOT / 'state.json'
@@ -305,6 +305,71 @@ def parse_training_state(text, now, started):
             value = {'phase': phase[1], 'status': status[1], 'observedAt': datetime.datetime.fromtimestamp(observed, datetime.timezone.utc).isoformat()}
         result = (observed, value)
     return result[1] if result else None
+
+
+class IotaTrainingDay:
+    TIMER = b' - Timer Logger: '
+    TIMEZONE = datetime.timezone(datetime.timedelta(hours=8))
+
+    def __init__(self, folder, completed=None):
+        self.folder = folder
+        self.completed = completed
+        self.day = None
+        self.offsets = {}
+
+    def collect(self, now):
+        day = datetime.datetime.fromtimestamp(now, self.TIMEZONE).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+        if day != self.day:
+            self.day = day
+            self.offsets.clear()
+            if self.completed and not day <= self.completed[0] <= self.completed[1] <= now:
+                self.completed = None
+
+        for path in self.folder.glob('*-cli*.log'):
+            if not re.fullmatch(r'\d{4}-\d{2}-\d{2}-cli(?:\.old)?\.log', path.name) or path.is_symlink():
+                continue
+            try:
+                info = path.stat()
+                if info.st_mtime < day or not stat.S_ISREG(info.st_mode):
+                    continue
+                with path.open('rb') as log:
+                    info = os.fstat(log.fileno())
+                    key = (info.st_dev, info.st_ino)
+                    offset = self.offsets.get(key, 0)
+                    log.seek(offset if offset <= info.st_size else 0)
+                    offset = log.tell()
+                    for line in log:
+                        if not line.endswith(b'\n'):
+                            break
+                        offset += len(line)
+                        if self.TIMER not in line:
+                            continue
+                        try:
+                            event = json.loads(line.split(self.TIMER, 1)[1])
+                        except (ValueError, UnicodeError):
+                            continue
+                        if not isinstance(event, dict) or event.get('name') not in ('forward', 'backward') or event.get('type') != 'end':
+                            continue
+                        at = event.get('time')
+                        if type(at) not in (int, float) or not day <= at < day + 86400:
+                            continue
+                        if at > now:
+                            # The worker can append a completion after this sample began.
+                            offset -= len(line)
+                            break
+                        first, last = self.completed or (at, at)
+                        self.completed = (min(first, at), max(last, at))
+                    # The active log can rotate to .old or gain the rest of a line next report.
+                    self.offsets[key] = offset
+            except OSError:
+                continue
+
+        if self.completed:
+            first, last = (datetime.datetime.fromtimestamp(at, datetime.timezone.utc).isoformat(timespec='milliseconds')
+                           for at in self.completed)
+            return {'firstAt': first, 'lastAt': last}
+        return None
+
 
 def parse_agent_reason(text, now, started):
     result = None
@@ -1773,9 +1838,14 @@ class IdleXdsAgent:
             self.watch = None
 
 
-def step(config, state, now=None, idle_bnt=None, idle_xds=None):
+def step(config, state, now=None, idle_bnt=None, idle_xds=None, training_day=None):
     now = time.time() if now is None else now
     payload = snapshot(state.get('logsEnabled', False) and state.get('permissionsUntil', 0) > now)
+    if training_day is not None:
+        completed = training_day.collect(now)
+        state['iotaTrainingCompleted'] = training_day.completed
+        if completed:
+            payload['iotaTrainingToday'] = completed
     payload['recovery'] = state.pop('recovery', 'idle')
     miners = local_miner_observations(effective_miner_config(config,state,now), now)
     if miners:
@@ -2107,6 +2177,8 @@ def main():
         endpoint(config['server'])
         idle_bnt = IdleBntAgent()
         idle_xds = IdleXdsAgent()
+        training_day = IotaTrainingDay(Path.home() / 'Library/Logs/IOTA Train at Home',
+                                      read(STATE).get('iotaTrainingCompleted'))
         next_report = 0
         try:
             while True:
@@ -2118,7 +2190,7 @@ def main():
                     time.sleep(min(10, max(1, next_report-time.time())))
                     continue
                 try:
-                    state = step(config, state, idle_bnt=idle_bnt, idle_xds=idle_xds)
+                    state = step(config, state, idle_bnt=idle_bnt, idle_xds=idle_xds, training_day=training_day)
                 except (OSError, ValueError, KeyError, subprocess.SubprocessError):
                     # No offline remote control/recovery. The mining lease expires locally.
                     state['permissionsUntil'] = 0
