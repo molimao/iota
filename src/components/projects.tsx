@@ -15,24 +15,20 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
   ArrowUpRight,
-  ChevronDown,
   Cpu,
   Layers,
   Pickaxe,
   RefreshCw,
   Trash2,
 } from "lucide-react";
-import { useRouterState } from "@tanstack/react-router";
 import { useLocale } from "./site/locale";
 import { projectsCopy } from "./projects-copy";
 import {
-  PROJECT_IDS,
   AVAILABLE_PROJECT_IDS,
   PROJECTS,
   projectPath,
   validProjectAddress,
   type MiningProject,
-  type MonitorProject,
   type ProjectNetwork,
   type ProjectResult,
   type SavedProjectAddress,
@@ -42,50 +38,9 @@ import { getProjectNetwork, getQuantusAccount } from "@/lib/projects.functions";
 import { LANGUAGE_TAG, type SiteLocale } from "@/lib/site";
 import { shortId } from "@/lib/ss58";
 import { ProjectLearning } from "./site/project-learning";
-import { getArticle } from "./site/articles";
 import { useAuth } from "@/hooks/use-auth";
 import { useFleet } from "@/hooks/use-fleet";
 import { fleetCopy } from "./fleet-copy";
-
-export function ProjectSwitch() {
-  const { locale } = useLocale();
-  const path = useRouterState({ select: (s) => s.location.pathname });
-  const articleProject = getArticle(path.match(/\/learn\/([^/]+)/)?.[1] ?? "")?.project;
-  const pathProject = path.match(/\/projects\/([^/]+)(?:\/|$)/)?.[1];
-  const selected = (PROJECT_IDS.find((id) => id !== "iota" && id === pathProject) ??
-    (articleProject && articleProject !== "iota" && articleProject !== "all"
-      ? articleProject
-      : undefined)) as MonitorProject | undefined;
-  const c = projectsCopy[locale];
-  return (
-    <details className="project-picker">
-      <summary aria-label={c.projects}>
-        {selected ? PROJECTS[selected].name : path.endsWith("/projects") ? c.projects : "IOTA"}
-        <ChevronDown size={13} />
-      </summary>
-      <div className="project-options">
-        {AVAILABLE_PROJECT_IDS.map((id) => (
-          <a
-            key={id}
-            href={projectPath(locale, id)}
-            aria-current={
-              selected === id || (!selected && !path.endsWith("/projects") && id === "iota")
-                ? "page"
-                : undefined
-            }
-          >
-            <b>{PROJECTS[id].name}</b>
-            <small>{PROJECTS[id].detail}</small>
-          </a>
-        ))}
-        <a href={`/${locale}/projects`}>
-          {c.back}
-          <ArrowRight size={14} />
-        </a>
-      </div>
-    </details>
-  );
-}
 
 export function ProjectCards({ compact = false }: { compact?: boolean }) {
   const { locale } = useLocale(),

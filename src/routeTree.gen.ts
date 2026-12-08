@@ -34,6 +34,7 @@ import { Route as LocaleReviewProjectLayoutsRouteImport } from './routes/$locale
 import { Route as LocaleBlogChar123SlugChar125RouteImport } from './routes/$locale.blog.{-$slug}'
 import { Route as LocaleCalculatorChar123ProjectChar125RouteImport } from './routes/$locale.calculator.{-$project}'
 import { Route as LocaleLearnChar123SlugChar125RouteImport } from './routes/$locale.learn.{-$slug}'
+import { Route as LocaleProjectsIotaRouteImport } from './routes/$locale.projects.iota'
 import { Route as LocaleProjectsChar123ProjectChar125RouteImport } from './routes/$locale.projects.{-$project}'
 
 const IndexRoute = IndexRouteImport.update({
@@ -166,6 +167,11 @@ const LocaleLearnChar123SlugChar125Route =
     path: '/learn/{-$slug}',
     getParentRoute: () => LocaleRoute,
   } as any)
+const LocaleProjectsIotaRoute = LocaleProjectsIotaRouteImport.update({
+  id: '/projects/iota',
+  path: '/projects/iota',
+  getParentRoute: () => LocaleRoute,
+} as any)
 const LocaleProjectsChar123ProjectChar125Route =
   LocaleProjectsChar123ProjectChar125RouteImport.update({
     id: '/projects/{-$project}',
@@ -199,6 +205,7 @@ export interface FileRoutesByFullPath {
   '/$locale/blog/{-$slug}': typeof LocaleBlogChar123SlugChar125Route
   '/$locale/calculator/{-$project}': typeof LocaleCalculatorChar123ProjectChar125Route
   '/$locale/learn/{-$slug}': typeof LocaleLearnChar123SlugChar125Route
+  '/$locale/projects/iota': typeof LocaleProjectsIotaRoute
   '/$locale/projects/{-$project}': typeof LocaleProjectsChar123ProjectChar125Route
 }
 export interface FileRoutesByTo {
@@ -226,6 +233,7 @@ export interface FileRoutesByTo {
   '/$locale/blog/{-$slug}': typeof LocaleBlogChar123SlugChar125Route
   '/$locale/calculator/{-$project}': typeof LocaleCalculatorChar123ProjectChar125Route
   '/$locale/learn/{-$slug}': typeof LocaleLearnChar123SlugChar125Route
+  '/$locale/projects/iota': typeof LocaleProjectsIotaRoute
   '/$locale/projects/{-$project}': typeof LocaleProjectsChar123ProjectChar125Route
 }
 export interface FileRoutesById {
@@ -255,6 +263,7 @@ export interface FileRoutesById {
   '/$locale/blog/{-$slug}': typeof LocaleBlogChar123SlugChar125Route
   '/$locale/calculator/{-$project}': typeof LocaleCalculatorChar123ProjectChar125Route
   '/$locale/learn/{-$slug}': typeof LocaleLearnChar123SlugChar125Route
+  '/$locale/projects/iota': typeof LocaleProjectsIotaRoute
   '/$locale/projects/{-$project}': typeof LocaleProjectsChar123ProjectChar125Route
 }
 export interface FileRouteTypes {
@@ -285,6 +294,7 @@ export interface FileRouteTypes {
     | '/$locale/blog/{-$slug}'
     | '/$locale/calculator/{-$project}'
     | '/$locale/learn/{-$slug}'
+    | '/$locale/projects/iota'
     | '/$locale/projects/{-$project}'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -312,6 +322,7 @@ export interface FileRouteTypes {
     | '/$locale/blog/{-$slug}'
     | '/$locale/calculator/{-$project}'
     | '/$locale/learn/{-$slug}'
+    | '/$locale/projects/iota'
     | '/$locale/projects/{-$project}'
   id:
     | '__root__'
@@ -340,6 +351,7 @@ export interface FileRouteTypes {
     | '/$locale/blog/{-$slug}'
     | '/$locale/calculator/{-$project}'
     | '/$locale/learn/{-$slug}'
+    | '/$locale/projects/iota'
     | '/$locale/projects/{-$project}'
   fileRoutesById: FileRoutesById
 }
@@ -526,6 +538,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleLearnChar123SlugChar125RouteImport
       parentRoute: typeof LocaleRoute
     }
+    '/$locale/projects/iota': {
+      id: '/$locale/projects/iota'
+      path: '/projects/iota'
+      fullPath: '/$locale/projects/iota'
+      preLoaderRoute: typeof LocaleProjectsIotaRouteImport
+      parentRoute: typeof LocaleRoute
+    }
     '/$locale/projects/{-$project}': {
       id: '/$locale/projects/{-$project}'
       path: '/projects/{-$project}'
@@ -559,6 +578,7 @@ interface LocaleRouteChildren {
   LocaleBlogChar123SlugChar125Route: typeof LocaleBlogChar123SlugChar125Route
   LocaleCalculatorChar123ProjectChar125Route: typeof LocaleCalculatorChar123ProjectChar125Route
   LocaleLearnChar123SlugChar125Route: typeof LocaleLearnChar123SlugChar125Route
+  LocaleProjectsIotaRoute: typeof LocaleProjectsIotaRoute
   LocaleProjectsChar123ProjectChar125Route: typeof LocaleProjectsChar123ProjectChar125Route
 }
 
@@ -586,6 +606,7 @@ const LocaleRouteChildren: LocaleRouteChildren = {
   LocaleCalculatorChar123ProjectChar125Route:
     LocaleCalculatorChar123ProjectChar125Route,
   LocaleLearnChar123SlugChar125Route: LocaleLearnChar123SlugChar125Route,
+  LocaleProjectsIotaRoute: LocaleProjectsIotaRoute,
   LocaleProjectsChar123ProjectChar125Route:
     LocaleProjectsChar123ProjectChar125Route,
 }

@@ -1,9 +1,9 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { aggregateUnits, hongKongDayStartSeconds, type Aggregate } from "@/lib/earnings";
-import { earningsFreshness, mergeEarnings } from "@/lib/earnings-data";
+import { earningsFreshness, mergeEarnings, readIotaEarningsBatches } from "@/lib/earnings-data";
 import { withDeadline } from "@/lib/deadline";
 import {
   computeStatus,
@@ -53,8 +53,9 @@ export function useIotaDashboard(
   ready: boolean,
   { persistTelemetry = true }: { persistTelemetry?: boolean } = {},
 ) {
-  const hotkeys = useMemo(() => entries.map((entry) => entry.hotkey), [entries]);
-  const hotkeyKey = useMemo(() => [...hotkeys].sort().join(","), [hotkeys]);
+  const hotkeys = useMemo(() => [...new Set(entries.map((entry) => entry.hotkey))].sort(), [entries]);
+  const hotkeyKey = useMemo(() => hotkeys.join(","), [hotkeys]);
+  const client = useQueryClient();
 
   const discoverFn = useServerFn(discoverDevices);
   const earningsFn = useServerFn(getEarnings);
@@ -164,23 +165,25 @@ export function useIotaDashboard(
 
   const earningsQuery = useQuery({
     queryKey: ["iota", "earnings", hotkeyKey, accountingDay],
-    queryFn: async () => {
-      const devices: DeviceEarnings[] = [];
-      for (let i = 0; i < hotkeys.length; i += 5)
-        devices.push(
-          ...(
-            await withDeadline(
-              earningsFn({
-                data: { hotkeys: hotkeys.slice(i, i + 5), force: forceRef.current },
-              }),
-              EARNINGS_CLIENT_MS,
-              "收益刷新超时",
-            )
-          ).devices,
-        );
+    queryFn: async ({ queryKey, signal }) => {
+      const prior = client.getQueryData<{ devices: DeviceEarnings[] }>(queryKey)?.devices ??
+        cached?.payload.earnings.filter((device) => hotkeys.includes(device.hotkey)) ?? [];
+      const devices = await readIotaEarningsBatches(
+        hotkeys,
+        prior,
+        async (batch) => (await withDeadline(
+          earningsFn({
+            data: { hotkeys: batch, force: forceRef.current },
+          }),
+          EARNINGS_CLIENT_MS,
+          "收益刷新超时",
+        )).devices,
+        (partial) => client.setQueryData(queryKey, { devices: partial }),
+        signal,
+      );
       return { devices };
     },
-    enabled,
+    enabled: enabled && (discoveryQuery.isFetched || !!cached?.payload.discovery),
     staleTime: 60_000,
     refetchInterval: EARNINGS_POLL_MS,
     refetchIntervalInBackground: false,
@@ -229,13 +232,13 @@ export function useIotaDashboard(
   });
 
   useEffect(() => {
-    if (persistTelemetry && discovery && earningsQuery.data) {
+    if (persistTelemetry && discoveryQuery.data && discovery) {
       writeTelemetryCache<Snapshot>({
         discovery,
         earnings: earnings ?? [],
       });
     }
-  }, [discovery, earnings, earningsQuery.data, persistTelemetry]);
+  }, [discovery, discoveryQuery.data, earnings, persistTelemetry]);
 
   const refresh = useCallback(async () => {
     if (!enabled || manualBusy.current) return;
@@ -311,8 +314,8 @@ export function useIotaDashboard(
         fetching,
       });
       const fresh = earningsFreshness(reward, now);
-      const todayUsable = fresh.today && !earningsQuery.error;
-      const lifetimeUsable = fresh.lifetime && !earningsQuery.error;
+      const todayUsable = fresh.today;
+      const lifetimeUsable = fresh.lifetime;
       const earningsUsable = todayUsable && lifetimeUsable;
       const miner = found?.miner ?? null;
       return {
@@ -343,7 +346,6 @@ export function useIotaDashboard(
     earnings,
     now,
     fetching,
-    earningsQuery.error,
     discoveryQuery.error,
     online,
     accountingDay,
@@ -409,7 +411,9 @@ export function useIotaDashboard(
     online,
     statusError: statusSource.error,
     statusPartial: statusSource.partial,
-    earningsFetching: earningsQuery.isFetching,
+    earningsFetching: enabled && (
+      earningsQuery.isFetching || (!earningsQuery.isFetched && discoveryQuery.isFetching)
+    ),
     earningsFetchedAt:
       earnings?.reduce<number | null>(
         (min, device) =>
@@ -435,7 +439,7 @@ export function useIotaDashboard(
     ],
     usingCachedOnly,
     cachedSavedAt: cached?.savedAt ?? null,
-    loading: (discoveryQuery.isLoading || earningsQuery.isLoading) && enabled,
+    statusLoading: enabled && discoveryQuery.isLoading && !discovery,
     manual: { ...manualState, cooldownRemaining },
     refresh,
     now,

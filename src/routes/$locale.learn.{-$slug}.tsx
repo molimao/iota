@@ -1,9 +1,7 @@
-import { expansionMetadata, loadExpansionArticle } from "@/components/site/project-expansion";
 import { isLocale, LOCALES } from "@/lib/site";
 import { createFileRoute, notFound, useRouterState } from "@tanstack/react-router";
-import { adoptDepthArticle, getArticle, type Article } from "@/components/site/articles";
-import { loadDepthArticle, projectDepthGuides } from "@/components/site/project-depth";
-import { LearnArticle, LearnIndex, seo } from "@/components/site/pages";
+import type { Article } from "@/components/site/articles";
+import { LearnArticle, LearnIndex } from "@/components/site/pages";
 
 function slugFromPath(pathname: string, locale: string) {
   const prefix = `/${locale}/learn`;
@@ -13,15 +11,7 @@ function slugFromPath(pathname: string, locale: string) {
   return slug || undefined;
 }
 
-function depthArticleNeedsBody(article: Article) {
-  const missing = LOCALES.some((locale) => (article.body[locale]?.length ?? 0) === 0);
-  return (
-    missing &&
-    [...projectDepthGuides, ...expansionMetadata].some((guide) => guide.slug === article.slug)
-  );
-}
-
-export function learnRouteHead({
+export async function learnRouteHead({
   locale,
   slug,
   article,
@@ -30,23 +20,29 @@ export function learnRouteHead({
   slug?: string | undefined;
   article?: Article | null | undefined;
 }) {
-  if (article) adoptDepthArticle(article);
+  if (article) (await import("@/components/site/articles")).adoptDepthArticle(article);
+  const { seo } = await import("@/components/site/seo");
   return seo(isLocale(locale) ? locale : "zh", "learn", slug);
 }
 
 export const Route = createFileRoute("/$locale/learn/{-$slug}")({
-  beforeLoad: ({ params, location }) => {
-    const locale = isLocale(params.locale) ? params.locale : "zh";
-    const slug = params.slug ?? slugFromPath(location.pathname, locale);
-    if (slug && !getArticle(slug)) throw notFound();
-  },
   loader: async ({ params, location }) => {
     const locale = isLocale(params.locale) ? params.locale : "zh";
     const slug = params.slug ?? slugFromPath(location.pathname, locale);
     if (!slug) return { slug: undefined, article: null };
+    const { getArticle, adoptDepthArticle } = await import("@/components/site/articles");
     const existing = getArticle(slug);
     if (!existing) throw notFound();
-    if (!depthArticleNeedsBody(existing)) return { slug, article: existing };
+    if (LOCALES.every((locale) => (existing.body[locale]?.length ?? 0) > 0)) {
+      return { slug, article: existing };
+    }
+    const [{ expansionMetadata, loadExpansionArticle }, { projectDepthGuides, loadDepthArticle }] = await Promise.all([
+      import("@/components/site/project-expansion"),
+      import("@/components/site/project-depth"),
+    ]);
+    if (![...projectDepthGuides, ...expansionMetadata].some((guide) => guide.slug === slug)) {
+      return { slug, article: existing };
+    }
     const loaded = (await loadExpansionArticle(slug)) ?? (await loadDepthArticle(slug));
     if (!loaded) throw new Error(`Missing accepted depth guide: ${slug}`);
     const article = adoptDepthArticle(loaded);

@@ -2,7 +2,7 @@ import { ProjectRequestFooter } from "@/components/project-request";
 import { useEffect } from "react";
 import { createFileRoute, Outlet, notFound, useMatchRoute } from "@tanstack/react-router";
 import { LocaleContext, type Locale } from "@/components/site/locale";
-import { SiteNav, SiteFooter } from "@/components/site/pages";
+import { SiteNav, SiteFooter } from "@/components/site/navigation";
 import { persistLocale, isLocale } from "@/lib/site";
 import { localizeText } from "@/components/site/localization";
 

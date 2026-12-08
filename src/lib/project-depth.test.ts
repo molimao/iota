@@ -344,7 +344,7 @@ describe("project guide packs", () => {
 });
 
 describe("learn head hydration", () => {
-  it("adopts the serialized loader article before seo when the catalog is still bare", () => {
+  it("adopts the serialized loader article before seo when the catalog is still bare", async () => {
     const full = projectDepthGuides.find((guide) => (guide.questions?.en.length ?? 0) > 0);
     expect(full?.slug).toBeTruthy();
     const slug = full!.slug;
@@ -358,7 +358,7 @@ describe("learn head hydration", () => {
       expect(getArticle(slug)?.sources).toBeUndefined();
       expect(getArticle(slug)?.summary).toBeUndefined();
       const serialized = JSON.parse(JSON.stringify(full)) as Article;
-      const head = learnRouteHead({ locale: "en", slug, article: serialized });
+      const head = await learnRouteHead({ locale: "en", slug, article: serialized });
       const direct = seo("en", "learn", slug);
       expect(head).toEqual(direct);
       const faq = JSON.stringify(head.scripts);
@@ -366,7 +366,7 @@ describe("learn head hydration", () => {
       expect(faq).toContain(full!.summary!.en);
       expect(faq).toContain(full!.sources![0]!.url);
       expect(getArticle(slug)?.body.en.length).toBeGreaterThan(0);
-      const indexHead = learnRouteHead({ locale: "en", article: null });
+      const indexHead = await learnRouteHead({ locale: "en", article: null });
       expect(JSON.stringify(indexHead.scripts)).not.toContain(full!.questions!.en[0]!.question);
       expect(getArticle(slug)?.questions?.en[0]?.question).toBe(full!.questions!.en[0]!.question);
     } finally {

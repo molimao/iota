@@ -1,8 +1,6 @@
 import { isLocale } from "@/lib/site";
 import { createFileRoute, notFound, useRouterState } from "@tanstack/react-router";
 import { BlogArticle, BlogIndex } from "@/components/site/blog";
-import { getBlogPost } from "@/components/site/blog-posts";
-import { seo } from "@/components/site/seo";
 
 function slugFromPath(pathname: string, locale: string) {
   const prefix = `/${locale}/blog`;
@@ -12,15 +10,15 @@ function slugFromPath(pathname: string, locale: string) {
     : undefined;
 }
 export const Route = createFileRoute("/$locale/blog/{-$slug}")({
-  beforeLoad: ({ params, location }) => {
+  beforeLoad: async ({ params, location }) => {
     const slug = params.slug ?? slugFromPath(location.pathname, params.locale);
-    if (slug && !getBlogPost(slug)) throw notFound();
+    if (slug && !(await import("@/components/site/blog-posts")).getBlogPost(slug)) throw notFound();
   },
   loader: ({ params, location }) => ({
     slug: params.slug ?? slugFromPath(location.pathname, params.locale),
   }),
-  head: ({ params, loaderData }) =>
-    seo(isLocale(params.locale) ? params.locale : "zh", "blog", loaderData?.slug ?? params.slug),
+  head: async ({ params, loaderData }) =>
+    (await import("@/components/site/seo")).seo(isLocale(params.locale) ? params.locale : "zh", "blog", loaderData?.slug ?? params.slug),
   component: Page,
 });
 function Page() {

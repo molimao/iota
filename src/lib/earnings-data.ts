@@ -107,6 +107,23 @@ export function mergeEarnings(
   });
 }
 
+export async function readIotaEarningsBatches(
+  hotkeys: readonly string[],
+  previous: DeviceEarnings[],
+  read: (hotkeys: string[]) => Promise<DeviceEarnings[]>,
+  publish: (devices: DeviceEarnings[]) => void,
+  signal: AbortSignal,
+) {
+  const devices = new Map(previous.map((device) => [device.hotkey, device]));
+  for (let i = 0; i < hotkeys.length; i += 5) {
+    const batch = await read(hotkeys.slice(i, i + 5));
+    signal.throwIfAborted();
+    for (const device of batch) devices.set(device.hotkey, device);
+    if (i + 5 < hotkeys.length) publish([...devices.values()]);
+  }
+  return [...devices.values()];
+}
+
 export function earningsFreshness(earnings: DeviceEarnings | null, now: number) {
   const usable = (clock: number | null | undefined, error: string | null | undefined) =>
     !!clock && now >= clock && now - clock <= EARNINGS_FRESH_MS && !error;

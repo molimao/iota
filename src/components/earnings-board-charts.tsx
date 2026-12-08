@@ -1,21 +1,11 @@
 import { BntBalanceDetails } from "./bnt-balance-details";
 import { FlyaiWalletStats } from "./flyai-wallet-stats";
 import { bntLabels } from "./bnt-copy";
-import { useId, useState } from "react";
+import { lazy, Suspense, useId, useState } from "react";
 import { IotaPublicRunLabels as IotaRunLabels } from "./iota-public-run-labels";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { ArrowUpRight } from "lucide-react";
-import { BntHashrateTrend } from "./bnt-hashrate-trend";
 import { useAuth } from "@/hooks/use-auth";
 import { getEarningsHistory } from "@/lib/pro-tools.functions";
 import { filterReportProject, earningsTrendValue } from "@/lib/pro-tools";
@@ -28,6 +18,8 @@ import { shortId } from "@/lib/ss58";
 import { formatUsd } from "@/lib/earnings";
 import { useLocale } from "./site/locale";
 import { boardCopy as c } from "./earnings-board-copy";
+const EarningsTrendChart = lazy(() => import("./earnings-trend-chart").then((m) => ({ default: m.EarningsTrendChart })));
+const BntHashrateTrend = lazy(() => import("./bnt-hashrate-trend").then((m) => ({ default: m.BntHashrateTrend })));
 const palette = ["#6de3b2", "#79aaff", "#c59bff", "#ffc27a", "#ff8eb0", "#74d9ed"];
 const color = (p: FleetProject) => palette[FLEET_PROJECTS.indexOf(p) % palette.length]!;
 type Board = ReturnType<typeof earningsBoard>;
@@ -59,6 +51,7 @@ export function EarningsBoardCharts({
   });
   const history = previewHistory ?? query.data ?? [];
   const [days, setDays] = useState(30);
+  const [showBntHistory, setShowBntHistory] = useState(false);
   const empty = query.isError
     ? c.loadFailed[locale]
     : query.isFetching
@@ -263,7 +256,8 @@ export function EarningsBoardCharts({
                   </details>
                 )}
                 {(row.project === "bnt" || row.accounts.size > 0) && (
-                  <details className="board-project-sources board-project-footer">
+                  <details className="board-project-sources board-project-footer"
+                    onToggle={row.project === "bnt" ? (event) => setShowBntHistory(event.currentTarget.open) : undefined}>
                     <summary>{c.showSources[locale]}</summary>
                     {row.project === "bnt" && (
                       <div className="board-hashrate-history">
@@ -277,7 +271,9 @@ export function EarningsBoardCharts({
                         ].map((address) => (
                           <section key={address}>
                             <code title={address}>{shortId(address)}</code>
-                            <BntHashrateTrend address={address} preview={preview} />
+                            {showBntHistory && (
+                              <Suspense fallback={null}><BntHashrateTrend address={address} preview={preview} /></Suspense>
+                            )}
                           </section>
                         ))}
                       </div>
@@ -347,64 +343,9 @@ function TrendPanel({
           role="img"
           aria-label={`${title} · ${days}${c.days[locale]} · ${fmt(sum)}`}
         >
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart
-              accessibilityLayer
-              data={series}
-              margin={{ top: 22, right: 15, left: 0, bottom: 8 }}
-            >
-              <defs>
-                <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={tone} stopOpacity={0.34} />
-                  <stop offset="100%" stopColor={tone} stopOpacity={0.01} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid vertical={false} stroke="#ffffff12" strokeDasharray="3 5" />
-              <XAxis
-                dataKey="day"
-                tickFormatter={(s) => String(s).slice(5)}
-                tick={{ fill: "#8c9896", fontSize: 11 }}
-                axisLine={false}
-                tickLine={false}
-                minTickGap={45}
-              />
-              <YAxis
-                tick={{ fill: "#8c9896", fontSize: 11 }}
-                width={50}
-                axisLine={false}
-                tickLine={false}
-                tickFormatter={(v) =>
-                  new Intl.NumberFormat(LANGUAGE_TAG[locale], {
-                    notation: "compact",
-                    maximumFractionDigits: 1,
-                  }).format(Number(v))
-                }
-              />
-              <Tooltip
-                content={({ active, payload, label }) =>
-                  active && payload?.length ? (
-                    <div className="board-tooltip">
-                      <time>{String(label)} · UTC+8</time>
-                      <strong>{fmt(Number(payload[0]?.value))}</strong>
-                      {payload[0]?.payload.partial && <small>{c.partial[locale]}</small>}
-                    </div>
-                  ) : null
-                }
-                cursor={{ stroke: tone, strokeDasharray: "3 4" }}
-              />
-              <Area
-                type="linear"
-                dataKey="value"
-                stroke={tone}
-                strokeWidth={2.5}
-                fill={`url(#${gradient})`}
-                connectNulls={false}
-                dot={{ r: known.length < 3 ? 4 : 1.8, fill: tone, strokeWidth: 0 }}
-                activeDot={{ r: 5, stroke: "#12241c", strokeWidth: 3 }}
-                isAnimationActive={false}
-              />
-            </AreaChart>
-          </ResponsiveContainer>
+          <Suspense fallback={null}>
+            <EarningsTrendChart series={series} format={fmt} gradient={gradient} tone={tone} known={known.length} />
+          </Suspense>
         </div>
       ) : (
         <div className="board-project-empty">

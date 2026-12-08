@@ -7,10 +7,8 @@ import { PoolPage } from "@/components/pool-page";
 import { isPlatform } from "@/lib/platforms";
 import { PlatformPage } from "@/components/platform-page";
 import { ComputeProjectPage } from "@/components/compute-page";
-import { Dashboard } from "@/components/dashboard";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { MiningProjectPage, ProjectsHub } from "@/components/projects";
-import { projectsSeo } from "@/components/projects-seo";
 import { DiscretePage } from "@/components/discrete-page";
 import { FlyaiPage } from "@/components/flyai-page";
 import {
@@ -28,13 +26,13 @@ const qtcMainnet = localized(["链上记录", "鏈上紀錄", "On-chain", "온�
 export const Route = createFileRoute("/$locale/projects/{-$project}")({
   beforeLoad: ({ params }) => {
     if (params.project && !isAvailableProject(params.project)) throw notFound();
-    if (params.project && params.project !== "iota" && !isMonitorProject(params.project))
+    if (params.project && !isMonitorProject(params.project))
       throw notFound();
   },
-  head: ({ params }) =>
-    projectsSeo(
+  head: async ({ params }) =>
+    (await import("@/components/projects-seo")).projectsSeo(
       isLocale(params.locale) ? params.locale : "zh",
-      params.project === "iota" || isMonitorProject(params.project) ? params.project : undefined,
+      isMonitorProject(params.project) ? params.project : undefined,
     ),
   component: Page,
 });
@@ -71,7 +69,6 @@ function ProjectContent() {
   }
   if (isPoolProject(project)) return <PoolPage key={project} project={project} />;
   if (isPlatform(project)) return <PlatformPage key={project} project={project} />;
-  if (project === "iota") return <Dashboard showPublicLookup />;
   if (isComputeProject(project))
     return <ComputeProjectPage key={project} project={project} initial={null} />;
   if (project === "flyai") return <FlyaiPage />;

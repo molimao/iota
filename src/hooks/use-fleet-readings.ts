@@ -473,7 +473,8 @@ export function useFleetReadings(devices: FleetDevice[], ready: boolean) {
           ? { todayUsd: formatUsd(iotaUnitsToUsd(today, iota.usdPerIota)).replace("$", "") }
           : {}),
         updated: clock(view.earnings?.fetchedAt),
-        note: !view.todayUsable || !view.lifetimeUsable || view.statusStale ? c.stale : undefined,
+        note: view.statusStale || (view.earnings && (!view.todayUsable || !view.lifetimeUsable))
+          ? c.stale : undefined,
       };
     }
     if (binding.project === "xid") {
@@ -664,17 +665,19 @@ export function useFleetReadings(devices: FleetDevice[], ready: boolean) {
                     ]
                   : undefined;
     if (!query) {
-      if (binding.project === "iota")
+      if (binding.project === "iota") {
+        const statusStale = value.officialTraining?.status === "refresh_interrupted";
         return {
           ...value,
-          health: iota.loading ? "loading" : value.note === c.stale ? "stale" : "fresh",
+          health: iota.statusLoading ? "loading" : statusStale ? "stale" : "fresh",
           status:
-            iota.loading && value.today === null
+            iota.statusLoading
               ? "loading"
-              : value.note === c.stale
+              : statusStale
                 ? "staleData"
                 : value.status,
         };
+      }
       return value;
     }
     const result = query.data;

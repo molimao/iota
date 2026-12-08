@@ -25,9 +25,9 @@ import { onboardingCopy, projectHelpPath } from "@/lib/onboarding";
 import { trackActivationEvent, trackFunnelEvent } from "@/lib/analytics";
 import { minerIdError, shortId } from "@/lib/ss58";
 import { useRouterState } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { lazy, Suspense, useMemo } from "react";
 import { diagnoseDevice } from "@/lib/diagnose";
-import { ProjectAbout } from "./project-about";
+import { ProjectAboutSection, type ProjectGuideLink } from "./project-about-section";
 import { QuietDetails, simpleCopy } from "./simple-ui";
 import { monitorViewCopy } from "./monitor-views";
 import { fleetCopy } from "./fleet-copy";
@@ -74,9 +74,10 @@ import { iotaTodayTraining } from "@/lib/iota-today-training";
 import type { SiteLocale } from "@/lib/site";
 import { IotaTodayTraining } from "./iota-today-training";
 import { DeviceTimeline, timelineCopy } from "./device-timeline";
-import { DeviceHistory } from "@/components/device-history";
 
 type DetailTab = "diagnose" | "overview" | "history" | "rewards";
+const ProjectAbout = lazy(() => import("./project-about").then((m) => ({ default: m.ProjectAbout })));
+const DeviceHistory = lazy(() => import("./device-history").then((m) => ({ default: m.DeviceHistory })));
 
 function signalText(signal: OfficialSignal, t: (key: string) => string) {
   if (signal === "yes") return t("是");
@@ -169,9 +170,11 @@ function DiagnosisBlock({ diagnosis: originalDiagnosis }: { diagnosis: Diagnosis
 function SavedIotaDashboard({
   previewIdleMining,
   showPublicLookup,
+  guideLinks,
 }: {
   previewIdleMining?: React.ReactNode;
   showPublicLookup: boolean;
+  guideLinks?: readonly ProjectGuideLink[] | undefined;
 }) {
   const { t, en, locale } = useLocale();
   const auth = useAuth();
@@ -442,7 +445,7 @@ function SavedIotaDashboard({
             {watch.devices.length} {t("设备")}
           </p>
           <span className="refresh-label">
-            {dash.loading ? (
+            {dash.statusLoading ? (
               t("正在获取设备数据…")
             ) : (
               <>
@@ -841,7 +844,11 @@ function SavedIotaDashboard({
           )}
         </DialogContent>
       </Dialog>
-      <ProjectAbout project="iota" />
+      {guideLinks ? (
+        <ProjectAboutSection project="iota" guideLinks={guideLinks} />
+      ) : (
+        <Suspense fallback={null}><ProjectAbout project="iota" /></Suspense>
+      )}
     </main>
   );
 }
@@ -977,10 +984,12 @@ function DeviceDetail({
               <p>{timelineCopy.description[locale]}</p>
               <DeviceTimeline deviceId={agent.deviceId} userId={userId} hasIota preview={false} iotaOnly />
               <QuietDetails title={officialHistory[locale]}>
-                <DeviceHistory view={view} now={now} agentRun={agent.snapshot.appSelectedRun?.id} />
+                <Suspense fallback={null}>
+                  <DeviceHistory view={view} now={now} agentRun={agent.snapshot.appSelectedRun?.id} />
+                </Suspense>
               </QuietDetails>
             </>
-          ) : <DeviceHistory view={view} now={now} />
+          ) : <Suspense fallback={null}><DeviceHistory view={view} now={now} /></Suspense>
         ) : (
           <>
             <DataHealth
@@ -1084,9 +1093,11 @@ function DeviceDetail({
 export function Dashboard({
   previewIdleMining,
   showPublicLookup = false,
+  guideLinks,
 }: {
   previewIdleMining?: React.ReactNode;
   showPublicLookup?: boolean;
+  guideLinks?: readonly ProjectGuideLink[];
 } = {}) {
   const lookup = useRouterState({
     select: (s) => new URLSearchParams(s.location.searchStr).get("lookup"),
@@ -1104,7 +1115,7 @@ export function Dashboard({
       <IotaLookup key={lookup} id={lookup} />
     );
   return (
-    <SavedIotaDashboard previewIdleMining={previewIdleMining} showPublicLookup={showPublicLookup} />
+    <SavedIotaDashboard previewIdleMining={previewIdleMining} showPublicLookup={showPublicLookup} guideLinks={guideLinks} />
   );
 }
 export function IotaLookup({ id, preview = false }: { id: string; preview?: boolean }) {

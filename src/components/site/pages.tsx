@@ -1,8 +1,5 @@
-import { calculatorCopy } from "../hardware-calculator-copy";
 import { GuideNetworkCapacity } from "./guide-network-capacity";
-import { AgentAnalysisLanguage } from "../agent-analysis-language";
 import { logCopy } from "../log-analysis-copy";
-import { BRAND_MARK } from "@/lib/brand";
 import { iotaPublicFacts } from "@/lib/iota-public-facts";
 import { adPrivacy, adLabels } from "@/lib/ads";
 import { agentCopy } from "@/components/device-agent-copy";
@@ -16,19 +13,16 @@ import { IotaPublicLookupForm } from "../iota-public-lookup-form";
 import { DiscoveryQuestions } from "../discovery-questions";
 import { discoveryCopy, DISCOVERY_UPDATED, localized as l } from "@/lib/product-discovery";
 import { projectRequestCopy } from "../project-request-copy";
-import { ProjectRequest } from "../project-request";
 import { simpleCopy } from "../simple-ui";
 import { AVAILABLE_PROJECT_IDS, PROJECTS, isMonitorProject, projectPath } from "@/lib/projects";
-import { MonitoringViews, monitorViewCopy } from "../monitor-views";
 import { fleetCopy } from "../fleet-copy";
 import { localizeValue } from "@/components/site/localization";
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight, LogIn, Menu } from "lucide-react";
-import { useRouterState } from "@tanstack/react-router";
-import { persistLocale, swapLocalePath, LOCALES, LANGUAGE_TAG, LANGUAGE_NAME } from "@/lib/site";
+import { ArrowRight, ArrowUpRight, LogIn } from "lucide-react";
+import { LANGUAGE_TAG } from "@/lib/site";
 import { useAuth } from "@/hooks/use-auth";
 import { useBilling } from "@/hooks/use-billing";
-import { AccountAvatar, AccountMenu } from "./account-menu";
+import { AccountAvatar } from "./account-menu";
 import {
   articleClusterMeta,
   articleDates,
@@ -40,7 +34,7 @@ import {
 import { content } from "./content";
 import { useLocale, type Locale } from "./locale";
 import { ArticleBlocks } from "./rich-text";
-import { ProjectSwitch, ProjectCards } from "../projects";
+import { ProjectCards } from "../projects";
 import { projectsCopy } from "../projects-copy";
 import { learningCopy } from "./guide-copy";
 import { ProjectLearning } from "./project-learning";
@@ -86,160 +80,6 @@ const diagnosticLookupCopy: Record<
     scope: "各データの更新時刻を表示し、古い情報を最新のように見せません。",
   },
 };
-
-export function LanguageSwitch() {
-  const { locale, en } = useLocale();
-  const path = useRouterState({
-    select: (s) =>
-      s.location.pathname +
-      s.location.searchStr +
-      (s.location.hash ? `#${s.location.hash.replace(/^#/, "")}` : ""),
-  });
-  return (
-    <details className="language-picker">
-      <summary aria-label={localizeValue(en ? "Language" : "语言", locale)}>
-        {LANGUAGE_NAME[locale]} <span aria-hidden="true">▾</span>
-      </summary>
-      <div className="language-options">
-        {LOCALES.map((item) => (
-          <a
-            key={item}
-            href={swapLocalePath(path, item)}
-            hrefLang={LANGUAGE_TAG[item]}
-            lang={LANGUAGE_TAG[item]}
-            aria-current={locale === item ? "page" : undefined}
-            className={locale === item ? "is-active" : undefined}
-            onClick={() => persistLocale(item)}
-          >
-            {LANGUAGE_NAME[item]}
-          </a>
-        ))}
-      </div>
-    </details>
-  );
-}
-
-function navCurrent(pathname: string, href: string) {
-  return pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined;
-}
-
-export function SiteNav() {
-  const { locale, en } = useLocale();
-  const copy = content[locale];
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const projectId =
-    pathname.match(/\/projects\/([^/]+)/)?.[1] ??
-    getArticle(pathname.match(/\/learn\/([^/]+)/)?.[1] ?? "")?.project;
-  const project = isMonitorProject(projectId) ? projectId : undefined;
-  const views = monitorViewCopy(locale);
-  const filteredProject = useRouterState({
-    select: (s) => new URLSearchParams(s.location.searchStr).get("project"),
-  });
-  const viewProject =
-    project ??
-    (filteredProject === "iota" || isMonitorProject(filteredProject) ? filteredProject : undefined);
-  const overviewPreview = useRouterState({
-    select: (s) => new URLSearchParams(s.location.searchStr).get("overview") === "1",
-  });
-  const overviewView =
-    pathname.endsWith("/overview") || (pathname.endsWith("/review") && overviewPreview);
-  const deviceView = /\/(devices|machines|review)$/.test(pathname) && !overviewView;
-  const links: ReadonlyArray<readonly [string, string]> = [
-    [`/${locale}/learn`, simpleCopy(locale).help],
-    [`/${locale}/faq`, copy.nav[1]],
-    [`/${locale}/downloads`, localizeValue(en ? "Downloads" : "工具下载", locale)],
-    [`/${locale}/blog`, localizeValue(en ? "Blog" : "博客", locale)],
-    [`/${locale}/privacy`, copy.nav[3]],
-  ];
-  return (
-    <nav className="site-nav" aria-label={localizeValue(en ? "Main navigation" : "主导航", locale)}>
-      <div className="site-brand-group">
-        <a
-          className="site-brand"
-          aria-label="IOTA Watch"
-          href={`/${locale}`}
-          aria-current={pathname === `/${locale}` ? "page" : undefined}
-        >
-          <span>
-            <img src={BRAND_MARK} width={36} height={36} alt="" aria-hidden="true" />
-          </span>
-          IOTA <b>Watch</b>
-        </a>
-        <AgentAnalysisLanguage />
-        <MonitoringViews
-          current={overviewView ? "overview" : deviceView ? "devices" : "projects"}
-          project={viewProject}
-        />
-        {!deviceView &&
-          !overviewView &&
-          !pathname.includes("/calculator") &&
-          !pathname.endsWith("/projects") && <ProjectSwitch />}
-      </div>
-      <div className="site-links">
-        <LanguageSwitch />
-        <AccountMenu />
-        <details className="mobile-nav">
-          <summary aria-label={localizeValue(en ? "Navigation menu" : "导航菜单", locale)}>
-            <Menu size={20} />
-          </summary>
-          <div className="site-menu-panel">
-            <section className="site-menu-group" aria-label={views.menuProjects}>
-              <h2>{views.menuProjects}</h2>
-              {AVAILABLE_PROJECT_IDS.map((id) => (
-                <a key={id} href={projectPath(locale, id)}>
-                  <span>{PROJECTS[id].name}</span>
-                  <ArrowUpRight size={14} />
-                </a>
-              ))}
-            </section>
-            <section className="site-menu-group" aria-label={views.menuResources}>
-              <h2>{views.menuResources}</h2>
-              {links.map(([href, label]) => (
-                <a key={href} href={href} aria-current={navCurrent(pathname, href)}>
-                  <span>{label}</span>
-                  <ArrowUpRight size={14} />
-                </a>
-              ))}
-            </section>
-            <div className="site-menu-language">
-              <LanguageSwitch />
-            </div>
-          </div>
-        </details>
-      </div>
-    </nav>
-  );
-}
-
-export function SiteFooter() {
-  const { locale, en } = useLocale();
-  const copy = content[locale];
-  return (
-    <>
-      <footer className="site-footer">
-        <div>
-          <b>IOTA Watch</b>
-          <p>{simpleCopy(locale).independent}</p>
-        </div>
-        <div>
-          <a href={`/${locale}/projects`}>{projectsCopy[locale].projects}</a>
-          <a href={`/${locale}/calculator`}>{calculatorCopy.entry[locale]}</a>
-          <a href={`/${locale}/network`}>{copy.nav[5]}</a>
-          <a href={`/${locale}/learn`}>{copy.nav[2]}</a>
-          <a href={`/${locale}/blog`}>{localizeValue(en ? "Blog" : "博客", locale)}</a>
-          <a href={`/${locale}/downloads`}>
-            {localizeValue(en ? "Downloads" : "工具下载", locale)}
-          </a>
-          <a href={`/${locale}/privacy`}>{copy.nav[3]}</a>
-          <a href="https://github.com/molimao/iota" rel="noreferrer" target="_blank">
-            GitHub
-          </a>
-          <ProjectRequest />
-        </div>
-      </footer>
-    </>
-  );
-}
 
 /**
  * Public lookup is separate from saving a device to the user's fleet.
