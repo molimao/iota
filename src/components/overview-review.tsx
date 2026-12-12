@@ -158,7 +158,7 @@ export function OverviewReview() {
               : {
                   ...reviewReading(binding),
                   ...(binding.project === "iota"
-                    ? { rolling24hReward: 0.1, rolling24hUsdValue: 0.7 }
+                    ? { todayUsable:true, yesterdayUnits: binding.id==="laptop-iota" ? 0 : 3560000, rolling24hReward: 0.1, rolling24hUsdValue: 0.7 }
                     : {}),
                 }
         }

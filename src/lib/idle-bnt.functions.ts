@@ -34,9 +34,29 @@ export const getIdleBntActivity = createServerFn({ method: "POST" })
     const now = Date.now(),
       config = savedIdleBntConfig.parse(settings.data);
     const activity = idleMiningActivity(idleActivitySamples.parse(history.data), now);
-    const reading = config.address ? await readPoolAccount("bnt", config.address) : null;
+    const { idleNetwork } = await import("./idle-network.server");
+    const { blocknetCoinsPerDay } = await import("./hardware-yield");
+    const [reading, chain] = await Promise.all([
+      config.address ? readPoolAccount("bnt", config.address).catch(() => null) : null,
+      activity.report.some((r) => r.hashes != null) ? idleNetwork() : null,
+    ]);
+    const perHash = chain
+      ? blocknetCoinsPerDay(1, chain.current_job_height, chain.network_hashrate) / 86400
+      : null;
+    const workers = new Map(
+      !reading?.error && !reading?.stale ? reading?.data?.workers.map((w) => [w.name, w]) : [],
+    );
+    const report = activity.report.map((row) => {
+      const worker = workers.get("iota-" + row.deviceId.slice(-12));
+      return {
+        ...row,
+        poolSilent: row.sustained && worker?.online === false,
+        estimate: perHash != null && row.hashes != null ? row.hashes * perHash : null,
+      };
+    });
     return {
-      ...activity,
+      minutes: activity.minutes,
+      report,
       walletPaid24h:
         reading?.data?.period === "rolling24h" && !reading.error && !reading.stale
           ? reading.data.reward

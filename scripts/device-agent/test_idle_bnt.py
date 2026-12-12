@@ -21,6 +21,37 @@ class IdleBntTests(unittest.TestCase):
         self.queue = {'position': 101, 'observedAt': self.stamp(-10)}
         self.options = {'whenQueued': True, 'whenPaused': True}
 
+    def test_low_rate_recovery_requires_sustained_drop_and_respects_cooldown(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(agent, "ROOT", Path(folder)):
+            miner = agent.IdleBntMiner(Path(folder))
+            for i in range(30):
+                self.assertFalse(miner.needs_recovery(10, self.now + 10*i))
+            self.assertFalse(miner.needs_recovery(2, self.now + 300))
+            self.assertFalse(miner.needs_recovery(9, self.now + 580))
+            self.assertFalse(miner.needs_recovery(2, self.now + 590))
+            self.assertTrue(miner.needs_recovery(2, self.now + 890))
+            self.assertEqual(miner.recovery, 'checking')
+            self.assertFalse(miner.needs_recovery(8, self.now + 905))
+            self.assertEqual(miner.recovery, 'restored')
+            self.assertFalse(miner.needs_recovery(1, self.now + 920))
+            self.assertFalse(miner.needs_recovery(1, self.now + 1220))
+            self.assertEqual(miner.recovery, 'low')
+
+    def test_pool_drops_need_fresh_evidence_and_acceptance_to_recover(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(agent, "ROOT", Path(folder)):
+            miner = agent.IdleBntMiner(Path(folder))
+            self.assertFalse(miner.pool_stalled(dict(accepted=0,dropped=0),self.now))
+            self.assertFalse(miner.pool_stalled(dict(accepted=0,dropped=1),self.now+10))
+            self.assertFalse(miner.pool_stalled(dict(accepted=0,dropped=1),self.now+310))
+            self.assertTrue(miner.pool_stalled(dict(accepted=0,dropped=3),self.now+320))
+            self.assertTrue(miner.needs_recovery(3,self.now+320,True))
+            miner.pool_stalled(dict(accepted=0,dropped=0),self.now+330)
+            self.assertFalse(miner.needs_recovery(3,self.now+330))
+            self.assertEqual(miner.recovery,'pool_check')
+            miner.pool_stalled(dict(accepted=1,dropped=0),self.now+340)
+            miner.needs_recovery(3,self.now+340)
+            self.assertEqual(miner.recovery,'restored')
+
     def stamp(self, offset):
         return datetime.datetime.fromtimestamp(self.now + offset, datetime.timezone.utc).isoformat()
 

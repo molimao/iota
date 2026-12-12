@@ -1,3 +1,4 @@
+import { YieldCheck } from "./yield-check";
 import { ArrowUpRight, Plus, RefreshCw } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useFleet } from "@/hooks/use-fleet";
@@ -45,6 +46,7 @@ export function OverviewPage() {
     );
   return (
     <OverviewWorkspace
+      userId={auth.userId}
       devices={fleet.devices}
       reading={readings}
       attention={matched.enabled ? { agents: matched.query.data, unavailable: matched.query.isError || !!fleet.error } : undefined}
@@ -61,6 +63,7 @@ export function OverviewPage() {
   );
 }
 export function OverviewWorkspace({
+  userId,
   devices,
   reading,
   preview = false,
@@ -72,6 +75,7 @@ export function OverviewWorkspace({
   xds,
   attention,
 }: {
+  userId?: string | null | undefined;
   devices: FleetDevice[];
   reading: (b: FleetBinding) => ProjectReading;
   preview?: boolean;
@@ -118,6 +122,10 @@ export function OverviewWorkspace({
       {devices.length || xds ? (
         <>
           {attention && devices.length > 0 && <OverviewAttention devices={devices} agents={attention.agents} unavailable={!!attention.unavailable} locale={locale} preview={preview} />}
+          {(userId || (preview && attention)) && (devices.some(device => device.bindings.some(b => b.project === "iota")) ||
+            attention?.agents?.some(a => a.snapshot.idleBnt || a.snapshot.idleXds)) && (
+            <YieldCheck preview={preview} userId={userId??null} devices={devices} reading={reading} />
+          )}
           <EarningsBoard
             devices={devices}
             reading={reading}

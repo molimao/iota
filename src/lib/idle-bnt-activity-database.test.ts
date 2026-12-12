@@ -13,6 +13,7 @@ it("captures sanitized idle status and exposes only the authenticated owner hist
     await db.exec(readFileSync("supabase/migrations/20261017160000_agent_history.sql", "utf8"));
     await db.exec(readFileSync("supabase/migrations/20261113120000_idle_bnt_activity.sql", "utf8"));
     await db.exec(readFileSync("supabase/migrations/20261120120000_device_timeline.sql", "utf8"));
+    await db.exec(readFileSync("supabase/migrations/20261212121000_idle_report.sql", "utf8"));
     await db.query("INSERT INTO auth.users VALUES($1),($2)", [owner, other]);
     const snapshot = JSON.stringify({
       appRunning: true,

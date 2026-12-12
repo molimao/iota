@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Account-paired Mac agent. Fixed application and mining actions; no shell execution."""
 import argparse
-import getpass
 import datetime
 import fcntl
+import getpass
 import hashlib
 import io
 import json
@@ -14,6 +14,7 @@ import re
 import select
 import shutil
 import signal
+import statistics
 import subprocess
 import sys
 import time
@@ -28,7 +29,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = '1.0.24'
+VERSION = '1.0.25'
 ROOT = Path.home() / 'Library/Application Support/IOTA Watch Agent'
 CONFIG = ROOT / 'config.json'
 STATE = ROOT / 'state.json'
@@ -1346,7 +1347,8 @@ def idle_bnt_stats(path, now):
         return None
     match = matches[-1]
     rate = _metric_number(float(match[2]) * {None:1,'K':1e3,'M':1e6,'G':1e9}[match[3]])
-    return int(match[1]), rate
+    counters = dict(re.findall(r'\b(accepted|dropped)=(\d+)', text[match.end():].split('\n', 1)[0]))
+    return int(match[1]), rate, counters
 
 
 class IdleBntMiner:
@@ -1360,6 +1362,50 @@ class IdleBntMiner:
         self.progress_at = self.retry_at = 0
         self.settings = None
         self.log = folder / 'seine.log'
+        self.pool_counts = None
+        self.dropped_since = None
+        self.rates = []
+        self.low_since = None
+        self.recovery = None
+        self.recovery_file = folder / 'hashrate-recovery.json'
+        self.last_recovery = read(self.recovery_file).get('at', 0)
+
+    def pool_stalled(self, counters, now):
+        if 'accepted' not in counters or 'dropped' not in counters:
+            self.dropped_since = self.pool_counts = None
+            return False
+        current = int(counters['accepted']), int(counters['dropped'])
+        previous = self.pool_counts
+        self.pool_counts = current
+        if previous is None or current[0] != previous[0] or current[1] < previous[1]:
+            self.dropped_since = None
+        elif current[1] > previous[1]:
+            if self.dropped_since is None:
+                self.dropped_since = now
+            elif now - self.dropped_since >= 300:
+                return True
+        return False
+
+    def needs_recovery(self, rate, now, pool_stalled=False):
+        if pool_stalled or (len(self.rates) >= 30 and rate < statistics.median(self.rates) / 2):
+            if self.low_since is None:
+                self.low_since = now
+            if pool_stalled or now - self.low_since >= 300:
+                self.recovery = 'pool' if pool_stalled else 'low'
+                if now - self.last_recovery >= 3600:
+                    store(self.recovery_file, dict(at=now))
+                    self.last_recovery = now
+                    self.recovery = 'pool_check' if pool_stalled else 'checking'
+                    return True
+            return False
+        self.low_since = None
+        if self.recovery in ('pool_check', 'pool') and (not self.pool_counts or not self.pool_counts[0] or self.dropped_since is not None):
+            return False
+        if self.recovery and rate > 0:
+            self.recovery = 'restored'
+        if rate > 0:
+            self.rates = self.rates[-29:] + [rate]
+        return False
 
     def stop(self):
         if self.child and self.child.poll() is None:
@@ -1379,14 +1425,22 @@ class IdleBntMiner:
             self.stop()
             self.retry_at = now + 60
         if now < self.retry_at:
-            return 'error'
+            return 'starting' if self.recovery in ('checking', 'pool_check') else 'error'
+        if self.settings != mining_config or not settings.get('recoverHashrate') or now - self.progress_at > 60:
+            self.pool_counts = self.dropped_since = None
+            self.rates.clear()
+            self.low_since = self.recovery = None
         if self.child and self.settings != mining_config:
             self.stop()
         if self.child:
             stats = idle_bnt_stats(self.log, now)
             if stats and stats[0] > self.hashes:
-                self.hashes, self.rate = stats
+                self.hashes, self.rate, counters = stats
                 self.progress_at = now
+                if settings.get('recoverHashrate') and self.needs_recovery(self.rate, now, self.pool_stalled(counters, now)):
+                    self.stop()
+                    self.retry_at = now + 5
+                    return 'starting'
             if now - self.progress_at > 60:
                 self.stop()
                 self.retry_at = now + 60
@@ -1405,6 +1459,7 @@ class IdleBntMiner:
             command.append('--no-auto-update')
         with self.log.open('w') as log:
             self.child = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=log, stderr=log)
+        self.pool_counts = self.dropped_since = None
         self.settings = mining_config
         self.progress_at, self.hashes, self.rate = now, 0, None
         return 'starting'
@@ -1688,6 +1743,8 @@ def idle_bnt_watch(project='bnt'):
                 miner.retry_at = now + 60
                 state = 'error'
             status = dict(state=state, hashrate=miner.rate if state == 'mining' else None, revoked=revoked)
+            if project == 'bnt' and state in ('mining', 'starting') and miner.recovery:
+                status['recovery'] = miner.recovery
             if wait_reason:
                 status['waitReason'] = wait_reason
             if status != previous:
@@ -1726,6 +1783,8 @@ class IdleBntAgent:
             if status.get('revoked') == state.get('idleBntPause'):
                 state.pop('idleBntPause', None)
             result = dict(state=status.get('state', 'off'), hashrate=status.get('hashrate'))
+            if status.get('recovery'):
+                result['recovery'] = status['recovery']
             if status.get('waitReason'):
                 result['waitReason'] = status['waitReason']
             return result

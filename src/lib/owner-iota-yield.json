@@ -1,0 +1,27 @@
+{
+  "end": "2026-12-11",
+  "start": "2026-11-28",
+  "groups": [
+    {
+      "daily": 0.0074,
+      "label": "all",
+      "median": 0.0008,
+      "devices": 9,
+      "earning_days_pct": 10
+    },
+    {
+      "daily": 0.0083,
+      "label": "Mac",
+      "median": 0.0066,
+      "devices": 8,
+      "earning_days_pct": 12
+    },
+    {
+      "daily": 0.0128,
+      "label": "Apple M1 Pro · 32 GB",
+      "median": 0.0128,
+      "devices": 1,
+      "earning_days_pct": 21
+    }
+  ]
+}

@@ -145,7 +145,7 @@ function IdleMiningReview({ scene }: { scene: string }) {
       appRunning: true,
       workerRunning: true,
       idleXds: index === 0 ? { state: "off", hashrate: null } : { state: "setup", hashrate: null },
-      idleBnt: {
+      idleBnt: scene==="recovery" ? (index===0 ? {state:"mining",hashrate:2.82,recovery:"restored"} : {state:"starting",hashrate:null,recovery:"checking"}) : {
         state: scene === "setup" ? "install_needed" : index === 0 ? "mining" : "off",
         hashrate: scene !== "setup" && index === 0 ? 2.82 : null,
       },
@@ -169,7 +169,8 @@ function IdleMiningReview({ scene }: { scene: string }) {
             preview={{
               address:
                 "2BZVmXsZqZJNdRouv8wipYe9pxYhCK1mx8kyz8Hauz58ueCLxEvaCkdmu8pWnHZiXa3ASPGnT9VsUcqJKx5az3Yq5HDNe",
-              devices: scene === "setup" ? [] : [{ deviceId: devices[0]!.id, threads: 2 }],
+              recoverHashrate: scene==="recovery",
+              devices: scene==="recovery" ? devices.map(d=>({deviceId:d.id,threads:2})) : scene === "setup" ? [] : [{ deviceId: devices[0]!.id, threads: 2 }],
             }}
           />
         }

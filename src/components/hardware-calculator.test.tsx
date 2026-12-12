@@ -47,3 +47,23 @@ it("compares IOTA and XMR revenue on a compatible Mac without repeated unknown n
   expect(html).not.toContain("<th>每天净收益</th>");
   expect(html).not.toContain("<th>电费</th>");
 });
+it("links the observed IOTA ranking to the matching model and excludes projections",()=>{
+ const html=render({project:"iota"});
+ expect(html).toContain("历史实测");
+ expect(html.indexOf("/zh/calculator/iota?gpu=m1-pro-32")).toBeGreaterThan(0);
+ expect(html.indexOf("/zh/calculator/iota?gpu=m4-16")).toBeGreaterThan(html.indexOf("/zh/calculator/iota?gpu=m1-pro-32"));
+ expect(render({project:"bnt"})).not.toContain("历史实测");
+});
+it("shows only anonymized single-account groups alongside historical samples", async () => {
+  const { default: data } = await import("../lib/owner-iota-yield.json");
+  const html = render({ project: "iota" });
+  expect(Object.keys(data).sort()).toEqual(["end","groups","start"]);
+  expect(html).toContain("单账号实测");
+  expect(html).not.toContain("社区实测");
+  for (const row of data.groups) {
+    expect(Object.keys(row).sort()).toEqual(["daily","devices","earning_days_pct","label","median"]);
+    expect(["all", "Mac", "Apple M1 Pro · 32 GB"]).toContain(row.label);
+    expect(row.devices).toBeGreaterThan(0);
+    expect(html).toContain(row.daily.toFixed(4));
+  }
+});

@@ -242,6 +242,11 @@ export const idleBntSettingsQuery = (userId: string | null) =>
 
 function bntStatusLabel(status: z.infer<typeof idleBntStatus>, locale: ReturnType<typeof useLocale>["locale"], configured: boolean) {
   const c = idleMiningCopy;
+  if (status.recovery==="pool_check") return l(["等待矿池确认份额","等待礦池確認份額","Waiting for an accepted share","풀 승인 대기","シェア承認待ち"])[locale];
+  if (status.recovery==="pool") return l(["矿池提交异常","礦池提交異常","Pool shares dropped","풀 제출 오류","シェア送信異常"])[locale];
+  if (status.recovery==="checking") return l(["恢复中，等待算力","復原中，等待算力","Checking recovery","복구 확인 중","復旧確認中"])[locale];
+  if (status.recovery==="low") return l(["算力仍偏低","算力仍偏低","Hashrate still low","해시레이트 낮음","低速が継続中"])[locale];
+  if (status.recovery==="restored") return l(["算力已恢复","算力已恢復","Hashrate restored","해시레이트 복구됨","速度が回復"])[locale];
   if (status.state === "setup") return c.update[locale];
   if (status.state === "waiting" && status.waitReason) return c.bntWaitReasons[status.waitReason][locale];
   return (status.state === "install_needed" && configured ? c.installPending : c.states[status.state])[locale];
@@ -293,6 +298,7 @@ function BntListStatus({
   return (
     <span className="idle-bnt-list-status" data-mining={mining}>
       {mining && idleBnt.hashrate == null ? detail : `BNT · ${detail}`}
+      {mining && idleBnt.recovery && " · "+bntStatusLabel(idleBnt,locale,true)}
     </span>
   );
 }
@@ -475,7 +481,7 @@ export function IdleBntEntry({
             <IdleXdsSettings copy={c} userId={userId} machines={machines} preview={!!preview} />
           </div>
           <div hidden={project !== "bnt"}>
-            {settings?.address && <IdleBntValue userId={userId} preview={!!preview} />}
+            {settings?.address && <IdleBntValue devices={devices} userId={userId} preview={!!preview} />}
             {query.isError || agentsError ? (
               <p role="alert">
                 {c.unavailable[locale]}{" "}
@@ -504,6 +510,7 @@ export function IdleBntEntry({
                   const result = idleBntConfig.safeParse({
                     address: fields.get("address"),
                     whenClosed: fields.has("whenClosed"),
+                    recoverHashrate: fields.has("recoverHashrate"),
                     devices: machines.flatMap(({ device }) => {
                       const value = fields.get(device.id);
                       return value === null
@@ -552,6 +559,15 @@ export function IdleBntEntry({
                         >
                           {c.earnings[locale]} <ArrowUpRight size={14} aria-hidden="true" />
                         </a>
+                      )}
+                      {canConfigure && (
+                        <label className="idle-bnt-close-option">
+                          <input type="checkbox" name="recoverHashrate" defaultChecked={settings.recoverHashrate} />
+                          <span>
+                            <strong>{l(["算力异常时自动恢复 BNT","算力異常時自動恢復 BNT","Recover BNT hashrate","BNT 해시레이트 자동 복구","BNTのハッシュレートを自動復旧"])[locale]}</strong>
+                            <small>{l(["Agent 1.0.25 起，算力持续低于本机基准一半，或持续丢份额且无新接受记录达 5 分钟时，重启托管的 Seine。每小时最多一次，IOTA 优先。","Agent 1.0.25 起，算力低於基準一半或持續丟失份額且無新接受記錄達 5 分鐘時重啟託管的 Seine。每小時最多一次，IOTA 優先。","Agent 1.0.25+ restarts managed Seine after 5 min below half its baseline or repeated drops without accepted shares. Once per hour at most. IOTA takes priority.","Agent 1.0.25 이상에서 기준의 절반 미만 또는 승인 없이 제출 실패가 5분 지속되면 관리 중인 Seine을 시간당 최대 한 번 재시작합니다. IOTA 우선.","Agent 1.0.25 以降で基準の半分未満または承認のない送信失敗が5分続くと管理下の Seine を再起動。1時間に1回まで、IOTA 優先。"])[locale]}</small>
+                          </span>
+                        </label>
                       )}
                       {canConfigure && (
                         <label className="idle-bnt-close-option">

@@ -1,0 +1,333 @@
+.yield-check {
+  margin: 16px 0;
+  border: 1px solid #343a36;
+  border-radius: 14px;
+  padding: 14px 18px;
+  font-size: 14px;
+}
+.yield-check summary,
+.yield-ranking summary {
+  cursor: pointer;
+  line-height: 1.7;
+  font-weight: 600;
+}
+.yield-check summary span {
+  display: inline-block;
+  color: #aabaaf;
+  font-size: 13px;
+  margin-inline-start: 12px;
+}
+.yield-check details,
+.yield-list {
+  margin-top: 12px;
+}
+.yield-list {
+  max-height: 340px;
+  overflow: auto;
+}
+.yield-list a {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  justify-content: space-between;
+  padding: 12px 4px;
+  border-top: 1px solid #334038;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.yield-list a:hover,
+.yield-ranking a:hover {
+  background: #ffffff09;
+}
+.yield-list span,
+.yield-ranking small {
+  font-size: 13px;
+  color: #b9cabe;
+  font-variant-numeric: tabular-nums;
+}
+.yield-list em {
+  width: 100%;
+  color: #ffc391;
+  font-style: normal;
+}
+.yield-ranking {
+  margin: 18px 0;
+  border: 1px solid #374239;
+  border-radius: 14px;
+  padding: 14px 18px;
+}
+.yield-ranking p,
+.yield-note {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #acbcb0;
+  margin: 10px 0;
+}
+.yield-ranking small {
+  width: 100%;
+}
+.yield-ranking h3 {
+  font-size: 15px;
+  margin: 20px 0 6px;
+}
+.yield-findings a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 17px 0;
+  border-top: 1px solid #343a36;
+  text-decoration: none;
+  color: inherit;
+}
+.yield-findings:not(:empty) {
+  margin-top: 14px;
+}
+.yield-findings p {
+  color: #ffc391;
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+.yield-findings small {
+  display: block;
+  margin-top: 6px;
+  color: #aabaaf;
+}
+.yield-findings span {
+  color: #a6e4bd;
+  font-weight: 600;
+}
+.yield-report-heading {
+  font-size: 16px;
+  margin: 0 0 18px;
+  color: #e2f7e8;
+}
+.yield-ranking,
+.idle-bnt-value {
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+.yield-ranking[open] {
+  padding: 22px;
+  background: #111513;
+}
+.yield-ranking > summary {
+  font-size: 18px;
+}
+.yield-ranking .rank-period {
+  margin: 4px 0 18px;
+}
+.model-comparison a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  padding: 14px 0;
+}
+.model-comparison a + a {
+  border-top: 1px solid #2c3730;
+}
+.rank-title,
+.rank-caption,
+.yield-wallet {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.rank-title b {
+  font-size: 16px;
+}
+.rank-title strong {
+  font-size: 21px;
+  color: #e9f8ed;
+}
+.rank-title strong span {
+  font-size: 13px;
+  color: #bed0c2;
+  font-weight: 500;
+}
+.rank-track {
+  width: 100%;
+  height: 8px;
+  background: #2b3730;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.rank-track > div {
+  height: 100%;
+  border-radius: inherit;
+  background: #7ce3ac;
+}
+.model-comparison a:not(:first-child) .rank-track > div {
+  background: #87baff;
+}
+.rank-caption small {
+  width: auto;
+}
+.rank-caption span {
+  color: #9aebbb;
+  font-size: 13px;
+}
+.yield-method {
+  margin-top: 6px;
+  color: #b7c9bd;
+  font-size: 13px;
+}
+.owner-yield {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+  border-top: 1px solid #36443a;
+}
+.owner-yield h3,
+.owner-yield p {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.owner-yield h3 {
+  margin-top: 18px;
+}
+.owner-stat {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 14px;
+  background: #1b231f;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.owner-stat b {
+  font-size: 13px;
+}
+.owner-stat strong {
+  color: #cfefdb;
+  font-size: 18px;
+}
+.owner-stat small {
+  line-height: 1.6;
+}
+.yield-totals {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 20px;
+  margin: 0 0 20px;
+}
+.yield-totals > div {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+.yield-totals > div + div {
+  border-inline-start: 1px solid #394b40;
+  padding-inline-start: 24px;
+}
+.yield-totals span,
+.yield-totals small,
+.yield-wallet small {
+  font-size: 13px;
+  color: #b4c8ba;
+}
+.yield-totals strong {
+  font-size: clamp(25px, 5cqi, 36px);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.yield-totals strong small {
+  font-size: 15px;
+  letter-spacing: normal;
+}
+.yield-totals > div:first-child strong,
+.yield-totals b {
+  color: #93efb5;
+}
+.yield-totals b {
+  font-size: 15px;
+}
+.device-output a {
+  align-items: center;
+  gap: 6px 12px;
+  padding: 15px 0;
+}
+.device-output .rank-track {
+  margin: 3px 0;
+  height: 5px;
+}
+.device-output a > span {
+  width: 100%;
+  line-height: 1.65;
+}
+.device-output a > strong {
+  color: #c7f1d7;
+  font-size: 14px;
+}
+.yield-wallet {
+  border-top: 1px solid #35463a;
+  padding-top: 14px;
+  color: #d1dcd4;
+  font-size: 14px;
+}
+.yield-wallet small {
+  display: block;
+  margin-top: 4px;
+}
+@container (max-width:660px) {
+  .owner-yield {
+    grid-template-columns: 1fr;
+  }
+  .owner-stat {
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 5px 10px;
+  }
+  .owner-stat small {
+    grid-column: 1/-1;
+  }
+  .owner-stat strong {
+    font-size: 15px;
+  }
+}
+@container (max-width:430px) {
+  .yield-totals {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .yield-totals > div + div {
+    border: 0;
+    padding: 0;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  .yield-totals > div + div strong {
+    font-size: 18px;
+  }
+  .yield-totals > div:first-child strong {
+    font-size: 32px;
+  }
+  .rank-title strong {
+    font-size: 18px;
+  }
+  .rank-caption small {
+    font-size: 12px;
+  }
+}
+.output-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+.output-times span:empty {
+  display: none;
+}
+.yield-ranking .rank-period {
+  text-wrap: balance;
+}

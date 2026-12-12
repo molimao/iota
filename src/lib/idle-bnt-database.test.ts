@@ -39,6 +39,7 @@ it("shares one BNT wallet while enforcing each device's threads, ownership and P
     await db.exec(readFileSync("supabase/migrations/20261114150000_xds_wallet_sync.sql", "utf8"));
     await db.exec(readFileSync("supabase/migrations/20261124120000_idle_mining_eight_threads.sql", "utf8"));
     await db.exec(readFileSync("supabase/migrations/20261129191000_bnt_mining_when_iota_closed.sql", "utf8"));
+    await db.exec(readFileSync("supabase/migrations/20261212120000_idle_recovery.sql", "utf8"));
     await db.query("INSERT INTO auth.users VALUES ($1),($2)", [owner, other]);
     await db.query(
       "INSERT INTO watch_device_agents VALUES ($1,$1,'owner','{\"idleBnt\":{}}'),($2,$2,'other','{\"idleBnt\":{}}'),($3,$1,'second','{\"idleBnt\":{}}')",
@@ -70,7 +71,8 @@ it("shares one BNT wallet while enforcing each device's threads, ownership and P
       "invalid_threads",
     );
     expect(await read()).toMatchObject({ value: { address: "", devices: [] } });
-    await save(settings);
+    await save({ ...settings, recoverHashrate: true });
+    expect(await read()).toMatchObject({value:{recoverHashrate:true}});
     await db.exec("RESET ROLE; SET ROLE service_role");
     const lease = async (credential: string) =>
       (
@@ -87,6 +89,7 @@ it("shares one BNT wallet while enforcing each device's threads, ownership and P
     expect(idleBntLeaseSettings.parse(first?.settings)).toMatchObject({
       address: settings.address,
       threads: 1,
+      recoverHashrate: true,
       whenQueued: true,
       whenPaused: true,
     });

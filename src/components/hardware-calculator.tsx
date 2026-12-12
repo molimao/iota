@@ -1,3 +1,4 @@
+import { YieldRanking } from "./yield-ranking";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -115,6 +116,7 @@ export function HardwareCalculator({
           </a>
         ))}
       </nav>
+      {(!activeProject || activeProject==="iota") && <YieldRanking/>}
       <section className="calc-workspace" aria-label={t("entry")}>
         <div className="calc-inputs">
           <label>
