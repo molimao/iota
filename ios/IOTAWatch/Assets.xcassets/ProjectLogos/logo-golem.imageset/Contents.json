@@ -1,0 +1,12 @@
+{
+  "images": [
+    {
+      "filename": "logo-golem.png",
+      "idiom": "universal"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

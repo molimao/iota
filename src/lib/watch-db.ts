@@ -6,6 +6,7 @@ export type BillingRow = {
   stripe_customer: string | null;
   stripe_subscription: string | null;
   status: string | null;
+  subscription_source?: "web" | "apple" | null;
   period_end: string | null;
   cancel_at_period_end: boolean;
   stripe_event_created: number;
@@ -21,6 +22,7 @@ export type WatchDatabase = Omit<Database, "public"> & {
   public: Omit<Database["public"], "Tables" | "Functions"> & {
     Tables: Database["public"]["Tables"] & {
       watch_billing: Table<BillingRow>;
+      watch_ios_push_devices: Table<{ token: string; environment: "sandbox" | "production"; user_id: string }>;
       watch_device_agents: Table<{
         device_id: string;
         user_id: string;
@@ -43,12 +45,31 @@ export type WatchDatabase = Omit<Database, "public"> & {
       }>;
     };
     Functions: {
+      watch_apply_apple_subscription: { Args: { p_user: string; p_original: string; p_purchased: number; p_signed: number; p_end: string | null }; Returns: undefined };
       watch_payment_notification_enqueue: { Args: {p_invoice:string;p_payload:Json}; Returns:undefined };
       watch_payment_notification_worker: { Args: {p_action:string;p_invoice?:string;p_lease?:string}; Returns:Json };
       watch_agent_analysis_locale: { Args: {p_locale:string}; Returns:undefined };
       watch_agent_analysis_read: { Args: {p_device:string;p_locale:string}; Returns:Json };
       watch_agent_analysis_worker: { Args: {p_action:string;p_id?:string;p_lease?:string;p_result?:Json}; Returns:Json };
       watch_log_analysis: { Args: {p_action:string;p_request?:string;p_digest?:string;p_project?:string;p_result?:Json}; Returns:Json };
+      watch_analytics_consent_get: { Args: Record<string, never>; Returns: boolean };
+      watch_analytics_consent_set: { Args: { p_allowed: boolean }; Returns: boolean };
+      watch_conversion_enqueue: {
+        Args: {
+          p_user: string;
+          p_customer: string;
+          p_subscription: string;
+          p_kind: string;
+          p_source: string;
+          p_occurred: string;
+          p_cents: number;
+        };
+        Returns: undefined;
+      };
+      watch_conversion_worker: {
+        Args: { p_action: string; p_id?: string; p_lease?: string; p_success?: boolean };
+        Returns: Json;
+      };
       watch_bnt_worker_history_read: { Args: {p_address:string}; Returns: Json };
       watch_bnt_worker_history_record: { Args: {p_user:string;p_address:string;p_at:string;p_workers:Json}; Returns: boolean };
       watch_bnt_worker_history_targets: {

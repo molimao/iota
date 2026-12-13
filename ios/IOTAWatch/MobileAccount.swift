@@ -1,0 +1,862 @@
+import AuthenticationServices
+import CryptoKit
+import Security
+import StoreKit
+import SwiftUI
+import UserNotifications
+
+struct BntWorkerHistory: Decodable {
+    struct Sample: Decodable {
+        let at: Double
+        struct Worker: Decodable {
+            let name: String
+            let hashrate: Double?
+        }
+        let workers: [Worker]
+    }
+    let samples: [Sample]
+}
+
+private struct AccountSession: Codable {
+    let access_token: String
+    let refresh_token: String
+}
+
+private struct MobileProfile: Decodable {
+    let id: UUID
+    let email: String?
+    let pro: Bool
+    let source: String?
+    let periodEnd: Double?
+    let purchaseReady: Bool
+    let deletionProvider: String?
+}
+
+enum AccountError: Error {
+    case request(Int, String?), unavailable, otherAccount, invalidLogin
+}
+
+private enum AccountAPI {
+    struct Authorization: Decodable { let url: URL }
+    struct LoginOptions: Decodable { let apple: Bool }
+    struct Empty: Codable {}
+    struct ErrorBody: Decodable { let error: String? }
+    struct WebsiteAddresses: Decodable { let addresses: [ProjectBoard.Entry] }
+
+    static func request<T: Decodable>(_ path: String, token: String? = nil,
+                                      body: [String: String]? = nil) async throws -> T {
+        try await request(path, token: token, encodedBody: body.map { try JSONEncoder().encode($0) })
+    }
+
+    static func request<T: Decodable, B: Encodable>(_ path: String, token: String? = nil,
+                                                    payload: B) async throws -> T {
+        try await request(path, token: token, encodedBody: try JSONEncoder().encode(payload))
+    }
+
+    private static func request<T: Decodable>(_ path: String, token: String? = nil,
+                                              encodedBody: Data?) async throws -> T {
+        guard let origin = MobileEndpoint.origin else { throw AccountError.unavailable }
+        var request = URLRequest(url: origin.appending(path: "/api/mobile/v1/\(path)"), timeoutInterval: 20)
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        if let encodedBody {
+            request.httpMethod = "POST"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = encodedBody
+        }
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let status = (response as? HTTPURLResponse)?.statusCode, (200..<300).contains(status) else {
+            let code = (try? JSONDecoder().decode(ErrorBody.self, from: data))?.error
+            throw AccountError.request((response as? HTTPURLResponse)?.statusCode ?? 0, code)
+        }
+        return try JSONDecoder().decode(T.self, from: data)
+    }
+
+    static func verifier() -> String {
+        (UUID().uuidString + UUID().uuidString).replacingOccurrences(of: "-", with: "").lowercased()
+    }
+
+    static func challenge(_ verifier: String) -> String {
+        Data(SHA256.hash(data: Data(verifier.utf8))).base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+    }
+}
+
+private enum AccountKeychain {
+    static var query: [String: Any] { [kSecClass as String: kSecClassGenericPassword,
+        kSecAttrService as String: Bundle.main.bundleIdentifier ?? "site.iotahome.watch",
+        kSecAttrAccount as String: "account-session"] }
+
+    static func load() -> AccountSession? {
+        var item = query
+        item[kSecReturnData as String] = true
+        var value: CFTypeRef?
+        guard SecItemCopyMatching(item as CFDictionary, &value) == errSecSuccess, let data = value as? Data else { return nil }
+        return try? JSONDecoder().decode(AccountSession.self, from: data)
+    }
+
+    static func save(_ session: AccountSession?) throws {
+        guard let session else { SecItemDelete(query as CFDictionary); return }
+        let data = try JSONEncoder().encode(session)
+        let result = SecItemUpdate(query as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        if result == errSecSuccess { return }
+        guard result == errSecItemNotFound else { throw AccountError.unavailable }
+        var item = query
+        item[kSecValueData as String] = data
+        item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        guard SecItemAdd(item as CFDictionary, nil) == errSecSuccess else { throw AccountError.unavailable }
+    }
+}
+
+@MainActor @Observable
+final class MobileAccount {
+    static let products = ["site.iotahome.watch.pro.monthly", "site.iotahome.watch.pro.yearly"]
+    private var session = AccountKeychain.load()
+    private(set) fileprivate var profile: MobileProfile?
+    var accountID: UUID? { profile?.id }
+    var isPro: Bool { profile?.pro == true }
+    private(set) var pushRequested = UserDefaults.standard.bool(forKey: "interruptionPushRequested")
+    private(set) var pushReady = false
+    private(set) var pushError = false
+    private var registeredPushToken = UserDefaults.standard.string(forKey: "interruptionPushToken")
+
+    private var pushEnvironment: String {
+        #if DEBUG
+        "sandbox"
+        #else
+        "production"
+        #endif
+    }
+
+    func enablePush(_ push: InterruptionPush) async {
+        guard profile?.pro == true, await push.requestPermission() else { return }
+        pushRequested = true
+        UserDefaults.standard.set(true, forKey: "interruptionPushRequested")
+        push.register()
+        if let token = push.token { await registerPush(token) }
+    }
+
+    func registerPush(_ token: String) async {
+        guard pushRequested, profile?.pro == true,
+              !(pushReady && registeredPushToken == token) else { return }
+        do {
+            let _: AccountAPI.Empty = try await authenticated("push/register", body: ["token": token, "environment": pushEnvironment])
+            if let old = registeredPushToken, old != token {
+                let _: AccountAPI.Empty = try await authenticated("push/unregister", body: ["token": old, "environment": pushEnvironment])
+            }
+            registeredPushToken = token
+            UserDefaults.standard.set(token, forKey: "interruptionPushToken")
+            pushReady = true
+            pushError = false
+        } catch { pushError = true }
+    }
+
+    func disablePush() async {
+        do {
+            if let token = registeredPushToken {
+                let _: AccountAPI.Empty = try await authenticated("push/unregister", body: ["token": token, "environment": pushEnvironment])
+            }
+            clearPush()
+        } catch { pushError = true }
+    }
+
+    private func clearPush() {
+        registeredPushToken = nil
+        pushRequested = false
+        pushReady = false
+        pushError = false
+        UserDefaults.standard.removeObject(forKey: "interruptionPushToken")
+        UserDefaults.standard.removeObject(forKey: "interruptionPushRequested")
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+    }
+
+    private(set) var websiteAddresses: [ProjectBoard.Entry] = []
+    private(set) var websiteAddressError = false
+    private(set) var products: [Product] = []
+    private(set) var loadingProducts = false
+    private(set) var productIssue: String?
+    private let profileLoadFailure = "暂时读不到账号状态，请下拉重试。"
+    private(set) var busy = false
+    private(set) var purchasePending = false
+    private(set) var message: String?
+    private(set) var appleLoginAvailable = false
+    var canPurchase: Bool { profile?.pro == false && profile?.purchaseReady == true }
+
+    func loadLoginOptions() async {
+        let options: AccountAPI.LoginOptions? = try? await AccountAPI.request("auth/options")
+        appleLoginAvailable = options?.apple ?? false
+    }
+
+    func authorizeGoogle(using authenticate: WebAuthenticationSession) async {
+        busy = true
+        message = nil
+        defer { busy = false }
+        do {
+            let proof = try await googleProof(using: authenticate)
+            try await signIn(path: "auth/exchange", body: ["code": proof.code, "verifier": proof.verifier])
+        } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
+            return
+        } catch { message = "登录没完成。请检查网络或稍后重试。" }
+    }
+
+    func authorizeApple(_ result: Result<ASAuthorization, Error>, nonce: String) async {
+        guard appleLoginAvailable else { return }
+        busy = true
+        message = nil
+        defer { busy = false }
+        do {
+            guard let credential = try result.get().credential as? ASAuthorizationAppleIDCredential,
+                  let data = credential.identityToken, let token = String(data: data, encoding: .utf8) else { throw AccountError.invalidLogin }
+            try await signIn(path: "auth/apple", body: ["token": token, "nonce": nonce])
+        } catch let error as ASAuthorizationError where error.code == .canceled {
+            return
+        } catch { message = "Apple 登录没完成。请稍后重试。" }
+    }
+
+    private func googleProof(using authenticate: WebAuthenticationSession, forDeletion: Bool = false) async throws -> (code: String, verifier: String) {
+        let verifier = AccountAPI.verifier()
+        var body = ["challenge": AccountAPI.challenge(verifier)]
+        if forDeletion { body["intent"] = "delete" }
+        let authorization: AccountAPI.Authorization = try await AccountAPI.request("auth/google", body: body)
+        let callback = try await authenticate.authenticate(using: authorization.url, callbackURLScheme: "iotawatch")
+        guard callback.host == "auth", callback.path == "/callback",
+              let code = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "code" })?.value else { throw AccountError.invalidLogin }
+        return (code, verifier)
+    }
+
+    func deleteUsingGoogle(_ authenticate: WebAuthenticationSession) async {
+        guard !busy, profile?.deletionProvider == "google" else { return }
+        busy = true
+        message = nil
+        defer { busy = false }
+        do {
+            let proof = try await googleProof(using: authenticate, forDeletion: true)
+            try await deleteAccount(["provider": "google", "code": proof.code, "verifier": proof.verifier])
+        } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
+            return
+        } catch { noteDeletionError(error) }
+    }
+
+    func deleteUsingApple(_ result: Result<ASAuthorization, Error>, nonce: String) async {
+        guard !busy, profile?.deletionProvider == "apple" else { return }
+        busy = true
+        message = nil
+        defer { busy = false }
+        do {
+            guard let credential = try result.get().credential as? ASAuthorizationAppleIDCredential,
+                  let data = credential.authorizationCode, let code = String(data: data, encoding: .utf8) else {
+                throw AccountError.invalidLogin
+            }
+            try await deleteAccount(["provider": "apple", "code": code, "nonce": nonce])
+        } catch let error as ASAuthorizationError where error.code == .canceled {
+            return
+        } catch { noteDeletionError(error) }
+    }
+
+    private func noteDeletionError(_ error: Error) {
+        if case AccountError.request(403, _) = error {
+            message = "没有验证成功。请用当前账号重新验证。"
+        } else {
+            message = "暂未完成删除。请稍后重试。"
+        }
+    }
+
+    private func deleteAccount(_ proof: [String: String]) async throws {
+        let _: AccountAPI.Empty = try await authenticated("account/delete", body: proof.merging(["confirm": "delete"]) { old, _ in old })
+        clearSignedInAccount()
+        message = "账号已删除。"
+    }
+
+    private func signIn(path: String, body: [String: String]) async throws {
+        let next: AccountSession = try await AccountAPI.request(path, body: body)
+        let account: MobileProfile = try await AccountAPI.request("account", token: next.access_token)
+        try AccountKeychain.save(next)
+        session = next
+        websiteAddresses = []
+        websiteAddressError = false
+        profile = account
+        await refreshAddresses()
+        await syncCurrent(showResult: false)
+    }
+
+    func load() async {
+        guard !busy else { return }
+        if session != nil {
+            do {
+                profile = try await authenticated("account")
+                if message == profileLoadFailure { message = nil }
+                #if DEBUG
+                print("IOTA-QA profile ready", profile?.purchaseReady == true)
+                #endif
+            } catch {
+                guard !Task.isCancelled else { return }
+                #if DEBUG
+                print("IOTA-QA profile", (error as NSError).domain, (error as NSError).code)
+                #endif
+                message = profileLoadFailure
+            }
+            await refreshAddresses()
+            await syncCurrent(showResult: false)
+        }
+    }
+
+    func loadProducts() async {
+        guard canPurchase, !loadingProducts else { return }
+        loadingProducts = true
+        defer { loadingProducts = false }
+        do {
+            let loaded = try await Product.products(for: Self.products)
+            products = Self.products.compactMap { id in loaded.first { $0.id == id } }
+            productIssue = products.isEmpty ? "App Store 未返回订阅商品" : nil
+            #if DEBUG
+            let storefront = await Storefront.current
+            print("IOTA-QA products", products.count, "payments", AppStore.canMakePayments, "region", storefront?.countryCode ?? "unknown")
+            #endif
+        } catch {
+            guard !Task.isCancelled else { return }
+            productIssue = "无法连接 App Store"
+            #if DEBUG
+            print("IOTA-QA StoreKit", (error as NSError).domain, (error as NSError).code)
+            #endif
+        }
+    }
+
+
+    func refreshAddresses() async {
+        guard let accountID else { return }
+        do {
+            let result: AccountAPI.WebsiteAddresses = try await authenticated("addresses")
+            guard self.accountID == accountID else { return }
+            websiteAddresses = result.addresses
+            #if DEBUG
+            print("IOTA-QA addresses", websiteAddresses.count)
+            #endif
+            websiteAddressError = false
+        } catch {
+            if self.accountID == accountID { websiteAddressError = true }
+        }
+    }
+
+    func signOut() async {
+        guard !busy, let current = session else { return }
+        busy = true
+        defer { busy = false }
+        if let token = registeredPushToken {
+            let _: AccountAPI.Empty? = try? await AccountAPI.request("push/unregister", token: current.access_token,
+                body: ["token": token, "environment": pushEnvironment])
+        }
+        clearSignedInAccount()
+        message = nil
+        let _: AccountAPI.Empty? = try? await AccountAPI.request("auth/logout", token: current.access_token, body: [:])
+    }
+
+    private func clearSignedInAccount() {
+        clearPush()
+        try? AccountKeychain.save(nil)
+        session = nil
+        profile = nil
+        websiteAddresses = []
+        websiteAddressError = false
+        purchasePending = false
+    }
+
+    func purchase(_ product: Product) async {
+        guard !busy, !purchasePending, let profile, !profile.pro, profile.purchaseReady else { return }
+        busy = true
+        message = nil
+        defer { busy = false }
+        do {
+            // Refresh account state before opening the payment sheet so an existing web subscription is not purchased again.
+            let current: MobileProfile = try await authenticated("account")
+            self.profile = current
+            guard !current.pro, current.purchaseReady else { return }
+            switch try await product.purchase(options: [.appAccountToken(current.id)]) {
+            case .success(let result):
+                purchasePending = true
+                try await deliver(result)
+                message = self.profile?.pro == true ? "Pro 已开通。" : "Apple 尚未确认有效的订阅。"
+            case .pending:
+                purchasePending = true
+                message = "购买待 Apple 确认，确认后会自动更新。"
+            case .userCancelled: break
+            @unknown default: break
+            }
+        } catch AccountError.otherAccount { message = "该订阅绑定了另一个 IOTA Watch 账号。" }
+        catch {
+            message = purchasePending ? "暂时无法同步购买。请点「恢复购买」，不要重复下单。"
+                : "暂时无法发起购买。请稍后重试。"
+        }
+    }
+
+    func restore() async {
+        guard !busy, profile?.purchaseReady == true else { return }
+        busy = true
+        message = nil
+        defer { busy = false }
+        do {
+            try await AppStore.sync()
+            await syncCurrent(showResult: true)
+        } catch { message = "恢复购买没有完成，请稍后重试。" }
+    }
+
+    #if DEBUG
+    func requestSandboxRefund() async {
+        guard !busy, let profile, profile.purchaseReady,
+              UserDefaults.standard.string(forKey: "IOTAMobileAPIBaseURL") != nil,
+              MobileEndpoint.origin != nil else { return }
+        busy = true
+        defer { busy = false }
+        message = nil
+        for await case .verified(let transaction) in StoreKit.Transaction.currentEntitlements {
+            guard transaction.environment == .sandbox, transaction.appAccountToken == profile.id,
+                  Self.products.contains(transaction.productID) else { continue }
+            guard let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene else { return }
+            do {
+                if try await transaction.beginRefundRequest(in: scene) == .success {
+                    message = "Apple 已收到沙箱退款申请。请等退款确认后核对 Pro 状态。"
+                }
+            } catch {
+                message = "未能提交沙箱退款申请。"
+            }
+            return
+        }
+        message = "当前账号没有可退款的 Apple 沙箱订阅。"
+    }
+    #endif
+
+    func listen() async {
+        for await result in StoreKit.Transaction.updates {
+            guard profile != nil else { continue }
+            do { try await deliver(result) }
+            catch AccountError.otherAccount { continue }
+            catch { message = "订阅暂未同步，可从账号页恢复购买。" }
+        }
+    }
+
+    private func syncCurrent(showResult: Bool) async {
+        guard let profile, profile.purchaseReady else { return }
+        var matched = false
+        var foreign = false
+        do {
+            for await result in StoreKit.Transaction.currentEntitlements {
+                guard case .verified(let transaction) = result, Self.products.contains(transaction.productID) else { continue }
+                guard transaction.appAccountToken == profile.id else {
+                    foreign = true
+                    continue
+                }
+                matched = true
+                try await deliver(result)
+            }
+            if showResult {
+                if matched && self.profile?.pro == true { message = "已恢复 Pro 订阅。" }
+                else if foreign { message = "这个 Apple 订阅不属于当前 IOTA Watch 账号。" }
+                else { message = "未找到此账号可恢复的 Apple 订阅。" }
+            }
+        } catch { if showResult { message = "订阅还没同步成功，请稍后重试。" } }
+    }
+
+    private func deliver(_ result: VerificationResult<StoreKit.Transaction>) async throws {
+        guard case .verified(let transaction) = result, Self.products.contains(transaction.productID) else { throw AccountError.unavailable }
+        guard let profile, transaction.appAccountToken == profile.id else { throw AccountError.otherAccount }
+        let current: MobileProfile = try await authenticated("subscription", body: ["signedTransaction": result.jwsRepresentation])
+        guard self.profile?.id == current.id else { return }
+        self.profile = current
+        purchasePending = false
+        await transaction.finish()
+    }
+
+    func authenticatedGet<T: Decodable>(_ path: String) async throws -> T {
+        try await withRefresh { token in
+            try await AccountAPI.request(path, token: token)
+        }
+    }
+
+    func authenticatedPost<T: Decodable, B: Encodable>(_ path: String, payload: B) async throws -> T {
+        try await withRefresh { token in
+            try await AccountAPI.request(path, token: token, payload: payload)
+        }
+    }
+
+    private func authenticated<T: Decodable>(_ path: String, body: [String: String]? = nil) async throws -> T {
+        try await withRefresh { token in
+            try await AccountAPI.request(path, token: token, body: body)
+        }
+    }
+
+    func bntWorkerHistory(address: String) async -> BntWorkerHistory? {
+        guard accountID != nil else { return nil }
+        return try? await authenticated("bnt/worker-history", body: ["address": address])
+    }
+
+    private func withRefresh<T>(_ call: (String) async throws -> T) async throws -> T {
+        guard let current = session else { throw AccountError.invalidLogin }
+        do { return try await call(current.access_token) }
+        catch AccountError.request(401, _) {
+            do {
+                let next: AccountSession = try await AccountAPI.request("auth/refresh", body: ["refreshToken": current.refresh_token])
+                guard session?.access_token == current.access_token else { throw AccountError.invalidLogin }
+                try AccountKeychain.save(next)
+                session = next
+                return try await call(next.access_token)
+            } catch AccountError.request(401, _) {
+                if session?.access_token == current.access_token {
+                    try? AccountKeychain.save(nil)
+                    session = nil
+                    profile = nil
+                    websiteAddresses = []
+                    websiteAddressError = false
+                }
+                throw AccountError.invalidLogin
+            }
+        }
+    }
+}
+
+struct AccountView: View {
+    let model: MobileAccount
+    @Environment(\.webAuthenticationSession) private var authenticate
+    @Environment(\.openURL) private var openURL
+    @Environment(InterruptionPush.self) private var push
+    @State private var appleNonce = ""
+    @State private var deletionNonce = ""
+    @State private var showDeletion = false
+    #if DEBUG
+    @State private var debugAPIURL = UserDefaults.standard.string(forKey: "IOTAMobileAPIBaseURL") ?? ""
+    #endif
+
+    var body: some View {
+        ZStack {
+            AmbientBackdrop()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("账号")
+                        .font(.system(size: 30, weight: .semibold))
+                        .foregroundStyle(Theme.ink)
+                        .accessibilityAddTraits(.isHeader)
+
+                    if let profile = model.profile {
+                        VStack(alignment: .leading, spacing: 12) {
+                            HStack(spacing: 12) {
+                                Image(systemName: profile.pro ? "checkmark.seal.fill" : "person.crop.circle.fill")
+                                    .font(.title3)
+                                    .foregroundStyle(profile.pro ? Theme.accent : Theme.subdued)
+                                    .frame(width: 40, height: 40)
+                                    .background((profile.pro ? Theme.accent : Theme.subdued).opacity(0.12), in: Circle())
+                                VStack(alignment: .leading, spacing: 3) {
+                                    HStack(spacing: 8) {
+                                        Text(profile.pro ? "Pro 会员" : "免费版")
+                                            .font(.headline).foregroundStyle(Theme.ink)
+                                        StatusPill(
+                                            text: profile.pro ? (profile.source == "apple" ? "Apple 订阅" : "网站订阅") : "每个项目 \(DeviceFleetStore.freeProjectLimit) 台",
+                                            tint: profile.pro ? Theme.accent : Theme.subdued,
+                                            showDot: profile.pro
+                                        )
+                                    }
+                                    if let email = profile.email {
+                                        Text(email).font(.footnote).foregroundStyle(Theme.subdued).textSelection(.enabled)
+                                    }
+                                }
+                                Spacer()
+                            }
+                            DashboardGrid {
+                                DashboardStat(title: "网站收藏",
+                                              value: model.websiteAddressError ? "同步失败" : "\(model.websiteAddresses.count) 项",
+                                              detail: model.websiteAddressError ? "下拉重试" : nil)
+                                DashboardStat(title: "设备管理", value: profile.pro ? "批量运维" : "单台运维",
+                                              detail: profile.pro ? profile.periodEnd.map {
+                                                  "至 \(Date(timeIntervalSince1970: $0 / 1000).formatted(date: .abbreviated, time: .omitted))"
+                                              } : nil, accent: profile.pro)
+                            }
+                        }.card()
+                    } else {
+                        VStack(alignment: .leading, spacing: 14) {
+                            HStack(spacing: 12) {
+                                BrandLogoView(size: 36)
+                                Text("IOTA Watch").font(.headline)
+                                Spacer(minLength: 0)
+                                Text("每个项目免费 \(DeviceFleetStore.freeProjectLimit) 台")
+                                    .font(.caption).foregroundStyle(Theme.subdued)
+                            }
+                            Button {
+                                Task { await model.authorizeGoogle(using: authenticate) }
+                            } label: {
+                                Label("Google 登录", systemImage: "globe")
+                            }
+                            .buttonStyle(MinimalPrimaryButtonStyle())
+                            .accessibilityIdentifier("account-google")
+                            if model.appleLoginAvailable {
+                                SignInWithAppleButton(.signIn) { request in
+                                    let nonce = AccountAPI.verifier()
+                                    appleNonce = nonce
+                                    request.requestedScopes = [.email]
+                                    request.nonce = SHA256.hash(data: Data(nonce.utf8)).map { String(format: "%02x", $0) }.joined()
+                                } onCompletion: { result in
+                                    Task { await model.authorizeApple(result, nonce: appleNonce) }
+                                }
+                                .signInWithAppleButtonStyle(.black)
+                                .frame(height: 46)
+                                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 13, style: .continuous)
+                                        .strokeBorder(Theme.lineStrong, lineWidth: 0.75)
+                                }
+                                .accessibilityIdentifier("account-apple")
+                                Text("网站用户请用原 Google 账号。")
+                                    .font(.caption2)
+                                    .foregroundStyle(Theme.subdued)
+                            }
+                        }.card()
+                    }
+
+                    if let message = model.message {
+                        Text(message).font(.footnote).foregroundStyle(Theme.accent).card(.accent)
+                    }
+                    if model.busy { ProgressView().frame(maxWidth: .infinity) }
+
+                    VStack(alignment: .leading, spacing: 12) {
+                        if model.profile?.pro != true {
+                            DashboardDisclosure("IOTA Watch Pro", detail: "批量管理 · 中断提醒") {
+                                Text("每个项目 100 台，网站与 App 共用。")
+                                    .font(.footnote).foregroundStyle(Theme.subdued)
+                                if let profile = model.profile {
+                                    if !profile.purchaseReady {
+                                        Text("Apple 订阅暂未开放").font(.footnote).foregroundStyle(Theme.subdued)
+                                    } else if model.products.isEmpty {
+                                        HStack {
+                                            if model.loadingProducts {
+                                                ProgressView().controlSize(.small)
+                                            } else {
+                                                Text(model.productIssue ?? "正在读取价格")
+                                                Spacer()
+                                                Button("重试") { Task { await model.loadProducts() } }
+                                            }
+                                        }.font(.footnote)
+                                    } else {
+                                        plans
+                                    }
+                                } else {
+                                    Text("登录后查看价格和订阅").font(.footnote).foregroundStyle(Theme.subdued)
+                                }
+                            }
+                        }
+                        if let profile = model.profile {
+                            if !profile.pro { Divider().overlay(Theme.line) }
+                            HStack(spacing: 16) {
+                                Button("恢复购买") { Task { await model.restore() } }
+                                    .font(.footnote.weight(.medium))
+                                    .foregroundStyle(Theme.ink)
+                                    .disabled(!profile.purchaseReady)
+                                    .accessibilityIdentifier("pro-restore")
+                                #if DEBUG
+                                if profile.purchaseReady, UserDefaults.standard.string(forKey: "IOTAMobileAPIBaseURL") != nil {
+                                    Button("申请沙箱退款") { Task { await model.requestSandboxRefund() } }
+                                        .font(.footnote.weight(.medium))
+                                        .foregroundStyle(Theme.warning)
+                                }
+                                #endif
+                                Spacer(minLength: 0)
+                                Link("管理订阅", destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
+                                    .font(.footnote.weight(.medium)).foregroundStyle(Theme.ink)
+                            }
+                        }
+                    }.card()
+
+                    if model.profile?.pro == true {
+                        HStack {
+                            Label("中断提醒", systemImage: "bell").font(.subheadline.weight(.semibold))
+                            Spacer()
+                            if push.permission == .denied {
+                                Button("去设置") {
+                                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                                }
+                            } else if model.pushRequested && (model.pushError || push.registrationFailed) {
+                                Button("重试") { Task { await model.enablePush(push) } }
+                                Button("关闭", role: .destructive) { Task { await model.disablePush() } }
+                            } else if model.pushRequested && !model.pushReady {
+                                ProgressView().controlSize(.small)
+                                Button("取消") { Task { await model.disablePush() } }
+                            } else {
+                                Toggle("中断提醒", isOn: Binding(
+                                    get: { model.pushReady },
+                                    set: { enabled in
+                                        Task {
+                                            if enabled { await model.enablePush(push) }
+                                            else { await model.disablePush() }
+                                        }
+                                    }
+                                ))
+                                .labelsHidden().tint(Theme.accent)
+                                .accessibilityIdentifier("enable-ios-alerts")
+                            }
+                        }.font(.footnote).card()
+                    }
+
+                    HStack(spacing: 20) {
+                        Link("隐私政策", destination: URL(string: "https://iotahome.site/zh/privacy")!)
+                        Link("订阅条款", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+                        if model.profile == nil {
+                            Link("管理订阅", destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
+                        }
+                    }
+                    .font(.footnote).foregroundStyle(Theme.subdued)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+
+                    #if DEBUG
+                    if ProcessInfo.processInfo.arguments.contains("-IOTAPushPreview") {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Button("测试通知权限") { Task { await push.requestPermission() } }
+                                .accessibilityIdentifier("qa-push-permission")
+                            Text(push.permission == .authorized ? "系统通知权限已允许" : "尚未允许测试通知")
+                                .accessibilityIdentifier("qa-push-status").font(.footnote)
+                        }.card()
+                    }
+                    DashboardDisclosure("测试环境") {
+                        TextField("例如 http://192.168.x.x:4188", text: $debugAPIURL)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .font(.footnote.monospaced())
+                            .padding(10)
+                            .background(Theme.elevated, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        HStack(spacing: 8) {
+                            Button("应用") {
+                                let trimmed = debugAPIURL.trimmingCharacters(in: .whitespacesAndNewlines)
+                                if trimmed.isEmpty {
+                                    UserDefaults.standard.removeObject(forKey: "IOTAMobileAPIBaseURL")
+                                } else {
+                                    UserDefaults.standard.set(trimmed, forKey: "IOTAMobileAPIBaseURL")
+                                }
+                            }
+                            .buttonStyle(.borderedProminent)
+                            Button("恢复线上") {
+                                debugAPIURL = ""
+                                UserDefaults.standard.removeObject(forKey: "IOTAMobileAPIBaseURL")
+                            }
+                            .buttonStyle(.bordered)
+                        }
+                        if let origin = MobileEndpoint.origin {
+                            Text("当前：\(origin.absoluteString)")
+                                .font(.caption2).foregroundStyle(Theme.accent)
+                        }
+                    }.card()
+                    #endif
+
+                    if model.profile != nil || model.profile?.deletionProvider != nil {
+                        VStack(spacing: 10) {
+                            if model.profile != nil {
+                                Button(role: .destructive) {
+                                    Task { await model.signOut() }
+                                } label: {
+                                    Text("退出登录").fontWeight(.semibold).frame(maxWidth: .infinity).padding(.vertical, 6)
+                                }.buttonStyle(.bordered)
+                            }
+                            if model.profile?.deletionProvider != nil {
+                                Button(role: .destructive) {
+                                    showDeletion = true
+                                } label: {
+                                    Text("删除账号").font(.footnote.weight(.semibold)).frame(maxWidth: .infinity).padding(.vertical, 4)
+                                }
+                                .accessibilityIdentifier("account-delete")
+                            }
+                        }.card()
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 14)
+                .disabled(model.busy)
+            }
+            .scrollIndicators(.hidden)
+        }
+        .navigationTitle("账号")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $showDeletion) { deletionSheet }
+        .onChange(of: model.accountID) { _, account in if account == nil { showDeletion = false } }
+        .task { await model.loadLoginOptions() }
+        .task(id: model.canPurchase) {
+            await model.loadProducts()
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-IOTAStoreProbe") {
+                for _ in 0..<30 {
+                    guard model.canPurchase, model.products.count < 2 else { break }
+                    do { try await Task.sleep(for: .seconds(120)) } catch { break }
+                    guard model.products.count < 2 else { break }
+                    await model.loadProducts()
+                }
+            }
+            #endif
+        }
+        .refreshable {
+            await model.loadLoginOptions()
+            await model.load()
+            await model.loadProducts()
+        }
+    }
+
+    private var plans: some View {
+        VStack(spacing: 10) {
+            ForEach(model.products) { product in
+                let year = product.id == MobileAccount.products[1]
+                Button {
+                    Task { await model.purchase(product) }
+                } label: {
+                    HStack {
+                        Text(year ? "按年订阅" : "按月订阅")
+                        Spacer()
+                        Text(product.displayPrice + (year ? "/年" : "/月")).monospacedDigit()
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 14).frame(minHeight: 46)
+                    .foregroundStyle(year ? Theme.background : Theme.ink)
+                    .background(year ? Theme.ink : Theme.elevated, in: RoundedRectangle(cornerRadius: 13))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier(year ? "pro-yearly" : "pro-monthly")
+                .disabled(model.purchasePending)
+            }
+            Text("自动续订，可在 Apple 订阅设置中取消。")
+                .font(.caption).foregroundStyle(Theme.subdued)
+        }
+    }
+
+    private var deletionSheet: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("永久删除网站和 App 共用的 IOTA Watch 账号。网站收藏、设备和历史数据无法恢复。本机单独保存的收藏不受影响。")
+                    Text("删除会停止 IOTA Watch 网站 Pro 的续费，不会自动退款。已有 Apple 订阅不会自动取消，请先到 Apple 管理续订。")
+                    Link("管理 Apple 订阅", destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
+                        .accessibilityIdentifier("account-delete-apple-subscriptions")
+                    Text("再次验证当前账号后，才会删除。")
+                        .foregroundStyle(Theme.subdued)
+                    if model.profile?.deletionProvider == "apple" {
+                        SignInWithAppleButton(.continue) { request in
+                            deletionNonce = AccountAPI.verifier()
+                            request.nonce = SHA256.hash(data: Data(deletionNonce.utf8)).map { String(format: "%02x", $0) }.joined()
+                        } onCompletion: { result in
+                            Task { await model.deleteUsingApple(result, nonce: deletionNonce) }
+                        }.signInWithAppleButtonStyle(.white).frame(height: 44)
+                    } else {
+                        Button("用 Google 验证并删除", role: .destructive) {
+                            Task { await model.deleteUsingGoogle(authenticate) }
+                        }.accessibilityIdentifier("account-delete-confirm")
+                    }
+                    if model.busy { ProgressView("正在处理") }
+                    if let message = model.message, !model.busy {
+                        Text(message).foregroundStyle(Theme.warning)
+                    }
+                }.padding(20).disabled(model.busy)
+            }
+            .background(Theme.background)
+            .navigationTitle("删除账号")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("返回") { showDeletion = false }.disabled(model.busy).accessibilityIdentifier("account-delete-cancel")
+                }
+            }
+        }
+        .interactiveDismissDisabled(model.busy)
+    }
+
+}

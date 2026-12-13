@@ -1,0 +1,30 @@
+{
+  "identifier": "A829D52A-F463-441F-933D-315B3706CB2A",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": { "_failTransactionsEnabled": false, "_locale": "en_US", "_storefront": "USA", "_storeKitErrors": [] },
+  "subscriptionGroups": [
+    {
+      "id": "E54C35CB-7ACC-47C5-81B1-4FABB0FBB517",
+      "name": "IOTA Watch Pro",
+      "localizations": [{ "displayName": "IOTA Watch Pro", "locale": "en_US" }],
+      "subscriptions": [
+        {
+          "adHocOffers": [], "codeOffers": [], "winbackOffers": [], "displayPrice": "2.99", "familyShareable": false,
+          "groupNumber": 1, "internalID": "45DC5662-557E-4608-BE53-B296CCFB71C5", "introductoryOffer": null,
+          "localizations": [{ "description": "IOTA Watch Pro, billed monthly", "displayName": "Pro Monthly", "locale": "en_US" }],
+          "productID": "site.iotahome.watch.pro.monthly", "recurringSubscriptionPeriod": "P1M", "referenceName": "Pro Monthly",
+          "subscriptionGroupID": "E54C35CB-7ACC-47C5-81B1-4FABB0FBB517", "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [], "codeOffers": [], "winbackOffers": [], "displayPrice": "16.99", "familyShareable": false,
+          "groupNumber": 1, "internalID": "81B493CE-0596-4A44-AA35-87268C7F8860", "introductoryOffer": null,
+          "localizations": [{ "description": "IOTA Watch Pro, billed yearly", "displayName": "Pro Yearly", "locale": "en_US" }],
+          "productID": "site.iotahome.watch.pro.yearly", "recurringSubscriptionPeriod": "P1Y", "referenceName": "Pro Yearly",
+          "subscriptionGroupID": "E54C35CB-7ACC-47C5-81B1-4FABB0FBB517", "type": "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version": { "major": 4, "minor": 0 }
+}

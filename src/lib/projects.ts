@@ -244,6 +244,17 @@ export type ProjectBlock = {
   reward: string | null;
   miner: string | null;
 };
+export function formatProjectBlockRecords(blocks: ProjectBlock[], token: string, limit = 12) {
+  const hkt = (ms: number) =>
+    new Date(ms).toLocaleString("zh-CN", { timeZone: "Asia/Hong_Kong", hour12: false });
+  return blocks.slice(0, limit).map((block) => ({
+    title: `区块 ${block.height}`,
+    detail: [
+      block.reward ? `${block.reward} ${token}` : null,
+      block.timestamp ? hkt(block.timestamp) : null,
+    ].filter(Boolean).join(" · "),
+  }));
+}
 export type ProjectNetwork = {
   height: number | null;
   chainHashrate: number | null;

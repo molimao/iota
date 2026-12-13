@@ -1,0 +1,12 @@
+{
+  "images": [
+    {
+      "filename": "logo-kas.png",
+      "idiom": "universal"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

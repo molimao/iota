@@ -86,6 +86,29 @@ async function reconcile(
   }
   return row;
 }
+export async function cancelWebBillingForAccountDeletion(userId: string) {
+  const row = await rowFor(userId);
+  if (!row?.stripe_customer) {
+    if (row?.stripe_subscription) throw new Error("billing_customer_missing");
+    return;
+  }
+  const { stripe, config } = runtime();
+  const account = await stripe.accounts.retrieveCurrent();
+  if (account.id !== config.account) throw new Error("billing_account_mismatch");
+  const customer = row.stripe_customer;
+  const open = await stripe.checkout.sessions.list({ customer, status: "open", limit: 100 });
+  if (open.has_more) throw new Error("billing_checkout_review_required");
+  const sessions = open.data.filter(session => session.metadata?.["product"] === "iota_watch_pro");
+  if (sessions.some(session => session.client_reference_id !== userId)) throw new Error("billing_customer_mismatch");
+  for (const session of sessions) await stripe.checkout.sessions.expire(session.id);
+  const subscriptions = (await appSubscriptions(stripe, customer))
+    .filter(item => item.status !== "canceled" && item.status !== "incomplete_expired");
+  if (subscriptions.some(item => item.metadata["user_id"] !== userId)) throw new Error("billing_customer_mismatch");
+  for (const item of subscriptions) {
+    await stripe.subscriptions.cancel(item.id, { invoice_now: false, prorate: false });
+  }
+}
+
 export async function readBilling(userId: string): Promise<BillingSummary> {
   let row = await rowFor(userId);
   const config = billingConfig(process.env);
@@ -145,8 +168,11 @@ export async function checkout(
   await validateCatalog(stripe, config);
   let row = await rowFor(userId);
   row = await reconcile(userId, stripe, config, row);
+  if (row?.subscription_source === "apple" && paidAccess(row.status, row.period_end ? Date.parse(row.period_end) : null))
+    throw new Error("billing_managed_by_apple");
   if (
     row?.stripe_customer &&
+    row.subscription_source !== "apple" &&
     row.status &&
     !["canceled", "incomplete_expired"].includes(row.status)
   )
@@ -345,6 +371,11 @@ export async function stripeWebhook(request: Request): Promise<Response> {
       const { paymentFromVerifiedEvent, enqueuePaymentNotification } = await import("./payment-notification.server");
       const payment = paymentFromVerifiedEvent(event, subscription, config, process.env["FEISHU_PAYMENT_NOTIFICATIONS_START_AT"] ?? "");
       if (payment) await enqueuePaymentNotification(payment);
+    }
+    if (process.env["GA4_CONVERSIONS_ENABLED"] === "true") {
+      const { verifiedConversion, enqueueConversion } = await import("./conversions.server");
+      const conversion = await verifiedConversion(stripe, config, event, subscription);
+      if (conversion) await enqueueConversion(conversion);
     }
     return respond("Received", 200);
   } catch {

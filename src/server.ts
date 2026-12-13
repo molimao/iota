@@ -182,6 +182,28 @@ export default {
     try {
       const routed = await routeBackendRequest(request, process.env);
       if (routed) return routed;
+      if (new URL(request.url).pathname === "/api/mobile/v1/lookup") {
+        const { mobileMonitor } = await import("./lib/mobile-monitor.server");
+        return mobileMonitor(request);
+      }
+      if (new URL(request.url).pathname === "/api/mobile/v1/network") {
+        const { mobileNetwork } = await import("./lib/mobile-monitor.server");
+        return mobileNetwork(request);
+      }
+      if (new URL(request.url).pathname === "/api/mobile/v1/quotes") {
+        const { mobileQuotes } = await import("./lib/mobile-monitor.server");
+        return mobileQuotes(request);
+      }
+      const mobileDeviceRoute = new URL(request.url).pathname.match(/^\/api\/mobile\/v1\/(devices(?:\/batch)?)$/)?.[1] as "devices" | "devices/batch" | undefined;
+      if (mobileDeviceRoute) {
+        const { mobileDevices } = await import("./lib/mobile-devices.server");
+        return mobileDevices(request, mobileDeviceRoute);
+      }
+      const mobileRoute = new URL(request.url).pathname.match(/^\/api\/mobile\/v1\/(account(?:\/delete)?|addresses|bnt\/worker-history|push\/(?:register|unregister)|auth\/(?:options|google|apple|exchange|refresh|logout)|subscription|apple\/notify\/[a-fA-F0-9]{64})$/)?.[1];
+      if (mobileRoute) {
+        const { mobileAccount } = await import("./lib/mobile-account.server");
+        return mobileAccount(request, mobileRoute);
+      }
       if (new URL(request.url).pathname.startsWith("/api/device-agent/")) {
         const { deviceAgentHttp } = await import("./lib/device-agent-http.server");
         return deviceAgentHttp(request);
