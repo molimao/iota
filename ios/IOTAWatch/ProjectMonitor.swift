@@ -844,29 +844,27 @@ struct ProjectDetail: View {
                         reconcileMode = true
                         Task { await query(reconcile: true) }
                     } label: {
-                        lookupButtonTitle(loading && reconcileMode, title: "全部矿池")
+                        lookupButtonTitle(loading && reconcileMode, title: "全部矿池", prominent: true)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .foregroundStyle(Theme.background)
+                    .buttonStyle(MinimalPrimaryButtonStyle())
                     .accessibilityIdentifier("runProjectLookup")
                     .disabled(loading)
                     Button {
                         reconcileMode = false
                         Task { await query() }
                     } label: {
-                        lookupButtonTitle(loading && !reconcileMode, title: "单矿池")
+                        lookupButtonTitle(loading && !reconcileMode, title: "单矿池", prominent: false)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(MinimalSecondaryButtonStyle())
                     .disabled(loading)
                 } else {
                     Button {
                         reconcileMode = false
                         Task { await query() }
                     } label: {
-                        lookupButtonTitle(loading && !reconcileMode, title: "查询")
+                        lookupButtonTitle(loading && !reconcileMode, title: "查询", prominent: true)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .foregroundStyle(Theme.background)
+                    .buttonStyle(MinimalPrimaryButtonStyle())
                     .accessibilityIdentifier("runProjectLookup")
                     .disabled(loading)
                 }
@@ -875,12 +873,15 @@ struct ProjectDetail: View {
     }
 
     @ViewBuilder
-    private func lookupButtonTitle(_ busy: Bool, title: String) -> some View {
-        if busy {
-            ProgressView().tint(Theme.background).frame(maxWidth: .infinity).padding(.vertical, 7)
-        } else {
-            Text(title).fontWeight(.semibold).frame(maxWidth: .infinity).padding(.vertical, 7)
+    private func lookupButtonTitle(_ busy: Bool, title: String, prominent: Bool) -> some View {
+        Group {
+            if busy {
+                ProgressView().tint(prominent ? Theme.background : Theme.ink)
+            } else {
+                Text(title)
+            }
         }
+        .frame(maxWidth: .infinity)
     }
 
     private func query(reconcile: Bool = false, before: Int? = nil) async {
@@ -1124,7 +1125,7 @@ struct ProjectDetail: View {
                     }
                     if project.id == "xds", let before = data.scanBefore, before > 1 {
                         Button("继续往前查") { Task { await query(before: before) } }
-                            .buttonStyle(.bordered).disabled(loading)
+                            .buttonStyle(MinimalSecondaryButtonStyle()).disabled(loading)
                     }
                     DashboardDisclosure("地址与收藏") {
                         if let lookup, !loading {
@@ -1143,11 +1144,11 @@ struct ProjectDetail: View {
                                     )
                                     .font(.subheadline.weight(.semibold))
                                 }
-                                .buttonStyle(.bordered)
+                                .buttonStyle(MinimalSecondaryButtonStyle())
                             }
                         }
                         Button("换地址") { showLookup = true }
-                            .font(.subheadline.weight(.semibold))
+                            .buttonStyle(MinimalSecondaryButtonStyle())
                     }
                 }.card()
             }
@@ -1362,8 +1363,8 @@ struct ProjectAddressList: View {
                 NavigationLink {
                     ProjectDetail(project: project, board: board, account: account)
                 } label: {
-                    Text("查询其他公开地址").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity).padding(.vertical, 10)
-                }.buttonStyle(.bordered)
+                    Text("查询其他公开地址").frame(maxWidth: .infinity)
+                }.buttonStyle(MinimalSecondaryButtonStyle())
             }.padding(20)
         }
         .background(Theme.background)

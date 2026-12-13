@@ -727,12 +727,12 @@ struct AccountView: View {
                                     UserDefaults.standard.set(trimmed, forKey: "IOTAMobileAPIBaseURL")
                                 }
                             }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(MinimalPrimaryButtonStyle())
                             Button("恢复线上") {
                                 debugAPIURL = ""
                                 UserDefaults.standard.removeObject(forKey: "IOTAMobileAPIBaseURL")
                             }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(MinimalSecondaryButtonStyle())
                         }
                         if let origin = MobileEndpoint.origin {
                             Text("当前：\(origin.absoluteString)")
@@ -747,8 +747,8 @@ struct AccountView: View {
                                 Button(role: .destructive) {
                                     Task { await model.signOut() }
                                 } label: {
-                                    Text("退出登录").fontWeight(.semibold).frame(maxWidth: .infinity).padding(.vertical, 6)
-                                }.buttonStyle(.bordered)
+                                    Text("退出登录").frame(maxWidth: .infinity)
+                                }.buttonStyle(MinimalSecondaryButtonStyle())
                             }
                             if model.profile?.deletionProvider != nil {
                                 Button(role: .destructive) {

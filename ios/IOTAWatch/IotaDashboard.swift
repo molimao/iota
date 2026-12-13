@@ -395,12 +395,9 @@ struct IotaProjectDashboard: View {
             MinersView(saved: saved, save: save, remove: remove, websiteIDs: websiteIDs)
         } label: {
             Label("添加 Miner ID", systemImage: "plus")
-                .font(.subheadline.weight(.semibold))
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
         }
-        .buttonStyle(.borderedProminent)
-        .foregroundStyle(Theme.background)
+        .buttonStyle(MinimalPrimaryButtonStyle())
     }
 }
 

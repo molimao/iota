@@ -537,11 +537,13 @@ struct DevicesView: View {
                                 HStack(spacing: 12) {
                                     if store.pendingRequest != nil {
                                         Button("重新核对") { Task { await store.retryPending(using: account) } }
-                                            .buttonStyle(.borderedProminent).foregroundStyle(Theme.background)
-                                        Button("取消") { store.dismissPending() }.buttonStyle(.bordered)
+                                            .buttonStyle(MinimalPrimaryButtonStyle())
+                                        Button("取消") { store.dismissPending() }
+                                            .buttonStyle(MinimalSecondaryButtonStyle())
                                     }
                                     if store.proRequiredPrompt {
-                                        Button("查看 Pro") { openAccount() }.buttonStyle(.borderedProminent).foregroundStyle(Theme.background)
+                                        Button("查看 Pro") { openAccount() }
+                                            .buttonStyle(MinimalPrimaryButtonStyle())
                                     }
                                 }
                             }.card(.warning)
@@ -688,11 +690,9 @@ struct DevicesView: View {
                 showingBatch = true
             } label: {
                 Label("批量运维", systemImage: "square.stack.3d.up")
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity).padding(.vertical, 8)
+                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .foregroundStyle(Theme.background)
+            .buttonStyle(MinimalPrimaryButtonStyle())
             .disabled(store.controllableOnlineDevices.isEmpty && store.updatableOnlineDevices.isEmpty)
             .accessibilityIdentifier("devices-batch-button")
         }
@@ -1010,11 +1010,10 @@ struct DeviceDetailView: View {
                             confirmAction = action
                         } label: {
                             Label(action.label.replacingOccurrences(of: " IOTA", with: ""), systemImage: action.icon)
-                                .font(.subheadline.weight(.semibold))
-                                .frame(maxWidth: .infinity).padding(.vertical, 8)
+                                .foregroundStyle(action.isDestructive ? Theme.warning : Theme.ink)
+                                .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.bordered)
-                        .tint(action.isDestructive ? Theme.warning : Theme.accent)
+                        .buttonStyle(MinimalCompactButtonStyle())
                         .disabled(!agent.online || busy)
                         .accessibilityIdentifier("device-action-\(action.rawValue)")
                     }
@@ -1029,10 +1028,9 @@ struct DeviceDetailView: View {
                         Spacer()
                         if store.plan != "pro" { Text("Pro").font(.caption.bold()) }
                     }
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity).padding(.vertical, 6)
+                    .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(MinimalSecondaryButtonStyle())
                 .disabled(!agent.online || busy)
                 .accessibilityIdentifier("device-action-update")
             }
@@ -1261,7 +1259,8 @@ private struct BatchOpsSheet: View {
                             Text("跳过离线和忙碌设备，逐台显示结果。")
                                 .font(.caption).foregroundStyle(Theme.subdued)
                             HStack(spacing: 12) {
-                                Button("返回") { confirming = false }.buttonStyle(.bordered)
+                                Button("返回") { confirming = false }
+                                    .buttonStyle(MinimalSecondaryButtonStyle())
                                 Button {
                                     Task {
                                         let ok = await store.submit(action: action, deviceIds: Array(selected), using: account)
@@ -1271,12 +1270,10 @@ private struct BatchOpsSheet: View {
                                     if store.submitting {
                                         ProgressView().tint(Theme.background).frame(maxWidth: .infinity)
                                     } else {
-                                        Text("确认执行").fontWeight(.semibold).frame(maxWidth: .infinity)
+                                        Text("确认执行").frame(maxWidth: .infinity)
                                     }
                                 }
-                                .buttonStyle(.borderedProminent)
-                                .tint(action.isDestructive ? Theme.warning : Theme.accent)
-                                .foregroundStyle(Theme.background)
+                                .buttonStyle(MinimalPrimaryButtonStyle())
                                 .disabled(store.submitting)
                             }
                         }.card(tone: Theme.highlight)
@@ -1285,10 +1282,9 @@ private struct BatchOpsSheet: View {
                             confirming = true
                         } label: {
                             Text(selected.count > 1 ? "\(action.batchLabel)（\(selected.count) 台）" : "\(action.label)（\(selected.count) 台）")
-                                .fontWeight(.semibold).frame(maxWidth: .infinity).padding(.vertical, 9)
+                                .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.borderedProminent)
-                        .foregroundStyle(Theme.background)
+                        .buttonStyle(MinimalPrimaryButtonStyle())
                         .disabled(selected.isEmpty || (requiresPro && store.plan != "pro") || store.submitting)
                         .accessibilityIdentifier("batch-review-button")
                     }

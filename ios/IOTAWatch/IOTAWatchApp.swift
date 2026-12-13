@@ -368,7 +368,6 @@ private struct WatchHome: View {
                         if account.accountID == nil {
                             Button("登录同步") { tab = 3 }
                                 .buttonStyle(MinimalSecondaryButtonStyle())
-                                .frame(width: 112)
                         }
                     }
                 }
@@ -760,10 +759,9 @@ struct MinersView: View {
                         invalidInput = false
                         selection = saved.first { $0.id == id } ?? SavedMiner(id: id, name: "")
                     } label: {
-                        Text("查询收益").fontWeight(.semibold).frame(maxWidth: .infinity).padding(.vertical, 9)
+                        Text("查询收益").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .foregroundStyle(Theme.background)
+                    .buttonStyle(MinimalPrimaryButtonStyle())
                 }
                 .card()
 
@@ -874,8 +872,7 @@ struct RewardsView: View {
                         } label: {
                             Label(isSaved || savedName != nil ? "编辑收藏名称" : "收藏此设备",
                                   systemImage: isSaved || savedName != nil ? "bookmark.fill" : "bookmark")
-                                .font(.subheadline.weight(.semibold))
-                        }.buttonStyle(.bordered)
+                        }.buttonStyle(MinimalSecondaryButtonStyle())
                     }
                 }.card()
                 SectionHeading(title: "最近记录", detail: history.map { "\($0.count) 条" })

@@ -79,7 +79,7 @@ struct MinimalPrimaryButtonStyle: ButtonStyle {
 struct MinimalSecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.subheadline.weight(.medium))
+            .font(.subheadline.weight(.semibold))
             .foregroundStyle(Theme.ink)
             .frame(maxWidth: .infinity, minHeight: 46)
             .padding(.horizontal, 16)
@@ -89,6 +89,30 @@ struct MinimalSecondaryButtonStyle: ButtonStyle {
                     .strokeBorder(Theme.lineStrong, lineWidth: 0.75)
             }
             .opacity(configuration.isPressed ? 0.8 : 1)
+            .scaleEffect(configuration.isPressed ? 0.988 : 1)
+            .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
+    }
+}
+
+/// Inline actions (device controls, secondary lookups) — same language as secondary, slightly shorter.
+struct MinimalCompactButtonStyle: ButtonStyle {
+    var prominent = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        let radius: CGFloat = 11
+        return configuration.label
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(prominent ? Theme.background : Theme.ink)
+            .frame(maxWidth: .infinity, minHeight: 40)
+            .padding(.horizontal, 10)
+            .background(prominent ? Theme.ink : Theme.elevated, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .overlay {
+                if !prominent {
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
+                        .strokeBorder(Theme.lineStrong, lineWidth: 0.75)
+                }
+            }
+            .opacity(configuration.isPressed ? 0.86 : 1)
             .scaleEffect(configuration.isPressed ? 0.988 : 1)
             .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
     }
