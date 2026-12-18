@@ -25,7 +25,7 @@ enum IotaDeviceStatus: String, CaseIterable {
 
     var tint: Color {
         switch self {
-        case .contributing: Theme.accent
+        case .contributing: Theme.success
         case .waiting: Theme.compute
         case .idle, .notFound: Theme.warning
         default: Theme.subdued
@@ -54,6 +54,8 @@ struct IotaDeviceSnapshot: Identifiable {
     var status: IotaDeviceStatus
     var statusFetchedAt: Date?
     var earningsFetchedAt: Date?
+    var statusStale = false
+    var earningsStale = false
 
     var id: String { miner.id }
 
@@ -68,7 +70,7 @@ struct IotaDeviceSnapshot: Identifiable {
 
     var throughputText: String {
         guard let official else { return "—" }
-        return official.throughputPerHour.formatted(.number.notation(.compactName).precision(.fractionLength(0...2)))
+        return AppFormat.compact(official.throughputPerHour)
     }
 
     var runLabel: String {
@@ -129,47 +131,110 @@ enum IotaEarnings {
     }
 }
 
+struct IotaFleetDataSource {
+    var rewards: (String) async -> MinerRewards?
+    var activeRuns: () async throws -> [TrainingRun]
+    var locate: (Set<String>, [TrainingRun], Bool) async -> (matches: [String: OfficialMiner], complete: Bool)
+    var usdPrice: () async -> Double?
+
+    static let live = IotaFleetDataSource(
+        rewards: { await MonitorAPI.rewards(for: $0) },
+        activeRuns: { try await MonitorAPI.activeRuns() },
+        locate: { await MonitorAPI.locate($0, in: $1, forceRefresh: $2) },
+        usdPrice: { await MonitorAPI.fetchUsdPrice() }
+    )
+}
+
 @MainActor
 @Observable
 final class IotaFleetModel {
+    private let dataSource: IotaFleetDataSource
     private(set) var devices: [IotaDeviceSnapshot] = []
     private(set) var usdPerIota: Double?
     private(set) var loading = false
     private(set) var statusFetchedAt: Date?
+    private var pendingMiners: [SavedMiner]?
+    private var pendingForceRefresh = false
 
-    func refresh(miners: [SavedMiner]) async {
-        guard !loading else { return }
+    init(dataSource: IotaFleetDataSource = .live) {
+        self.dataSource = dataSource
+    }
+
+    func refresh(miners: [SavedMiner], forceRefresh: Bool = false) async {
+        if loading {
+            pendingMiners = miners
+            pendingForceRefresh = pendingForceRefresh || forceRefresh
+            return
+        }
         loading = true
         defer { loading = false }
+        var current = miners
+        var force = forceRefresh
+        repeat {
+            pendingMiners = nil
+            pendingForceRefresh = false
+            await performRefresh(miners: current, forceRefresh: force)
+            guard !Task.isCancelled, let next = pendingMiners else { break }
+            current = next
+            force = pendingForceRefresh
+        } while true
+    }
+
+    private func performRefresh(miners: [SavedMiner], forceRefresh: Bool) async {
         let previous = Dictionary(uniqueKeysWithValues: devices.map { ($0.id, $0) })
         devices = miners.map {
             previous[$0.id] ?? IotaDeviceSnapshot(miner: $0, status: .unknown)
         }
         guard !miners.isEmpty else { return }
         async let price: Void = refreshPrice()
-        async let activity: Void = refreshActivity(ids: Set(miners.map(\.id)))
-        await readInParallel(miners.indices.map { ($0, miners[$0].id) }, load: { await MonitorAPI.rewards(for: $0.1) }) { input, rewards in
-            devices[input.0].rewards = rewards.hasData ? rewards : nil
-            devices[input.0].earningsFetchedAt = rewards.hasData ? .now : nil
+        async let activity: Void = refreshActivity(ids: Set(miners.map(\.id)), forceRefresh: forceRefresh)
+        let loadRewards = dataSource.rewards
+        await readInParallel(miners.indices.map { ($0, miners[$0].id) }, load: { await loadRewards($0.1) }) { input, rewards in
+            guard input.0 < devices.count, devices[input.0].id == input.1 else { return }
+            let previousRewards = devices[input.0].rewards
+            if let rewards {
+                // Keep the last known half when only one of totals/history succeeds.
+                let partial = (rewards.totals == nil && previousRewards?.totals != nil)
+                    || (rewards.history == nil && previousRewards?.history != nil)
+                devices[input.0].rewards = MinerRewards(
+                    totals: rewards.totals ?? previousRewards?.totals,
+                    history: rewards.history ?? previousRewards?.history
+                )
+                devices[input.0].earningsFetchedAt = .now
+                devices[input.0].earningsStale = partial
+            } else if previousRewards != nil {
+                devices[input.0].earningsStale = true
+            }
         }
         _ = await (activity, price)
     }
 
     private func refreshPrice() async {
-        if let price = await MonitorAPI.fetchUsdPrice(), !Task.isCancelled { usdPerIota = price }
+        if let price = await dataSource.usdPrice(), !Task.isCancelled { usdPerIota = price }
     }
 
-    private func refreshActivity(ids: Set<String>) async {
-        let runs = try? await MonitorAPI.activeRuns()
-        let result = await MonitorAPI.locate(ids, in: runs ?? [])
+    private func refreshActivity(ids: Set<String>, forceRefresh: Bool) async {
+        guard let runs = try? await dataSource.activeRuns() else {
+            for index in devices.indices where devices[index].official != nil || devices[index].status != .unknown {
+                devices[index].statusStale = true
+            }
+            return
+        }
+        let result = await dataSource.locate(ids, runs, forceRefresh)
         guard !Task.isCancelled else { return }
-        statusFetchedAt = runs != nil && result.complete ? .now : nil
+        if result.complete { statusFetchedAt = .now }
         for index in devices.indices {
             let miner = result.matches[devices[index].id]
-            let known = miner != nil || statusFetchedAt != nil
-            devices[index].official = miner
-            devices[index].status = known ? Self.computeStatus(miner: miner) : .unknown
-            devices[index].statusFetchedAt = known ? .now : nil
+            let known = miner != nil || result.complete
+            if known {
+                devices[index].official = miner
+                devices[index].status = Self.computeStatus(miner: miner)
+                devices[index].statusFetchedAt = .now
+                devices[index].statusStale = false
+            } else if devices[index].status != .unknown {
+                // Some run lists failed to load; keep the last known state instead of showing "待确认".
+                devices[index].statusStale = true
+            }
         }
     }
 
@@ -188,6 +253,7 @@ struct IotaProjectDashboard: View {
     let openDevices: (() -> Void)?
     let save: (SavedMiner) -> Void
     let remove: (String) -> Void
+    var refreshDevices: (() async -> Void)? = nil
     @ViewBuilder let network: () -> AnyView
     @State private var fleet = IotaFleetModel()
     @State private var filter: IotaStatusBucket?
@@ -197,29 +263,43 @@ struct IotaProjectDashboard: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 if !saved.isEmpty {
-                    if fleet.loading && saved.count == 1 {
-                        ProgressView("更新中…").font(.footnote)
+                    if fleet.loading && saved.count == 1 && fleet.devices.isEmpty {
+                        LoadingCard(text: "正在更新设备收益…")
                     }
                     agentAttentionBanner
                     if saved.count > 1 { summarySection }
                     if saved.count > 1 {
                         DashboardDisclosure("搜索与筛选") { deviceTools }.card()
                     }
-                    deviceCards
+                    if visibleDevices.isEmpty && !fleet.loading {
+                        EmptyStateCard(
+                            title: "没有匹配的设备",
+                            message: "清除搜索或筛选条件后再看。",
+                            icon: "line.3.horizontal.decrease.circle"
+                        )
+                    } else {
+                        deviceCards
+                    }
                     DashboardDisclosure("全网训练") { network() }.card()
+                    DashboardDisclosure("更多工具") {
+                        calculatorEntry
+                        lookupEntry
+                    }.card()
                 } else {
                     emptyState
-                    network()
+                    DashboardDisclosure("全网训练", initiallyOpen: false) { network() }.card()
+                    DashboardDisclosure("更多工具") {
+                        calculatorEntry
+                    }.card()
                 }
-                DashboardDisclosure("更多工具") {
-                    calculatorEntry
-                    lookupEntry
-                }.card()
             }
             .padding(20)
         }
         .task(id: saved.map(\.id)) { await fleet.refresh(miners: saved) }
-        .refreshable { await fleet.refresh(miners: saved) }
+        .refreshable {
+            await fleet.refresh(miners: saved, forceRefresh: true)
+            await refreshDevices?()
+        }
         #if DEBUG
         .onChange(of: fleet.devices.first.map { [$0.earningsFetchedAt, $0.statusFetchedAt] }) {
             guard let device = fleet.devices.first else { return }
@@ -265,19 +345,22 @@ struct IotaProjectDashboard: View {
                 HStack(alignment: .center, spacing: 12) {
                     Image(systemName: "desktopcomputer.trianglebadge.exclamationmark")
                         .foregroundStyle(Theme.warning)
+                        .frame(width: 36, height: 36)
+                        .background(Theme.warning.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     VStack(alignment: .leading, spacing: 3) {
                         Text("\(deviceFleet.attentionIotaMiners(in: Set(saved.map(\.id))).count) 台已配对 Mac 需要处理")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.headline)
                             .foregroundStyle(Theme.ink)
                         Text(deviceFleet.attentionIotaMiners(in: Set(saved.map(\.id))).prefix(2).map(\.name).joined(separator: "、"))
-                            .font(.caption)
+                            .font(.footnote)
                             .foregroundStyle(Theme.warning)
                             .lineLimit(1)
                     }
-                    Spacer()
+                    Spacer(minLength: 6)
+                    Text("去处理").font(.footnote.weight(.semibold)).foregroundStyle(Theme.warning)
                     Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Theme.warning)
                 }
-                .card(.warning)
+                .heroCard(.warning)
             }
             .buttonStyle(.plain)
         }
@@ -295,8 +378,11 @@ struct IotaProjectDashboard: View {
                 Spacer()
                 if fleet.loading {
                     ProgressView().controlSize(.small)
+                } else if fleet.devices.contains(where: { $0.earningsStale || $0.statusStale }) {
+                    Text("部分为上次数据")
+                        .font(.caption).foregroundStyle(Theme.warning)
                 } else if let at = fleet.statusFetchedAt {
-                    Text("更新 \(at.formatted(date: .omitted, time: .shortened))")
+                    Text("更新 \(AppFormat.time(at))")
                         .font(.caption).foregroundStyle(Theme.subdued)
                 }
             }
@@ -358,8 +444,10 @@ struct IotaProjectDashboard: View {
             }
             .font(.caption.weight(.semibold))
             .padding(.horizontal, 12).padding(.vertical, 7)
+            .frame(minHeight: 44)
             .background(active ? Theme.accent.opacity(0.18) : Theme.panel, in: Capsule())
             .foregroundStyle(active ? Theme.accent : Theme.subdued)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
@@ -374,8 +462,8 @@ struct IotaProjectDashboard: View {
 
     private var deviceCards: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if visibleDevices.isEmpty {
-                Text(fleet.loading ? "正在读取设备数据…" : "暂无匹配设备").font(.subheadline).foregroundStyle(Theme.subdued).card()
+            if fleet.loading && fleet.devices.isEmpty {
+                SkeletonCard(lines: 3)
             }
             ForEach(visibleDevices) { row in
                 NavigationLink {
@@ -391,13 +479,29 @@ struct IotaProjectDashboard: View {
     }
 
     private var emptyState: some View {
-        NavigationLink {
-            MinersView(saved: saved, save: save, remove: remove, websiteIDs: websiteIDs)
-        } label: {
-            Label("添加 Miner ID", systemImage: "plus")
-                .frame(maxWidth: .infinity)
+        VStack(alignment: .leading, spacing: 14) {
+            Image(systemName: "magnifyingglass")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(Theme.accent)
+                .frame(width: 40, height: 40)
+                .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+            Text("查询 IOTA Miner")
+                .font(.headline)
+                .foregroundStyle(Theme.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text("输入公开 Miner ID 查看收益与训练状态。")
+                .font(.footnote)
+                .foregroundStyle(Theme.subdued)
+            NavigationLink {
+                MinersView(saved: saved, save: save, remove: remove, websiteIDs: websiteIDs)
+            } label: {
+                Label("查询公开 Miner ID", systemImage: "magnifyingglass")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(MinimalPrimaryButtonStyle())
+            .accessibilityIdentifier("iota-empty-lookup")
         }
-        .buttonStyle(MinimalPrimaryButtonStyle())
+        .heroCard(.elevated)
     }
 }
 
@@ -420,18 +524,26 @@ private struct IotaDeviceCard: View {
             Text(row.miner.name.isEmpty ? deviceName ?? "\(row.miner.id.prefix(6))…\(row.miner.id.suffix(5))" : row.miner.name)
                 .font(.headline).foregroundStyle(Theme.ink).lineLimit(1)
             DashboardGrid {
-                DashboardStat(title: "今日收益 · IOTA", value: IotaEarnings.formatIota(row.todayUnits),
+                DashboardStat(title: row.earningsStale ? "今日收益 · IOTA · 上次" : "今日收益 · IOTA",
+                              value: IotaEarnings.formatIota(row.todayUnits),
                               detail: row.todayUnits != nil ? IotaEarnings.formatUsd(row.todayUnits, usdPerIota: usdPerIota) : nil,
                               accent: row.todayUnits != nil)
-                DashboardStat(title: "训练吞吐", value: row.throughputText,
+                DashboardStat(title: row.statusStale ? "训练吞吐 · 上次" : "训练吞吐",
+                              value: row.throughputText,
                               detail: row.official != nil ? "tokens/h" : nil)
             }
+            if row.statusStale || row.earningsStale {
+                Label("更新失败，显示上次数据", systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption2)
+                    .foregroundStyle(Theme.warning)
+            }
             if let at = row.statusFetchedAt {
-                Text("\(row.runLabel) · \(at.formatted(date: .omitted, time: .shortened))")
+                Text("\(row.runLabel) · \(AppFormat.time(at))")
                     .font(.caption2).foregroundStyle(Theme.subdued)
             }
         }
         .card()
+        .accessibilityElement(children: .combine)
     }
 
 }

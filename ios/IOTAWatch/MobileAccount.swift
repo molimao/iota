@@ -1,9 +1,12 @@
 import AuthenticationServices
 import CryptoKit
+import os
 import Security
 import StoreKit
 import SwiftUI
 import UserNotifications
+
+private let accountLog = Logger(subsystem: "site.iotahome.watch", category: "account")
 
 struct BntWorkerHistory: Decodable {
     struct Sample: Decodable {
@@ -83,6 +86,35 @@ private enum AccountAPI {
     }
 }
 
+private struct GoogleAttempt: Codable {
+    var verifier: String
+    var forDeletion: Bool
+    var startedAt: Date
+}
+
+private enum GoogleAttemptStore {
+    static let key = "iota.google-login-attempt"
+    private static let lifetime: TimeInterval = 15 * 60
+
+    static func load() -> GoogleAttempt? {
+        guard let data = UserDefaults.standard.data(forKey: key),
+              let attempt = try? JSONDecoder().decode(GoogleAttempt.self, from: data),
+              Date().timeIntervalSince(attempt.startedAt) < lifetime else {
+            UserDefaults.standard.removeObject(forKey: key)
+            return nil
+        }
+        return attempt
+    }
+
+    static func save(_ attempt: GoogleAttempt?) {
+        guard let attempt, let data = try? JSONEncoder().encode(attempt) else {
+            UserDefaults.standard.removeObject(forKey: key)
+            return
+        }
+        UserDefaults.standard.set(data, forKey: key)
+    }
+}
+
 private enum AccountKeychain {
     static var query: [String: Any] { [kSecClass as String: kSecClassGenericPassword,
         kSecAttrService as String: Bundle.main.bundleIdentifier ?? "site.iotahome.watch",
@@ -115,6 +147,7 @@ final class MobileAccount {
     private var session = AccountKeychain.load()
     private(set) fileprivate var profile: MobileProfile?
     var accountID: UUID? { profile?.id }
+    var hasStoredSession: Bool { session != nil }
     var isPro: Bool { profile?.pro == true }
     private(set) var pushRequested = UserDefaults.standard.bool(forKey: "interruptionPushRequested")
     private(set) var pushReady = false
@@ -176,11 +209,14 @@ final class MobileAccount {
     private(set) var products: [Product] = []
     private(set) var loadingProducts = false
     private(set) var productIssue: String?
-    private let profileLoadFailure = "暂时读不到账号状态，请下拉重试。"
+    private let profileLoadFailure = "暂时读不到账号状态，请下拉刷新重试。"
     private(set) var busy = false
     private(set) var purchasePending = false
     private(set) var message: String?
     private(set) var appleLoginAvailable = false
+    private var pendingGoogle: GoogleAttempt? = GoogleAttemptStore.load()
+    private(set) var googleLoginInProgress = GoogleAttemptStore.load() != nil
+    private var googleAttemptID = 0
     var canPurchase: Bool { profile?.pro == false && profile?.purchaseReady == true }
 
     func loadLoginOptions() async {
@@ -188,16 +224,81 @@ final class MobileAccount {
         appleLoginAvailable = options?.apple ?? false
     }
 
-    func authorizeGoogle(using authenticate: WebAuthenticationSession) async {
+    func authorizeGoogle(open: (URL) -> Void) async {
+        guard !googleLoginInProgress, !busy else { return }
+        // A second tap replaces the verifier while Safari is still finishing the first page.
+        googleAttemptID += 1
+        let attemptID = googleAttemptID
+        googleLoginInProgress = true
+        message = nil
+        do {
+            try await openGoogle(open: open, forDeletion: false, attemptID: attemptID)
+        } catch {
+            guard attemptID == googleAttemptID else { return }
+            clearGoogleAttempt()
+            message = "登录没完成。请检查网络或稍后重试。"
+        }
+    }
+
+    func cancelGoogleLogin() {
+        guard !busy else { return }
+        googleAttemptID += 1
+        clearGoogleAttempt()
+        message = nil
+    }
+
+    func handleAuthCallback(_ url: URL) async {
+        guard url.scheme == "iotawatch", url.host == "auth", url.path == "/callback",
+              let pending = pendingGoogle else { return }
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        if let error = items.first(where: { $0.name == "error" })?.value, !error.isEmpty {
+            let deleting = pending.forDeletion
+            clearGoogleAttempt()
+            message = deleting ? "暂未完成删除。请稍后重试。" : "登录没完成。请检查网络或稍后重试。"
+            return
+        }
+        // Opening the authorize URL can surface the bare return address. Keep the verifier for the real callback.
+        guard let code = items.first(where: { $0.name == "code" })?.value, !code.isEmpty else { return }
+        pendingGoogle = nil
+        GoogleAttemptStore.save(nil)
         busy = true
         message = nil
-        defer { busy = false }
+        defer {
+            busy = false
+            googleLoginInProgress = false
+        }
         do {
-            let proof = try await googleProof(using: authenticate)
-            try await signIn(path: "auth/exchange", body: ["code": proof.code, "verifier": proof.verifier])
-        } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
-            return
-        } catch { message = "登录没完成。请检查网络或稍后重试。" }
+            if pending.forDeletion {
+                try await deleteAccount(["provider": "google", "code": code, "verifier": pending.verifier])
+            } else {
+                try await signIn(path: "auth/exchange", body: ["code": code, "verifier": pending.verifier])
+            }
+        } catch AccountError.request(403, _) where pending.forDeletion {
+            message = "没有验证成功。请用当前账号重新验证。"
+        } catch {
+            if case AccountError.request(let status, let serverCode) = error {
+                accountLog.error("Google exchange failed status=\(status, privacy: .public) code=\(serverCode ?? "-", privacy: .public)")
+            }
+            message = pending.forDeletion ? "暂未完成删除。请稍后重试。" : "登录没完成。请检查网络或稍后重试。"
+        }
+    }
+
+    private func clearGoogleAttempt() {
+        pendingGoogle = nil
+        GoogleAttemptStore.save(nil)
+        googleLoginInProgress = false
+    }
+
+    private func openGoogle(open: (URL) -> Void, forDeletion: Bool, attemptID: Int) async throws {
+        let verifier = AccountAPI.verifier()
+        var body = ["challenge": AccountAPI.challenge(verifier)]
+        if forDeletion { body["intent"] = "delete" }
+        let authorization: AccountAPI.Authorization = try await AccountAPI.request("auth/google", body: body)
+        guard attemptID == googleAttemptID else { return }
+        let attempt = GoogleAttempt(verifier: verifier, forDeletion: forDeletion, startedAt: Date())
+        pendingGoogle = attempt
+        GoogleAttemptStore.save(attempt)
+        open(authorization.url)
     }
 
     func authorizeApple(_ result: Result<ASAuthorization, Error>, nonce: String) async {
@@ -214,28 +315,19 @@ final class MobileAccount {
         } catch { message = "Apple 登录没完成。请稍后重试。" }
     }
 
-    private func googleProof(using authenticate: WebAuthenticationSession, forDeletion: Bool = false) async throws -> (code: String, verifier: String) {
-        let verifier = AccountAPI.verifier()
-        var body = ["challenge": AccountAPI.challenge(verifier)]
-        if forDeletion { body["intent"] = "delete" }
-        let authorization: AccountAPI.Authorization = try await AccountAPI.request("auth/google", body: body)
-        let callback = try await authenticate.authenticate(using: authorization.url, callbackURLScheme: "iotawatch")
-        guard callback.host == "auth", callback.path == "/callback",
-              let code = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "code" })?.value else { throw AccountError.invalidLogin }
-        return (code, verifier)
-    }
-
-    func deleteUsingGoogle(_ authenticate: WebAuthenticationSession) async {
-        guard !busy, profile?.deletionProvider == "google" else { return }
-        busy = true
+    func deleteUsingGoogle(open: (URL) -> Void) async {
+        guard !busy, !googleLoginInProgress, profile?.deletionProvider == "google" else { return }
+        googleAttemptID += 1
+        let attemptID = googleAttemptID
+        googleLoginInProgress = true
         message = nil
-        defer { busy = false }
         do {
-            let proof = try await googleProof(using: authenticate, forDeletion: true)
-            try await deleteAccount(["provider": "google", "code": proof.code, "verifier": proof.verifier])
-        } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
-            return
-        } catch { noteDeletionError(error) }
+            try await openGoogle(open: open, forDeletion: true, attemptID: attemptID)
+        } catch {
+            guard attemptID == googleAttemptID else { return }
+            clearGoogleAttempt()
+            message = "暂未完成删除。请稍后重试。"
+        }
     }
 
     func deleteUsingApple(_ result: Result<ASAuthorization, Error>, nonce: String) async {
@@ -277,10 +369,11 @@ final class MobileAccount {
         websiteAddressError = false
         profile = account
         await refreshAddresses()
-        await syncCurrent(showResult: false)
+        // StoreKit entitlement reads can stall with no App Store session. Login should finish first.
+        Task { await syncCurrent(showResult: false) }
     }
 
-    func load() async {
+    func load(syncStoreKit: Bool = true, loadAddresses: Bool = true) async {
         guard !busy else { return }
         if session != nil {
             do {
@@ -296,8 +389,8 @@ final class MobileAccount {
                 #endif
                 message = profileLoadFailure
             }
-            await refreshAddresses()
-            await syncCurrent(showResult: false)
+            if loadAddresses { await refreshAddresses() }
+            if syncStoreKit { Task { await syncCurrent(showResult: false) } }
         }
     }
 
@@ -515,7 +608,6 @@ final class MobileAccount {
 
 struct AccountView: View {
     let model: MobileAccount
-    @Environment(\.webAuthenticationSession) private var authenticate
     @Environment(\.openURL) private var openURL
     @Environment(InterruptionPush.self) private var push
     @State private var appleNonce = ""
@@ -529,189 +621,392 @@ struct AccountView: View {
         ZStack {
             AmbientBackdrop()
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("账号")
-                        .font(.system(size: 30, weight: .semibold))
-                        .foregroundStyle(Theme.ink)
-                        .accessibilityAddTraits(.isHeader)
-
+                VStack(alignment: .leading, spacing: 22) {
                     if let profile = model.profile {
-                        VStack(alignment: .leading, spacing: 12) {
-                            HStack(spacing: 12) {
-                                Image(systemName: profile.pro ? "checkmark.seal.fill" : "person.crop.circle.fill")
-                                    .font(.title3)
-                                    .foregroundStyle(profile.pro ? Theme.accent : Theme.subdued)
-                                    .frame(width: 40, height: 40)
-                                    .background((profile.pro ? Theme.accent : Theme.subdued).opacity(0.12), in: Circle())
-                                VStack(alignment: .leading, spacing: 3) {
-                                    HStack(spacing: 8) {
-                                        Text(profile.pro ? "Pro 会员" : "免费版")
-                                            .font(.headline).foregroundStyle(Theme.ink)
-                                        StatusPill(
-                                            text: profile.pro ? (profile.source == "apple" ? "Apple 订阅" : "网站订阅") : "每个项目 \(DeviceFleetStore.freeProjectLimit) 台",
-                                            tint: profile.pro ? Theme.accent : Theme.subdued,
-                                            showDot: profile.pro
-                                        )
-                                    }
-                                    if let email = profile.email {
-                                        Text(email).font(.footnote).foregroundStyle(Theme.subdued).textSelection(.enabled)
-                                    }
-                                }
-                                Spacer()
-                            }
-                            DashboardGrid {
-                                DashboardStat(title: "网站收藏",
-                                              value: model.websiteAddressError ? "同步失败" : "\(model.websiteAddresses.count) 项",
-                                              detail: model.websiteAddressError ? "下拉重试" : nil)
-                                DashboardStat(title: "设备管理", value: profile.pro ? "批量运维" : "单台运维",
-                                              detail: profile.pro ? profile.periodEnd.map {
-                                                  "至 \(Date(timeIntervalSince1970: $0 / 1000).formatted(date: .abbreviated, time: .omitted))"
-                                              } : nil, accent: profile.pro)
-                            }
-                        }.card()
+                        profileHeader(profile)
                     } else {
-                        VStack(alignment: .leading, spacing: 14) {
-                            HStack(spacing: 12) {
-                                BrandLogoView(size: 36)
-                                Text("IOTA Watch").font(.headline)
-                                Spacer(minLength: 0)
-                                Text("每个项目免费 \(DeviceFleetStore.freeProjectLimit) 台")
-                                    .font(.caption).foregroundStyle(Theme.subdued)
-                            }
-                            Button {
-                                Task { await model.authorizeGoogle(using: authenticate) }
-                            } label: {
-                                Label("Google 登录", systemImage: "globe")
-                            }
-                            .buttonStyle(MinimalPrimaryButtonStyle())
-                            .accessibilityIdentifier("account-google")
-                            if model.appleLoginAvailable {
-                                SignInWithAppleButton(.signIn) { request in
-                                    let nonce = AccountAPI.verifier()
-                                    appleNonce = nonce
-                                    request.requestedScopes = [.email]
-                                    request.nonce = SHA256.hash(data: Data(nonce.utf8)).map { String(format: "%02x", $0) }.joined()
-                                } onCompletion: { result in
-                                    Task { await model.authorizeApple(result, nonce: appleNonce) }
-                                }
-                                .signInWithAppleButtonStyle(.black)
-                                .frame(height: 46)
-                                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 13, style: .continuous)
-                                        .strokeBorder(Theme.lineStrong, lineWidth: 0.75)
-                                }
-                                .accessibilityIdentifier("account-apple")
-                                Text("网站用户请用原 Google 账号。")
-                                    .font(.caption2)
-                                    .foregroundStyle(Theme.subdued)
-                            }
-                        }.card()
+                        signedOutHeader
+                        loginButtons
                     }
 
                     if let message = model.message {
-                        Text(message).font(.footnote).foregroundStyle(Theme.accent).card(.accent)
+                        Text(message)
+                            .font(.footnote)
+                            .foregroundStyle(model.profile == nil ? Theme.warning : Theme.accent)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .card(.accent)
                     }
-                    if model.busy { ProgressView().frame(maxWidth: .infinity) }
-
-                    VStack(alignment: .leading, spacing: 12) {
-                        if model.profile?.pro != true {
-                            DashboardDisclosure("IOTA Watch Pro", detail: "批量管理 · 中断提醒") {
-                                Text("每个项目 100 台，网站与 App 共用。")
-                                    .font(.footnote).foregroundStyle(Theme.subdued)
-                                if let profile = model.profile {
-                                    if !profile.purchaseReady {
-                                        Text("Apple 订阅暂未开放").font(.footnote).foregroundStyle(Theme.subdued)
-                                    } else if model.products.isEmpty {
-                                        HStack {
-                                            if model.loadingProducts {
-                                                ProgressView().controlSize(.small)
-                                            } else {
-                                                Text(model.productIssue ?? "正在读取价格")
-                                                Spacer()
-                                                Button("重试") { Task { await model.loadProducts() } }
-                                            }
-                                        }.font(.footnote)
-                                    } else {
-                                        plans
-                                    }
-                                } else {
-                                    Text("登录后查看价格和订阅").font(.footnote).foregroundStyle(Theme.subdued)
-                                }
-                            }
-                        }
-                        if let profile = model.profile {
-                            if !profile.pro { Divider().overlay(Theme.line) }
-                            HStack(spacing: 16) {
-                                Button("恢复购买") { Task { await model.restore() } }
-                                    .font(.footnote.weight(.medium))
-                                    .foregroundStyle(Theme.ink)
-                                    .disabled(!profile.purchaseReady)
-                                    .accessibilityIdentifier("pro-restore")
-                                #if DEBUG
-                                if profile.purchaseReady, UserDefaults.standard.string(forKey: "IOTAMobileAPIBaseURL") != nil {
-                                    Button("申请沙箱退款") { Task { await model.requestSandboxRefund() } }
-                                        .font(.footnote.weight(.medium))
-                                        .foregroundStyle(Theme.warning)
-                                }
-                                #endif
-                                Spacer(minLength: 0)
-                                Link("管理订阅", destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
-                                    .font(.footnote.weight(.medium)).foregroundStyle(Theme.ink)
-                            }
-                        }
-                    }.card()
-
-                    if model.profile?.pro == true {
-                        HStack {
-                            Label("中断提醒", systemImage: "bell").font(.subheadline.weight(.semibold))
-                            Spacer()
-                            if push.permission == .denied {
-                                Button("去设置") {
-                                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
-                                }
-                            } else if model.pushRequested && (model.pushError || push.registrationFailed) {
-                                Button("重试") { Task { await model.enablePush(push) } }
-                                Button("关闭", role: .destructive) { Task { await model.disablePush() } }
-                            } else if model.pushRequested && !model.pushReady {
-                                ProgressView().controlSize(.small)
-                                Button("取消") { Task { await model.disablePush() } }
-                            } else {
-                                Toggle("中断提醒", isOn: Binding(
-                                    get: { model.pushReady },
-                                    set: { enabled in
-                                        Task {
-                                            if enabled { await model.enablePush(push) }
-                                            else { await model.disablePush() }
-                                        }
-                                    }
-                                ))
-                                .labelsHidden().tint(Theme.accent)
-                                .accessibilityIdentifier("enable-ios-alerts")
-                            }
-                        }.font(.footnote).card()
+                    if model.busy {
+                        ProgressView().frame(maxWidth: .infinity)
                     }
 
-                    HStack(spacing: 20) {
-                        Link("隐私政策", destination: URL(string: "https://iotahome.site/zh/privacy")!)
-                        Link("订阅条款", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
-                        if model.profile == nil {
-                            Link("管理订阅", destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
-                        }
-                    }
-                    .font(.footnote).foregroundStyle(Theme.subdued)
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    subscriptionSection
 
-                    #if DEBUG
+                    if let profile = model.profile {
+                        notificationsSection(profile)
+                    }
+
+                    supportSection
+
+                    if model.profile != nil {
+                        accountSection
+                    }
+
+                    debugSection
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 6)
+                .padding(.bottom, 28)
+                .disabled(model.busy)
+            }
+            .scrollIndicators(.hidden)
+        }
+        .navigationTitle("账号")
+        .navigationBarTitleDisplayMode(.large)
+        .sheet(isPresented: $showDeletion) { deletionSheet }
+        .onChange(of: model.accountID) { _, account in if account == nil { showDeletion = false } }
+        .task { await model.loadLoginOptions() }
+        .task(id: model.canPurchase) {
+            await model.loadProducts()
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-IOTAStoreProbe") {
+                for _ in 0..<30 {
+                    guard model.canPurchase, model.products.count < 2 else { break }
+                    do { try await Task.sleep(for: .seconds(120)) } catch { break }
+                    guard model.products.count < 2 else { break }
+                    await model.loadProducts()
+                }
+            }
+            #endif
+        }
+        .refreshable {
+            await model.loadLoginOptions()
+            await model.load()
+            await model.loadProducts()
+        }
+    }
+
+    // MARK: Header
+
+    private var signedOutHeader: some View {
+        HStack(spacing: 12) {
+            BrandLogoView(size: 44)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("IOTA Watch")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(Theme.ink)
+                Text("登录同步设备与关注")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.subdued)
+            }
+        }
+        .padding(.top, 4)
+    }
+
+    private var loginButtons: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button {
+                Task { await model.authorizeGoogle { openURL($0) } }
+            } label: {
+                Label("使用 Google 登录", systemImage: "globe")
+            }
+            .buttonStyle(MinimalPrimaryButtonStyle())
+            .disabled(model.googleLoginInProgress)
+            .accessibilityIdentifier("account-google")
+
+            if model.googleLoginInProgress, !model.busy {
+                Text("请在 Safari 完成登录，完成后自动返回。")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.subdued)
+                Button("取消") { model.cancelGoogleLogin() }
+                    .buttonStyle(MinimalSecondaryButtonStyle())
+                    .accessibilityIdentifier("account-google-cancel")
+            }
+
+            if model.appleLoginAvailable {
+                SignInWithAppleButton(.signIn) { request in
+                    let nonce = AccountAPI.verifier()
+                    appleNonce = nonce
+                    request.requestedScopes = [.email]
+                    request.nonce = SHA256.hash(data: Data(nonce.utf8)).map { String(format: "%02x", $0) }.joined()
+                } onCompletion: { result in
+                    Task { await model.authorizeApple(result, nonce: appleNonce) }
+                }
+                .signInWithAppleButtonStyle(.black)
+                .frame(height: 48)
+                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 13, style: .continuous)
+                        .strokeBorder(Theme.lineStrong, lineWidth: 0.75)
+                }
+                .accessibilityIdentifier("account-apple")
+
+                Text("网站用户请用原 Google 账号。")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.subdued)
+            }
+            Text("免费每项目 3 台 · 单台启停免费")
+                .font(.footnote)
+                .foregroundStyle(Theme.subdued)
+                .padding(.top, 2)
+        }
+    }
+
+    private func profileHeader(_ profile: MobileProfile) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: profile.pro ? "checkmark.seal.fill" : "person.crop.circle.fill")
+                .font(.title2)
+                .foregroundStyle(profile.pro ? Theme.accent : Theme.subdued)
+                .frame(width: 46, height: 46)
+                .background((profile.pro ? Theme.accent : Theme.subdued).opacity(0.12), in: Circle())
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 8) {
+                    Text(profile.pro ? "Pro 会员" : "免费版")
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(Theme.ink)
+                    StatusPill(
+                        text: profile.pro ? (profile.source == "apple" ? "Apple 订阅" : "网站订阅") : "每项目 3 台",
+                        tint: profile.pro ? Theme.accent : Theme.subdued,
+                        showDot: profile.pro
+                    )
+                }
+                if let email = profile.email {
+                    Text(email)
+                        .font(.footnote)
+                        .foregroundStyle(Theme.subdued)
+                        .textSelection(.enabled)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Theme.line, lineWidth: 0.5)
+        }
+    }
+
+    // MARK: Sections
+
+    private var subscriptionDetail: String {
+        guard let profile = model.profile else { return "批量管理 · 中断提醒" }
+        if profile.pro {
+            if let end = profile.periodEnd {
+                let date = AppFormat.date(Date(timeIntervalSince1970: end / 1000))
+                return "\(profile.source == "apple" ? "Apple 订阅" : "网站订阅") · 至 \(date)"
+            }
+            return profile.source == "apple" ? "Apple 订阅" : "网站订阅"
+        }
+        return "免费版 · 每项目 3 台"
+    }
+
+    private var subscriptionSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionHeading(title: "订阅")
+            SettingsGroup {
+                NavigationLink {
+                    ProView(model: model)
+                } label: {
+                    SettingsRowLabel(
+                        icon: "star.circle.fill",
+                        title: "IOTA Watch Pro",
+                        detail: subscriptionDetail,
+                        showsChevron: true
+                    )
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("account-pro-row")
+
+                SettingsDivider()
+
+                Link(destination: URL(string: "https://apps.apple.com/account/subscriptions")!) {
+                    SettingsRowLabel(
+                        icon: "creditcard",
+                        tint: Theme.ink,
+                        title: "管理订阅",
+                        showsChevron: true,
+                        opensExternal: true
+                    )
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func notificationsSection(_ profile: MobileProfile) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionHeading(title: "通知")
+            SettingsGroup {
+                if profile.pro {
+                    HStack(spacing: 12) {
+                        Image(systemName: "bell")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Theme.accent)
+                            .frame(width: 28, height: 28)
+                            .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        Text("中断提醒")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(Theme.ink)
+                        Spacer()
+                        pushControls
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 9)
+                    .frame(minHeight: 48)
+                } else {
+                    NavigationLink {
+                        ProView(model: model)
+                    } label: {
+                        SettingsRowLabel(
+                            icon: "bell",
+                            tint: Theme.subdued,
+                            title: "中断提醒",
+                            detail: "Pro 权益",
+                            showsChevron: true
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var pushControls: some View {
+        if push.permission == .denied {
+            Button("去设置") {
+                if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+            }
+            .font(.footnote.weight(.medium))
+        } else if model.pushRequested && (model.pushError || push.registrationFailed) {
+            Button("重试") { Task { await model.enablePush(push) } }
+                .font(.footnote.weight(.medium))
+            Button("关闭", role: .destructive) { Task { await model.disablePush() } }
+                .font(.footnote.weight(.medium))
+        } else if model.pushRequested && !model.pushReady {
+            ProgressView().controlSize(.small)
+            Button("取消") { Task { await model.disablePush() } }
+                .font(.footnote.weight(.medium))
+        } else {
+            Toggle("中断提醒", isOn: Binding(
+                get: { model.pushReady },
+                set: { enabled in
+                    Task {
+                        if enabled { await model.enablePush(push) }
+                        else { await model.disablePush() }
+                    }
+                }
+            ))
+            .labelsHidden()
+            .tint(Theme.accent)
+            .accessibilityIdentifier("enable-ios-alerts")
+        }
+    }
+
+    private var versionText: String {
+        let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+        return build.isEmpty ? short : "\(short) (\(build))"
+    }
+
+    private var supportSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionHeading(title: "支持")
+            SettingsGroup {
+                Link(destination: URL(string: "https://iotahome.site/zh/privacy")!) {
+                    SettingsRowLabel(
+                        icon: "hand.raised",
+                        tint: Theme.subdued,
+                        title: "隐私政策",
+                        showsChevron: true,
+                        opensExternal: true
+                    )
+                }
+                .buttonStyle(.plain)
+
+                SettingsDivider()
+
+                Link(destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula")!) {
+                    SettingsRowLabel(
+                        icon: "doc.text",
+                        tint: Theme.subdued,
+                        title: "订阅条款",
+                        showsChevron: true,
+                        opensExternal: true
+                    )
+                }
+                .buttonStyle(.plain)
+
+                SettingsDivider()
+
+                SettingsRowLabel(
+                    icon: "info.circle",
+                    tint: Theme.subdued,
+                    title: "版本",
+                    trailingText: versionText
+                )
+            }
+        }
+    }
+
+    private var accountSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionHeading(title: "账号")
+            SettingsGroup {
+                Button {
+                    Task { await model.signOut() }
+                } label: {
+                    SettingsRowLabel(
+                        icon: "rectangle.portrait.and.arrow.right",
+                        tint: Theme.subdued,
+                        title: "退出登录"
+                    )
+                }
+                .buttonStyle(.plain)
+
+                if model.profile?.deletionProvider != nil {
+                    SettingsDivider()
+                    Button {
+                        showDeletion = true
+                    } label: {
+                        SettingsRowLabel(
+                            icon: "trash",
+                            tint: Theme.danger,
+                            title: "删除账号",
+                            destructive: true,
+                            showsChevron: true
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("account-delete")
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var debugSection: some View {
+        #if DEBUG
+        let showDebug = ProcessInfo.processInfo.arguments.contains("-IOTADebugSettings")
+            || UserDefaults.standard.string(forKey: "IOTAMobileAPIBaseURL") != nil
+            || ProcessInfo.processInfo.arguments.contains("-IOTAPushPreview")
+        if showDebug {
+            VStack(alignment: .leading, spacing: 8) {
+                SectionHeading(title: "开发")
+                SettingsGroup {
                     if ProcessInfo.processInfo.arguments.contains("-IOTAPushPreview") {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Button("测试通知权限") { Task { await push.requestPermission() } }
-                                .accessibilityIdentifier("qa-push-permission")
-                            Text(push.permission == .authorized ? "系统通知权限已允许" : "尚未允许测试通知")
-                                .accessibilityIdentifier("qa-push-status").font(.footnote)
-                        }.card()
+                        Button("测试通知权限") { Task { await push.requestPermission() } }
+                            .accessibilityIdentifier("qa-push-permission")
+                            .buttonStyle(.plain)
+                        Text(push.permission == .authorized ? "系统通知权限已允许" : "尚未允许测试通知")
+                            .accessibilityIdentifier("qa-push-status")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.subdued)
+                            .padding(.horizontal, 16)
+                            .padding(.bottom, 8)
                     }
-                    DashboardDisclosure("测试环境") {
+                    VStack(alignment: .leading, spacing: 8) {
                         TextField("例如 http://192.168.x.x:4188", text: $debugAPIURL)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
@@ -738,92 +1033,19 @@ struct AccountView: View {
                             Text("当前：\(origin.absoluteString)")
                                 .font(.caption2).foregroundStyle(Theme.accent)
                         }
-                    }.card()
-                    #endif
-
-                    if model.profile != nil || model.profile?.deletionProvider != nil {
-                        VStack(spacing: 10) {
-                            if model.profile != nil {
-                                Button(role: .destructive) {
-                                    Task { await model.signOut() }
-                                } label: {
-                                    Text("退出登录").frame(maxWidth: .infinity)
-                                }.buttonStyle(MinimalSecondaryButtonStyle())
-                            }
-                            if model.profile?.deletionProvider != nil {
-                                Button(role: .destructive) {
-                                    showDeletion = true
-                                } label: {
-                                    Text("删除账号").font(.footnote.weight(.semibold)).frame(maxWidth: .infinity).padding(.vertical, 4)
-                                }
-                                .accessibilityIdentifier("account-delete")
-                            }
-                        }.card()
                     }
-                }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 14)
-                .disabled(model.busy)
-            }
-            .scrollIndicators(.hidden)
-        }
-        .navigationTitle("账号")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .navigationBar)
-        .sheet(isPresented: $showDeletion) { deletionSheet }
-        .onChange(of: model.accountID) { _, account in if account == nil { showDeletion = false } }
-        .task { await model.loadLoginOptions() }
-        .task(id: model.canPurchase) {
-            await model.loadProducts()
-            #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("-IOTAStoreProbe") {
-                for _ in 0..<30 {
-                    guard model.canPurchase, model.products.count < 2 else { break }
-                    do { try await Task.sleep(for: .seconds(120)) } catch { break }
-                    guard model.products.count < 2 else { break }
-                    await model.loadProducts()
+                    .padding(16)
                 }
             }
-            #endif
         }
-        .refreshable {
-            await model.loadLoginOptions()
-            await model.load()
-            await model.loadProducts()
-        }
-    }
-
-    private var plans: some View {
-        VStack(spacing: 10) {
-            ForEach(model.products) { product in
-                let year = product.id == MobileAccount.products[1]
-                Button {
-                    Task { await model.purchase(product) }
-                } label: {
-                    HStack {
-                        Text(year ? "按年订阅" : "按月订阅")
-                        Spacer()
-                        Text(product.displayPrice + (year ? "/年" : "/月")).monospacedDigit()
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .padding(.horizontal, 14).frame(minHeight: 46)
-                    .foregroundStyle(year ? Theme.background : Theme.ink)
-                    .background(year ? Theme.ink : Theme.elevated, in: RoundedRectangle(cornerRadius: 13))
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier(year ? "pro-yearly" : "pro-monthly")
-                .disabled(model.purchasePending)
-            }
-            Text("自动续订，可在 Apple 订阅设置中取消。")
-                .font(.caption).foregroundStyle(Theme.subdued)
-        }
+        #endif
     }
 
     private var deletionSheet: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("永久删除网站和 App 共用的 IOTA Watch 账号。网站收藏、设备和历史数据无法恢复。本机单独保存的收藏不受影响。")
+                    Text("永久删除网站和 App 共用的 IOTA Watch 账号。网站已关注的项目、设备和历史数据无法恢复。本机单独保存的关注不受影响。")
                     Text("删除会停止 IOTA Watch 网站 Pro 的续费，不会自动退款。已有 Apple 订阅不会自动取消，请先到 Apple 管理续订。")
                     Link("管理 Apple 订阅", destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
                         .accessibilityIdentifier("account-delete-apple-subscriptions")
@@ -838,8 +1060,17 @@ struct AccountView: View {
                         }.signInWithAppleButtonStyle(.white).frame(height: 44)
                     } else {
                         Button("用 Google 验证并删除", role: .destructive) {
-                            Task { await model.deleteUsingGoogle(authenticate) }
-                        }.accessibilityIdentifier("account-delete-confirm")
+                            Task { await model.deleteUsingGoogle { openURL($0) } }
+                        }
+                        .disabled(model.googleLoginInProgress)
+                        .accessibilityIdentifier("account-delete-confirm")
+                        if model.googleLoginInProgress, !model.busy {
+                            Text("请在 Safari 完成验证。")
+                                .font(.caption)
+                                .foregroundStyle(Theme.subdued)
+                            Button("取消") { model.cancelGoogleLogin() }
+                                .accessibilityIdentifier("account-delete-google-cancel")
+                        }
                     }
                     if model.busy { ProgressView("正在处理") }
                     if let message = model.message, !model.busy {
@@ -859,4 +1090,179 @@ struct AccountView: View {
         .interactiveDismissDisabled(model.busy)
     }
 
+}
+
+struct ProView: View {
+    let model: MobileAccount
+    @Environment(\.openURL) private var openURL
+    @State private var refundNote: String?
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                currentPlan
+
+                VStack(alignment: .leading, spacing: 8) {
+                    SectionHeading(title: "权益")
+                    SettingsGroup {
+                        benefit(icon: "desktopcomputer", title: "每个项目 100 台设备")
+                        SettingsDivider()
+                        benefit(icon: "square.stack.3d.up", title: "批量启动、停止、重启")
+                        SettingsDivider()
+                        benefit(icon: "arrow.down.circle", title: "远程更新 Agent")
+                        SettingsDivider()
+                        benefit(icon: "bell", title: "设备异常中断提醒")
+                    }
+                }
+
+                if model.profile?.pro != true {
+                    VStack(alignment: .leading, spacing: 10) {
+                        SectionHeading(title: "选择方案")
+                        if let profile = model.profile {
+                            if !profile.purchaseReady {
+                                Text("Apple 订阅暂未开放")
+                                    .font(.footnote)
+                                    .foregroundStyle(Theme.subdued)
+                                    .card()
+                            } else if model.products.isEmpty {
+                                HStack(spacing: 10) {
+                                    if model.loadingProducts {
+                                        ProgressView().controlSize(.small)
+                                    } else {
+                                        Text(model.productIssue ?? "正在读取价格")
+                                            .font(.footnote)
+                                            .foregroundStyle(Theme.subdued)
+                                        Spacer()
+                                        Button("重试") { Task { await model.loadProducts() } }
+                                            .font(.footnote.weight(.semibold))
+                                    }
+                                }
+                                .card()
+                            } else {
+                                plans
+                            }
+                        } else {
+                            Text("登录后可查看方案与订阅。")
+                                .font(.footnote)
+                                .foregroundStyle(Theme.subdued)
+                                .card()
+                        }
+                    }
+                }
+
+                SettingsGroup {
+                    Button {
+                        Task { await model.restore() }
+                    } label: {
+                        SettingsRowLabel(
+                            icon: "arrow.clockwise",
+                            tint: Theme.ink,
+                            title: "恢复购买"
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(model.profile?.purchaseReady != true)
+                    .accessibilityIdentifier("pro-restore")
+                }
+
+                #if DEBUG
+                if model.profile?.purchaseReady == true, UserDefaults.standard.string(forKey: "IOTAMobileAPIBaseURL") != nil {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Button("申请沙箱退款") { Task { await model.requestSandboxRefund() } }
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(Theme.warning)
+                        if let refundNote {
+                            Text(refundNote).font(.footnote).foregroundStyle(Theme.subdued)
+                        }
+                    }
+                }
+                #endif
+
+                Text("自动续订，可随时在 Apple 订阅设置中取消。")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.subdued)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(20)
+        }
+        .background(Theme.background)
+        .navigationTitle("IOTA Watch Pro")
+        .navigationBarTitleDisplayMode(.inline)
+        .task { await model.loadProducts() }
+    }
+
+    private var currentPlan: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let profile = model.profile {
+                if profile.pro {
+                    Text("Pro 已生效")
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+                    Text(profile.source == "apple" ? "Apple 订阅" : "网站订阅")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.ink)
+                    if let end = profile.periodEnd {
+                        Text("有效期至 \(AppFormat.date(Date(timeIntervalSince1970: end / 1000)))")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.subdued)
+                    }
+                } else {
+                    Text("当前：免费版")
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(Theme.ink)
+                    Text("每个项目 3 台 · 单台启停免费")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.subdued)
+                }
+            } else {
+                Text("未登录")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(Theme.ink)
+                Text("返回账号页登录后订阅。")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.subdued)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card(model.profile?.pro == true ? .accent : .standard)
+    }
+
+    private func benefit(icon: String, title: String) -> some View {
+        SettingsRowLabel(icon: icon, title: title)
+    }
+
+    private var plans: some View {
+        VStack(spacing: 10) {
+            ForEach(model.products) { product in
+                let year = product.id == MobileAccount.products[1]
+                Button {
+                    Task { await model.purchase(product) }
+                } label: {
+                    HStack {
+                        Text(year ? "按年订阅" : "按月订阅")
+                        Spacer()
+                        Text(product.displayPrice + (year ? "/年" : "/月")).monospacedDigit()
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 50)
+                    .frame(maxWidth: .infinity)
+                    .foregroundStyle(year ? Theme.background : Theme.ink)
+                    .background(year ? Theme.accent : Theme.elevated, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                    .overlay {
+                        if !year {
+                            RoundedRectangle(cornerRadius: 13)
+                                .strokeBorder(Theme.lineStrong, lineWidth: 0.75)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier(year ? "pro-yearly" : "pro-monthly")
+                .disabled(model.purchasePending)
+            }
+            Text("自动续订，可在 Apple 订阅设置中取消。")
+                .font(.caption)
+                .foregroundStyle(Theme.subdued)
+        }
+    }
 }

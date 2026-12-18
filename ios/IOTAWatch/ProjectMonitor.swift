@@ -3,7 +3,7 @@ import SwiftUI
 
 struct MonitorProject: Identifiable, Hashable {
     enum Group: String, CaseIterable {
-        case training = "AI 训练", compute = "算力与节点", mining = "挖矿与矿池"
+        case training = "AI 训练", compute = "算力与节点", mining = "算力与收益"
         var icon: String {
             switch self {
             case .training: "waveform.path.ecg"
@@ -113,6 +113,8 @@ struct ProjectReading: Codable, Sendable {
             }
         }
 
+        var displayLabel: String { label.trainingCopy }
+
         var display: String {
             guard let value else { return "—" }
             let text = switch value {
@@ -146,7 +148,7 @@ struct ProjectReading: Codable, Sendable {
             if amount != 0 && abs(amount) < Decimal(1) / 10_000 {
                 text = amount.formatted(.number.precision(.significantDigits(1...3)))
             } else if amount >= 100_000 {
-                text = amount.formatted(.number.notation(.compactName).precision(.fractionLength(0...2)))
+                text = amount.formatted(.number.notation(.compactName).precision(.fractionLength(0...2)).locale(AppFormat.locale))
             } else {
                 text = amount.formatted(.number.precision(.fractionLength(0...4)))
             }
@@ -289,7 +291,7 @@ struct ProjectReading: Codable, Sendable {
             return "上报设备 \(count.formatted(.number.precision(.fractionLength(0)))) 台 · 在线状态未知"
         }
         if workers.contains(where: { $0.state != nil }) {
-            let labels = [("mining", "挖矿"), ("waiting", "等待"), ("stale", "数据过期"), ("unavailable", "状态未知")]
+            let labels = [("mining", "算力中"), ("waiting", "等待"), ("stale", "数据过期"), ("unavailable", "状态未知")]
             let statuses = labels.compactMap { state, label -> String? in
                 let count = workers.filter { $0.state == state }.count
                 return count > 0 ? "\(label) \(count)" : nil
@@ -299,7 +301,7 @@ struct ProjectReading: Codable, Sendable {
         let online = workers.filter { $0.online == true }.count
         let offline = workers.filter { $0.online == false }.count
         let unknown = workers.count - online - offline
-        if online + offline == 0 { return "矿池上报 \(workers.count) 台 · 在线状态未知" }
+        if online + offline == 0 { return "算力池上报 \(workers.count) 台 · 在线状态未知" }
         let counts = "设备 · 在线 \(online) · 离线 \(offline)"
         return unknown == 0 ? counts : "\(counts) · 未知 \(unknown)"
     }
@@ -315,7 +317,7 @@ struct ProjectReading: Codable, Sendable {
         case "ok": note
         case "invalid": "地址或来源有误"
         case "not-found": "该来源暂无记录"
-        case "private-stats": "该地址未公开矿池数据。"
+        case "private-stats": "该地址未公开算力池数据。"
         case "connection-required": "请先连接网站账号"
         case "endpoint-unavailable": "原生查询服务暂未接通。"
         default: "读取失败，稍后重试"
@@ -327,13 +329,13 @@ struct ProjectReading: Codable, Sendable {
             let rewards = await MonitorAPI.rewards(for: watch.address)
             let now = Date.now
             var metrics: [Metric] = []
-            if let history = rewards.history {
+            if let history = rewards?.history {
                 let today = IotaEarnings.sumTodayUnits(history: history, now: now)
                 if let units = today.units {
                     metrics.append(.init(label: "今日收益", value: .number(units), unit: "IOTA"))
                 }
             }
-            if let totals = rewards.totals {
+            if let totals = rewards?.totals {
                 metrics += [.init(label: "累计收益", value: .number(totals.totalAmountEarned), unit: "IOTA"),
                             .init(label: "累计已付", value: .number(totals.totalAmountPaid), unit: "IOTA")]
             }
@@ -390,7 +392,8 @@ final class ProjectBoard {
         var id: String { watch.id }
     }
 
-    private(set) var pinned: [String] = UserDefaults.standard.stringArray(forKey: "pinnedProjects") ?? ["iota", "bnt", "xds", "prl"]
+    private let defaults: UserDefaults
+    private(set) var pinned: [String]
     private(set) var localEntries: [Entry] = []
     private(set) var websiteEntries: [Entry] = []
     var entries: [Entry] {
@@ -400,13 +403,17 @@ final class ProjectBoard {
     private(set) var readings: [String: ProjectReading] = [:]
     private var websiteReadings: [String: ProjectReading] = [:]
     private var websiteOwner: UUID?
+    private var websiteRefreshing = false
+    private var websiteChainScanPending = false
     private(set) var refreshing = false
 
-    init() {
-        if let data = UserDefaults.standard.data(forKey: "projectWatches") {
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        pinned = defaults.stringArray(forKey: "pinnedProjects") ?? ["iota", "bnt", "xds", "prl"]
+        if let data = defaults.data(forKey: "projectWatches") {
             localEntries = (try? JSONDecoder().decode([Entry].self, from: data)) ?? []
         }
-        if let data = UserDefaults.standard.data(forKey: "projectReadings") {
+        if let data = defaults.data(forKey: "projectReadings") {
             readings = (try? JSONDecoder().decode([String: ProjectReading].self, from: data)) ?? [:]
         }
     }
@@ -414,7 +421,7 @@ final class ProjectBoard {
     func togglePin(_ project: MonitorProject) {
         if pinned.contains(project.id) { pinned.removeAll { $0 == project.id } }
         else { pinned.append(project.id) }
-        UserDefaults.standard.set(pinned, forKey: "pinnedProjects")
+        defaults.set(pinned, forKey: "pinnedProjects")
     }
 
     func save(_ entry: Entry, reading: ProjectReading) {
@@ -442,11 +449,24 @@ final class ProjectBoard {
     }
 
     func refreshWebsite(includeChainScan: Bool) async {
-        guard let owner = websiteOwner else { return }
-        await read(websiteEntries.map(\.watch).filter { includeChainScan || $0.project != "xds" }) { id, next in
-            guard websiteOwner == owner, websiteEntries.contains(where: { $0.id == id }) else { return }
-            websiteReadings[id] = refreshed(next, previous: websiteReadings[id])
-        }
+        guard websiteOwner != nil else { return }
+        if includeChainScan { websiteChainScanPending = true }
+        if websiteRefreshing { return }
+        websiteRefreshing = true
+        defer { websiteRefreshing = false }
+        repeat {
+            guard let owner = websiteOwner else {
+                websiteChainScanPending = false
+                return
+            }
+            let scan = websiteChainScanPending
+            websiteChainScanPending = false
+            let watches = websiteEntries.map(\.watch).filter { scan || $0.project != "xds" }
+            await read(watches) { id, next in
+                guard websiteOwner == owner, websiteEntries.contains(where: { $0.id == id }) else { return }
+                websiteReadings[id] = refreshed(next, previous: websiteReadings[id])
+            }
+        } while websiteChainScanPending
     }
 
     func refresh(iota: [String], includeChainScan: Bool = true) async {
@@ -479,11 +499,11 @@ final class ProjectBoard {
     }
 
     private func persistEntries() {
-        if let data = try? JSONEncoder().encode(localEntries) { UserDefaults.standard.set(data, forKey: "projectWatches") }
+        if let data = try? JSONEncoder().encode(localEntries) { defaults.set(data, forKey: "projectWatches") }
     }
 
     private func persistReadings() {
-        if let data = try? JSONEncoder().encode(readings) { UserDefaults.standard.set(data, forKey: "projectReadings") }
+        if let data = try? JSONEncoder().encode(readings) { defaults.set(data, forKey: "projectReadings") }
     }
 }
 
@@ -529,8 +549,11 @@ struct ProjectsView<IotaMine: View, IotaNetwork: View>: View {
                         }
                         .buttonStyle(.plain)
                     } else if !MonitorProject.all.contains(where: matchesSearch) {
-                        Text("未找到项目，试试代币简称")
-                            .font(.subheadline).foregroundStyle(Theme.subdued).card()
+                        EmptyStateCard(
+                            title: "没有找到匹配的项目",
+                            message: "试试项目名称、代币简称，例如 BNT、Pearl、XDS。",
+                            icon: "magnifyingglass"
+                        )
                     }
 
                     ForEach([MonitorProject.Group.mining, .compute, .training], id: \.self) { group in
@@ -555,7 +578,7 @@ struct ProjectsView<IotaMine: View, IotaNetwork: View>: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle("项目")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.large)
         .searchable(text: $search, prompt: "搜索项目或代币")
     }
 
@@ -564,7 +587,7 @@ struct ProjectsView<IotaMine: View, IotaNetwork: View>: View {
     }
 
     private func directoryTiles(_ projects: [MonitorProject]) -> some View {
-        DashboardGrid {
+        LazyVStack(spacing: 8) {
             ForEach(projects) { project in
                 let count = watchCount(for: project)
                 NavigationLink {
@@ -589,22 +612,35 @@ struct ProjectsView<IotaMine: View, IotaNetwork: View>: View {
     }
 
     private func projectRow(_ project: MonitorProject, count: Int, pinned: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
-            HStack {
-                ProjectLogoView(project: project, size: 25)
-                Spacer()
-                if pinned {
-                    Image(systemName: "pin.fill").font(.caption2).foregroundStyle(Theme.accent)
-                        .accessibilityLabel("已置顶")
-                }
+        HStack(spacing: 12) {
+            ProjectLogoView(project: project, size: 36)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(project.name)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.ink)
+                    .lineLimit(2)
+                Text(count > 0 ? "\(count) 项关注" : project.needsAccount ? "需在网站连接账户" : project.name == project.symbol ? "公开查询" : project.symbol)
+                    .font(.caption)
+                    .foregroundStyle(count > 0 ? Theme.accent : Theme.subdued)
             }
-            Text(project.name.components(separatedBy: " · ").first ?? project.name)
-                .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
-                .lineLimit(2)
-            Text(count > 0 ? "\(count) 项关注" : project.needsAccount ? "网站连接" : project.name == project.symbol ? "公开查询" : project.symbol)
-                .font(.caption2).foregroundStyle(count > 0 ? Theme.accent : Theme.subdued)
+            Spacer(minLength: 6)
+            if pinned {
+                Image(systemName: "pin.fill").font(.caption2).foregroundStyle(Theme.accent)
+                    .accessibilityLabel("已置顶")
+            }
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Theme.subdued)
         }
-        .card(count > 0 ? .accent : .standard)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(count > 0 ? Theme.highlight : Theme.panel, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(count > 0 ? Theme.accent.opacity(0.22) : Theme.line, lineWidth: 0.5)
+        }
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
@@ -675,6 +711,7 @@ struct ProjectDetail: View {
     @State private var usdPerToken: Double?
     @State private var quoteMap: [String: Double] = [:]
     @FocusState private var editingAddress: Bool
+    @Environment(\.openURL) private var openURL
 
     private var watched: [ProjectBoard.Entry] {
         board.entries.filter { $0.watch.project == project.id }
@@ -682,56 +719,76 @@ struct ProjectDetail: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 16) {
                 if let currentReading {
                     result(currentReading)
                 } else if loading || entry != nil {
-                    HStack(spacing: 9) {
-                        ProgressView().controlSize(.small)
-                        Text(project.id == "xds" ? "正在扫描公开区块…" : "正在读取这个地址…")
-                            .font(.footnote).foregroundStyle(Theme.subdued)
-                    }.card()
+                    SkeletonCard(lines: 3)
                 }
-                if project.id == "bnt", entry == nil, !watched.isEmpty {
-                    bntSavedSummary(watched)
-                }
-                if entry == nil, !watched.isEmpty {
-                    SectionHeading(title: "我的关注", detail: "\(watched.count) 项")
-                    ForEach(watched) { item in
-                        NavigationLink {
-                            ProjectDetail(project: project, board: board, account: account, entry: item)
-                        } label: {
-                            ProjectWatchCard(entry: item, project: project, reading: board.reading(for: item.id))
-                        }.buttonStyle(.plain)
+
+                if entry == nil {
+                    if project.needsAccount {
+                        Link(destination: project.url) {
+                            HStack(spacing: 12) {
+                                Image(systemName: "arrow.up.right.square")
+                                    .font(.title3)
+                                    .foregroundStyle(Theme.accent)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("前往网站连接账户").font(.headline).foregroundStyle(Theme.ink)
+                                    Text("这个项目需要在网站完成账户授权后同步数据")
+                                        .font(.footnote).foregroundStyle(Theme.subdued)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Theme.subdued)
+                            }
+                            .heroCard(.accent)
+                        }
+                        .buttonStyle(.plain)
+                    } else if showLookup || (!loading && currentReading?.status != "ok") || watched.isEmpty {
+                        form
+                    } else {
+                        DashboardDisclosure("查询其他地址") { form }.card()
                     }
                 }
+
+                if entry == nil, !watched.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        SectionHeading(title: "我的关注", detail: "\(watched.count) 项")
+                        ForEach(watched) { item in
+                            NavigationLink {
+                                ProjectDetail(project: project, board: board, account: account, entry: item)
+                            } label: {
+                                ProjectWatchCard(entry: item, project: project, reading: board.reading(for: item.id))
+                            }.buttonStyle(.plain)
+                        }
+                    }
+                }
+
                 if let brief {
                     let time = brief.fetchedAt.map {
-                        Date(timeIntervalSince1970: $0 / 1000).formatted(date: .omitted, time: .shortened)
+                        AppFormat.time(Date(timeIntervalSince1970: $0 / 1000))
                     }
-                    if currentReading?.status == "ok" || (entry == nil && !watched.isEmpty) {
-                        DashboardDisclosure("全网动态", detail: time) { networkStrip(brief) }.card()
-                    } else {
-                        VStack(alignment: .leading, spacing: 12) {
-                            SectionHeading(title: "全网动态", detail: time)
-                            networkStrip(brief)
-                        }.card()
-                    }
+                    DashboardDisclosure("全网动态", detail: time, initiallyOpen: false) {
+                        networkStrip(brief)
+                    }.card()
                 } else if hasNetworkBrief && currentReading?.status != "ok" {
-                    Label(readingNetwork ? "读取全网数据…" : "全网数据不可用，下拉重试",
-                          systemImage: "globe")
-                        .font(.footnote).foregroundStyle(Theme.subdued).card()
+                    if readingNetwork {
+                        LoadingCard(text: "读取全网数据…")
+                    } else {
+                        InlineErrorCard(message: "全网数据暂不可用", retryTitle: "重试") {
+                            Task { await loadBrief() }
+                        }
+                    }
                 }
-                if project.needsAccount && currentReading?.status != "ok" {
-                    Link(destination: project.url) {
-                        Label("前往网站连接账号", systemImage: "arrow.up.right")
-                            .font(.headline).foregroundStyle(Theme.ink)
-                            .frame(maxWidth: .infinity, alignment: .leading).card(.accent)
-                    }.buttonStyle(.plain)
-                } else if !project.needsAccount && (showLookup || (!loading && (entry == nil || currentReading != nil) && currentReading?.status != "ok")) {
-                    if !showLookup && entry == nil && !watched.isEmpty {
-                        DashboardDisclosure("添加地址") { form }.card()
-                    } else { form }
+
+                if project.needsAccount && currentReading == nil {
+                    EmptyStateCard(
+                        title: "需要连接账户",
+                        message: "io.net / Vast.ai 需在网站授权。",
+                        icon: "person.badge.key",
+                        primaryTitle: "前往网站",
+                        primaryAction: { openURL(project.url) }
+                    )
                 }
             }
             .padding(16)
@@ -788,23 +845,34 @@ struct ProjectDetail: View {
         }
         .refreshable {
             async let network: Void = loadBrief()
+            async let quotes: Void = loadQuotes()
             if lookup != nil {
                 await query(reconcile: reconcileMode)
             }
-            await network
+            _ = await (network, quotes)
         }
-        .alert("加入快捷看板", isPresented: $naming) {
-            TextField("设备或钱包名称（可选）", text: $name)
-            Button("取消", role: .cancel) {}
-            Button("保存") {
-                if let lookup, let reading {
-                    board.save(.init(watch: lookup, name: String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))), reading: reading)
+        .sheet(isPresented: $naming) {
+            SaveWatchSheet(
+                title: watchedName,
+                initialName: name,
+                isSavedLocally: lookup.map { item in board.localEntries.contains { $0.id == item.id } } ?? false,
+                onSave: { cleaned in
+                    if let lookup, let reading {
+                        board.save(.init(watch: lookup, name: cleaned), reading: reading)
+                    }
+                },
+                onRemove: {
+                    if let lookup { board.remove(lookup.id) }
                 }
-            }
-            if let lookup, board.localEntries.contains(where: { $0.id == lookup.id }) {
-                Button("移出看板", role: .destructive) { board.remove(lookup.id) }
-            }
-        } message: { Text("仅保存在本机") }
+            )
+        }
+    }
+
+    private var watchedName: String {
+        guard let lookup else { return "关注地址" }
+        if board.websiteEntries.contains(where: { $0.id == lookup.id }) { return "网站已同步" }
+        let short = "\(lookup.address.prefix(8))…\(lookup.address.suffix(4))"
+        return "关注 \(short)"
     }
 
     private var currentReading: ProjectReading? {
@@ -816,60 +884,52 @@ struct ProjectDetail: View {
     }
 
     private var form: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeading(title: "查收益与状态")
-            if !project.sources.isEmpty {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(currentReading == nil ? "查询收益与状态" : "查询其他地址")
+                .font(.headline)
+                .foregroundStyle(Theme.ink)
+                .accessibilityAddTraits(.isHeader)
+            if project.id == "prl" {
+                Picker("查询范围", selection: $reconcileMode) {
+                    Text("全部算力池").tag(true)
+                    Text("单算力池").tag(false)
+                }
+                .pickerStyle(.segmented)
+            }
+            if !project.sources.isEmpty, !(project.id == "prl" && reconcileMode) {
                 if project.sources.count > 3 {
-                    Picker("矿池", selection: $provider) {
+                    Picker("算力池", selection: $provider) {
                         ForEach(project.sources) { Text($0.name).tag($0.id) }
                     }
                     .pickerStyle(.menu)
+                    .tint(Theme.ink)
                 } else {
-                    Picker("矿池", selection: $provider) {
+                    Picker("算力池", selection: $provider) {
                         ForEach(project.sources) { Text($0.name).tag($0.id) }
                     }
                     .pickerStyle(.segmented)
                 }
             }
             AddressInputField(placeholder: project.input, text: $address, accessibilityID: "projectAddress", focus: $editingAddress)
-            if project.id == "prl", provider == "luckypool" {
+            if project.id == "prl", provider == "luckypool", !reconcileMode {
                 AddressInputField(placeholder: "NOCK 收款地址（可选）", text: $nockAddress, accessibilityID: "projectNockAddress", focus: $editingAddress)
             }
             if inputError {
-                Text("地址无效").font(.caption).foregroundStyle(Theme.warning)
+                Label("地址无效，请检查后重试", systemImage: "exclamationmark.triangle.fill")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.warning)
             }
-            HStack(spacing: 8) {
-                if project.id == "prl" {
-                    Button {
-                        reconcileMode = true
-                        Task { await query(reconcile: true) }
-                    } label: {
-                        lookupButtonTitle(loading && reconcileMode, title: "全部矿池", prominent: true)
-                    }
-                    .buttonStyle(MinimalPrimaryButtonStyle())
-                    .accessibilityIdentifier("runProjectLookup")
-                    .disabled(loading)
-                    Button {
-                        reconcileMode = false
-                        Task { await query() }
-                    } label: {
-                        lookupButtonTitle(loading && !reconcileMode, title: "单矿池", prominent: false)
-                    }
-                    .buttonStyle(MinimalSecondaryButtonStyle())
-                    .disabled(loading)
-                } else {
-                    Button {
-                        reconcileMode = false
-                        Task { await query() }
-                    } label: {
-                        lookupButtonTitle(loading && !reconcileMode, title: "查询", prominent: true)
-                    }
-                    .buttonStyle(MinimalPrimaryButtonStyle())
-                    .accessibilityIdentifier("runProjectLookup")
-                    .disabled(loading)
-                }
+            Button {
+                if project.id != "prl" { reconcileMode = false }
+                Task { await query(reconcile: reconcileMode) }
+            } label: {
+                lookupButtonTitle(loading, title: project.id == "prl" && reconcileMode ? "查询全部算力池" : "查询", prominent: true)
             }
-        }.card()
+            .buttonStyle(MinimalPrimaryButtonStyle())
+            .accessibilityIdentifier("runProjectLookup")
+            .disabled(loading)
+        }
+        .card(.elevated)
     }
 
     @ViewBuilder
@@ -944,22 +1004,25 @@ struct ProjectDetail: View {
         let workers = (data.workers ?? []).filter { bnt ? BntWorkerState.matches($0.state, filter: bntFilter) : true }
         return VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    SectionHeading(title: entry.flatMap { $0.watch == lookup && !$0.name.isEmpty ? $0.name : nil } ?? "地址看板", detail: data.source)
+                HStack(alignment: .center) {
+                    SectionHeading(title: entry.flatMap { $0.watch == lookup && !$0.name.isEmpty ? $0.name : nil } ?? "查询结果", detail: data.source?.trainingCopy)
                     if let lookup, data.status == "ok", !board.entries.contains(where: { $0.id == lookup.id }) {
                         Button { name = ""; naming = true } label: {
-                            Image(systemName: "bookmark").frame(width: 44, height: 44)
-                        }.accessibilityLabel("加入快捷看板")
+                            Image(systemName: "bookmark")
+                                .frame(width: 44, height: 44)
+                        }
+                        .foregroundStyle(Theme.ink)
+                        .accessibilityLabel("关注此地址")
                     }
                 }
                 if !primary.isEmpty {
                     DashboardGrid {
                         ForEach(Array(primary.enumerated()), id: \.offset) { _, metric in
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(metric.label).font(.caption).foregroundStyle(Theme.subdued)
+                                Text(metric.displayLabel).font(.caption).foregroundStyle(Theme.subdued)
                                 Text(metric.detailSummary).font(.title3.weight(.semibold)).monospacedDigit()
                                     .lineLimit(1).minimumScaleFactor(0.62)
-                                    .foregroundStyle(metric.isOffline ? Theme.warning : data.isStale ? Theme.ink : Theme.accent)
+                                    .foregroundStyle(metric.isOffline ? Theme.warning : Theme.ink)
                                 if let usd = metricUsdLine(metric) {
                                     Text(usd).font(.caption2).foregroundStyle(Theme.subdued)
                                 }
@@ -982,9 +1045,9 @@ struct ProjectDetail: View {
                         .font(.caption.weight(.medium)).foregroundStyle(data.workerTint)
                 }
                 if data.isStale || primary.isEmpty || project.id == "xds", let message = data.message {
-                    Text(message).font(.caption).foregroundStyle(data.isStale ? Theme.warning : Theme.subdued)
+                    Text(message.trainingCopy).font(.caption).foregroundStyle(data.isStale ? Theme.warning : Theme.subdued)
                 } else if let date = data.date {
-                    Text("更新 \(date.formatted(date: .omitted, time: .shortened))")
+                    Text("更新 \(AppFormat.time(date))")
                         .font(.caption2).foregroundStyle(Theme.subdued)
                 }
             }
@@ -1004,7 +1067,10 @@ struct ProjectDetail: View {
                             Button(trendLoading ? "正在读取趋势…" : "24 小时算力趋势") {
                                 Task { await loadTrend() }
                             }
-                            .font(.subheadline.weight(.semibold)).disabled(trendLoading || loading)
+                            .font(.subheadline.weight(.semibold))
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                            .disabled(trendLoading || loading)
                             Spacer()
                             if trendUnavailable {
                                 Text("暂无趋势").font(.caption).foregroundStyle(Theme.subdued)
@@ -1015,7 +1081,7 @@ struct ProjectDetail: View {
                         DashboardDisclosure("完整指标", detail: "\(allMetrics.count) 项") {
                             DashboardGrid {
                                 ForEach(Array(allMetrics.enumerated()), id: \.offset) { _, metric in
-                                    DashboardStat(title: metric.label, value: metric.display)
+                                    DashboardStat(title: metric.displayLabel, value: metric.display)
                                 }
                             }
                         }
@@ -1024,16 +1090,16 @@ struct ProjectDetail: View {
                         DashboardDisclosure("LuckyPool NOCK", detail: nock.source ?? "NOCK") {
                             DashboardGrid {
                                 ForEach(Array(metrics.enumerated()), id: \.offset) { _, metric in
-                                    DashboardStat(title: metric.label, value: metric.display)
+                                    DashboardStat(title: metric.displayLabel, value: metric.display)
                                 }
                             }
                             if let note = nock.note {
-                                Text(note).font(.caption).foregroundStyle(Theme.warning)
+                                Text(note.trainingCopy).font(.caption).foregroundStyle(Theme.warning)
                             }
                         }
                     }
                     if let reconcile = data.reconcile, !reconcile.accounts.isEmpty {
-                        DashboardDisclosure("矿池对账", detail: "\(reconcile.accounts.count) 个来源") {
+                        DashboardDisclosure("算力池对账", detail: "\(reconcile.accounts.count) 个来源") {
                         ForEach(reconcile.accounts) { row in
                             HStack {
                                 Text(project.sources.first { $0.id == row.pool }?.name ?? row.pool)
@@ -1127,7 +1193,7 @@ struct ProjectDetail: View {
                         Button("继续往前查") { Task { await query(before: before) } }
                             .buttonStyle(MinimalSecondaryButtonStyle()).disabled(loading)
                     }
-                    DashboardDisclosure("地址与收藏") {
+                    DashboardDisclosure("地址与关注") {
                         if let lookup, !loading {
                             CopyableAddressRow(label: "查询地址", value: lookup.address)
                             if board.websiteEntries.contains(where: { $0.id == lookup.id }) {
@@ -1139,7 +1205,7 @@ struct ProjectDetail: View {
                                     naming = true
                                 } label: {
                                     Label(
-                                        board.localEntries.contains { $0.id == lookup.id } ? "编辑看板收藏" : "加入快捷看板",
+                                        board.localEntries.contains { $0.id == lookup.id } ? "编辑关注名称" : "关注此地址",
                                         systemImage: board.localEntries.contains { $0.id == lookup.id } ? "bookmark.fill" : "bookmark"
                                     )
                                     .font(.subheadline.weight(.semibold))
@@ -1203,18 +1269,18 @@ struct ProjectDetail: View {
     private func networkStrip(_ brief: ProjectBrief) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             if let note = brief.note {
-                Text(note).font(.caption).foregroundStyle(Theme.warning)
+                Text(note.trainingCopy).font(.caption).foregroundStyle(Theme.warning)
             }
             DashboardGrid {
                 ForEach(Array(brief.metrics.prefix(2).enumerated()), id: \.offset) { _, metric in
-                    DashboardStat(title: metric.label, value: metric.summaryValue, detail: metric.unit)
+                    DashboardStat(title: metric.displayLabel, value: metric.summaryValue, detail: metric.unit)
                 }
             }
             if brief.metrics.count > 2 {
                 DashboardDisclosure("更多网络指标") {
                     DashboardGrid {
                         ForEach(Array(brief.metrics.dropFirst(2).enumerated()), id: \.offset) { _, metric in
-                            DashboardStat(title: metric.label, value: metric.display)
+                            DashboardStat(title: metric.displayLabel, value: metric.display)
                         }
                     }
                 }
@@ -1263,7 +1329,7 @@ struct ProjectDetail: View {
         let rewardUsd = bntUsd.map { usdSuffix(rewardSum, usd: $0) } ?? ""
         return LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
             summaryTile("地址", "\(byAddress.count) · \(readings.count)/\(byAddress.count) 有数据")
-            summaryTile("Worker", "\(mining) 挖 / \(waiting) 待 / \(attention) 关注")
+            summaryTile("Worker", "\(mining) 运行 / \(waiting) 待 / \(attention) 关注")
             summaryTile("近 24h 已付", reward.isEmpty ? "—" : "\(rewardSum.formatted(.number.precision(.fractionLength(0...4)))) BNT\(rewardUsd)")
             summaryTile("累计已付", paid.isEmpty ? "—" : "\(paidSum.formatted(.number.precision(.fractionLength(0...4)))) BNT")
             summaryTile("待付", balance.isEmpty ? "—" : "\(balanceSum.formatted(.number.precision(.fractionLength(0...4)))) BNT")
@@ -1352,7 +1418,7 @@ struct ProjectAddressList: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                SectionHeading(title: "我的地址", detail: "\(entries.count) 个")
+                SectionHeading(title: "我的关注", detail: "\(entries.count) 个")
                 ForEach(entries) { entry in
                     NavigationLink {
                         ProjectDetail(project: project, board: board, account: account, entry: entry)
@@ -1363,7 +1429,7 @@ struct ProjectAddressList: View {
                 NavigationLink {
                     ProjectDetail(project: project, board: board, account: account)
                 } label: {
-                    Text("查询其他公开地址").frame(maxWidth: .infinity)
+                    Label("查询其他公开地址", systemImage: "plus").frame(maxWidth: .infinity)
                 }.buttonStyle(MinimalSecondaryButtonStyle())
             }.padding(20)
         }
@@ -1391,7 +1457,7 @@ struct ProjectWatchCard: View {
             }
             if let reading, let state = reading.workerSummary { Text(state).font(.caption).foregroundStyle(reading.workerTint) }
             if metrics.isEmpty {
-                Text(reading?.message ?? "等待数据")
+                Text((reading?.message ?? "等待数据").trainingCopy)
                     .font(.footnote).foregroundStyle(Theme.subdued)
             } else {
                 DashboardGrid {

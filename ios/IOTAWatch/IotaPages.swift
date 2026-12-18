@@ -21,6 +21,7 @@ struct MinerPage: View {
     @State private var loadingStatus = true
     @State private var points: [TrainingPoint] = []
     @State private var loadingHistory = false
+    @State private var historyFailed = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -47,21 +48,24 @@ struct MinerPage: View {
     private var statusPage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                if loadingStatus {
-                    HStack(spacing: 10) {
-                        ProgressView()
-                        Text("读取采样中…").font(.subheadline).foregroundStyle(Theme.subdued)
-                    }.card()
+                if loadingStatus && status == nil {
+                    SkeletonCard(lines: 3)
                 } else if let status {
+                    if statusFailed {
+                        Label("更新失败，显示上次官方采样", systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption)
+                            .foregroundStyle(Theme.warning)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
                             StatusPill(text: status.isActive ? "活跃" : "未活跃", tint: status.isActive ? Theme.accent : Theme.warning)
                             Spacer()
-                            Text("官方采样 \(status.sampledAt.formatted(.dateTime.month(.twoDigits).day(.twoDigits).hour().minute()))")
+                            Text("官方采样 \(AppFormat.monthDayTime(status.sampledAt))")
                                 .font(.caption).foregroundStyle(Theme.subdued)
                         }
                         DashboardGrid {
-                            DashboardStat(title: "训练吞吐", value: status.throughputPerHour.formatted(.number.notation(.compactName).precision(.fractionLength(0...2))), detail: "tokens/h", accent: true)
+                            DashboardStat(title: "训练吞吐", value: AppFormat.compact(status.throughputPerHour), detail: "tokens/h", accent: true)
                             DashboardStat(title: "激活处理量", value: status.activationCount.formatted(.number.precision(.fractionLength(0))))
                         }
                     }.card(.accent)
@@ -70,35 +74,52 @@ struct MinerPage: View {
                         line("模型分区", "第 \(Int(status.layer) + 1) 段（L\(Int(status.layer))）")
                         line("位置", [status.locationName, status.locationCountry].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " "))
                         line("训练吞吐", "\(status.throughputPerHour.formatted()) tokens/h")
-                        line("注册时间", Date(timeIntervalSince1970: status.registrationTime).formatted(date: .abbreviated, time: .omitted))
+                        line("注册时间", AppFormat.date(Date(timeIntervalSince1970: status.registrationTime)))
                         Divider().overlay(Theme.line)
                         CopyableAddressRow(label: "Miner ID", value: status.hotkey)
                         CopyableAddressRow(label: "Coldkey", value: status.coldkey)
                     }.card()
                 } else if statusFailed {
-                    Text("暂时读不到官方轮次，下拉重试。")
-                        .font(.subheadline).foregroundStyle(Theme.warning).card()
+                    InlineErrorCard(message: "暂时读不到官方轮次", retryTitle: "重试") {
+                        Task { await loadStatus(forceRefresh: true) }
+                    }
                 } else if missing {
-                    Text("当前轮次未找到该节点，历史收益仍可查。")
-                        .font(.subheadline).foregroundStyle(Theme.subdued).card()
+                    EmptyStateCard(
+                        title: "当前轮次未找到该节点",
+                        message: "刚启动训练时需要等下一次采样；历史收益和累计记账仍可查看。",
+                        icon: "clock"
+                    )
                 }
             }.padding(16)
         }
-        .refreshable { await loadStatus() }
+        .refreshable {
+            await loadStatus(forceRefresh: true)
+            await loadHistory()
+        }
     }
 
     private var historyPage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                if loadingHistory || loadingStatus {
-                    HStack(spacing: 10) {
-                        ProgressView()
-                        Text("读取训练记录中…").font(.subheadline).foregroundStyle(Theme.subdued)
-                    }.card()
+                if (loadingHistory || loadingStatus) && points.isEmpty {
+                    SkeletonCard(lines: 4)
+                } else if historyFailed && points.isEmpty {
+                    InlineErrorCard(message: "训练记录读取失败", retryTitle: "重试") {
+                        Task { await loadHistory() }
+                    }
                 } else if points.isEmpty {
-                    Text(status?.runId == nil ? "暂无训练轮次" : "近 7 天无训练记录")
-                        .font(.subheadline).foregroundStyle(Theme.subdued).card()
+                    EmptyStateCard(
+                        title: status?.runId == nil ? "暂无训练轮次" : "近 7 天无训练记录",
+                        message: "有本机训练采样后会显示吞吐趋势和记录。",
+                        icon: "chart.xyaxis.line"
+                    )
                 } else {
+                    if historyFailed {
+                        Label("更新失败，显示上次训练记录", systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption)
+                            .foregroundStyle(Theme.warning)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     Chart(points.prefix(40).reversed()) { point in
                         if let throughput = point.throughput {
                             LineMark(x: .value("轮次", point.epoch), y: .value("tokens/h", throughput * 3600))
@@ -111,7 +132,7 @@ struct MinerPage: View {
                             AxisGridLine()
                             AxisValueLabel {
                                 if let rate = tick.as(Double.self) {
-                                    Text(rate.formatted(.number.notation(.compactName).precision(.fractionLength(0...1))))
+                                    Text(AppFormat.compact(rate, fraction: 0...1))
                                 }
                             }
                         }
@@ -142,13 +163,16 @@ struct MinerPage: View {
             }.padding(16)
         }
         .task(id: status?.runId) { await loadHistory() }
+        .refreshable { await loadStatus(forceRefresh: true); await loadHistory() }
     }
 
     private var checkPage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if loadingStatus {
-                    ProgressView("读取采样中…")
+                    LoadingCard(text: "读取采样中…")
+                } else if findings.isEmpty {
+                    EmptyStateCard(title: "暂未发现异常", message: "已检查官方采样，当前没有需要处理的项。", icon: "checkmark.circle")
                 } else {
                     ForEach(findings) { finding in
                         VStack(alignment: .leading, spacing: 8) {
@@ -164,14 +188,14 @@ struct MinerPage: View {
     }
 
     private var findings: [Finding] {
-        if statusFailed { return [.init(title: "无法确认训练状态", detail: "请在运行页下拉重试。", warn: true)] }
+        if statusFailed { return [.init(title: "无法确认训练状态", detail: "请在运行页下拉刷新重试。", warn: true)] }
         guard let status else {
             return [.init(title: "名单中没有该 Miner ID", detail: "刚启动训练？请等下一次采样。", warn: true)]
         }
         var notes = [Finding]()
         let age = Date().timeIntervalSince(status.sampledAt)
         if age > 15 * 60 {
-            notes.append(.init(title: "采样已超过 15 分钟", detail: "上次采样 \(status.sampledAt.formatted(date: .omitted, time: .shortened))，请核对设备心跳。", warn: true))
+            notes.append(.init(title: "采样已超过 15 分钟", detail: "上次采样 \(AppFormat.time(status.sampledAt))，请核对设备心跳。", warn: true))
         }
         if !status.isActive {
             notes.append(.init(title: "官方标记为未活跃", detail: "请检查本机训练程序和采样时间。", warn: true))
@@ -193,29 +217,48 @@ struct MinerPage: View {
         }.font(.subheadline)
     }
 
-    private func loadStatus() async {
+    private func loadStatus(forceRefresh: Bool = false) async {
+        guard !loadingStatus else { return }
         loadingStatus = true
         defer { loadingStatus = false }
         guard let runs = try? await MonitorAPI.activeRuns() else {
-            if !Task.isCancelled { status = nil; statusFailed = true }
+            if !Task.isCancelled { statusFailed = true }
             return
         }
-        statusFailed = false
-        let result = await MonitorAPI.locate([miner.id], in: runs)
+        let result = await MonitorAPI.locate([miner.id], in: runs, forceRefresh: forceRefresh)
         let found = result.matches[miner.id]
-        if !Task.isCancelled {
+        guard !Task.isCancelled else { return }
+        if let found {
             status = found
-            missing = found == nil && result.complete
-            statusFailed = found == nil && !result.complete
+            missing = false
+            statusFailed = false
+        } else if result.complete {
+            status = nil
+            missing = true
+            statusFailed = false
+        } else {
+            // Keep the last known sample on a partial failure instead of clearing it.
+            missing = false
+            statusFailed = true
         }
     }
 
     private func loadHistory() async {
-        guard let runID = status?.runId else { points = []; return }
+        guard let runID = status?.runId else {
+            points = []
+            historyFailed = false
+            return
+        }
         loadingHistory = true
         defer { loadingHistory = false }
         let next = await MonitorAPI.training(runID: runID, hotkey: miner.id)
-        if !Task.isCancelled { points = next }
+        guard !Task.isCancelled else { return }
+        if let next {
+            points = next
+            historyFailed = false
+        } else {
+            historyFailed = true
+        }
     }
 }
 
@@ -274,9 +317,11 @@ struct RunPage: View {
                     }.card()
                 }
                 if loading {
-                    HStack(spacing: 10) { ProgressView(); Text("正在读取本轮节点").font(.subheadline).foregroundStyle(Theme.subdued) }.card()
+                    SkeletonCard(lines: 3)
                 } else if listFailed {
-                    Text("节点列表读取失败").foregroundStyle(Theme.warning).card()
+                    InlineErrorCard(message: "节点列表读取失败", retryTitle: "重新读取") {
+                        Task { await reloadRun() }
+                    }
                 } else {
                     AddressInputField(placeholder: "在本轮中搜索 Miner ID", text: $query, accessibilityID: "runMinerSearch")
                     Text(query.isEmpty ? "吞吐前 \(shown.count) 台 / 共 \(miners.count) 台" : "\(shown.count) 条匹配")
@@ -302,6 +347,10 @@ struct RunPage: View {
         .background(Theme.background)
         .navigationTitle("训练轮次")
         .navigationBarTitleDisplayMode(.inline)
+        .refreshable {
+            await reloadRun()
+            await refreshProgress()
+        }
         .task {
             if capacity == nil { loadedCapacity = await MonitorAPI.runCapacities()[run.id] }
         }
@@ -314,6 +363,17 @@ struct RunPage: View {
                 loading = false
             }
             await current
+        }
+    }
+
+    private func reloadRun() async {
+        loading = true
+        listFailed = false
+        let next = await MonitorAPI.miners(on: run.id, forceRefresh: true)?.sorted { $0.throughput > $1.throughput }
+        if !Task.isCancelled {
+            listFailed = next == nil
+            miners = next ?? []
+            loading = false
         }
     }
 

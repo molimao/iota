@@ -8,6 +8,7 @@ struct IOTAWatchApp: App {
         WindowGroup {
             WatchHome()
                 .environment(push)
+                .environment(\.locale, AppFormat.locale)
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
         }
@@ -19,7 +20,7 @@ struct ProjectGlyph: View {
 
     var body: some View {
         let tint = switch group {
-        case .training: Theme.accent
+        case .training: Theme.success
         case .compute: Theme.compute
         case .mining: Theme.ink
         }
@@ -69,9 +70,15 @@ private struct WatchHome: View {
     @State private var snapshot: NetworkSnapshot?
     @State private var activeMiners: [String: OfficialMiner] = [:]
     @State private var refreshing = false
+    @State private var refreshForceQueued = false
     @State private var failed = false
     @State private var showOtherProjects = false
     @State private var hapticTick = 0
+    @State private var projectBriefs: [String: ProjectBrief] = [:]
+    @AppStorage("iotaOnboardingSeen") private var onboardingSeen = false
+    @State private var showOnboarding = false
+
+    private static let networkBriefProjects: Set<String> = ["bnt", "xid", "quantus", "nosana", "flyai", "xds"]
 
     private var localSaved: [SavedMiner] {
         (try? JSONDecoder().decode([SavedMiner].self, from: savedData)) ?? []
@@ -118,18 +125,41 @@ private struct WatchHome: View {
                 ZStack {
                     AmbientBackdrop()
                     ScrollView {
-                        VStack(alignment: .leading, spacing: 22) {
-                            brand
+                        VStack(alignment: .leading, spacing: 20) {
                             quickBoard
                         }
                         .padding(.horizontal, 20)
-                        .padding(.vertical, 14)
+                        .padding(.top, 6)
+                        .padding(.bottom, 28)
                     }
                     .scrollIndicators(.hidden)
                 }
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar(.hidden, for: .navigationBar)
-                .refreshable { await refreshBoard() }
+                .navigationTitle("总览")
+                .navigationBarTitleDisplayMode(.large)
+                .toolbar {
+                    ToolbarItemGroup(placement: .topBarTrailing) {
+                        NavigationLink {
+                            MinersView(saved: saved, save: save, remove: remove, websiteIDs: websiteMinerIDs)
+                        } label: {
+                            Image(systemName: "magnifyingglass")
+                        }
+                        .accessibilityLabel("查询公开 Miner ID")
+                        Button {
+                            hapticTick += 1
+                            Task { await refreshBoard(forceRefresh: true) }
+                        } label: {
+                            if refreshing || board.refreshing {
+                                ProgressView().controlSize(.small)
+                            } else {
+                                Image(systemName: "arrow.clockwise")
+                            }
+                        }
+                        .accessibilityLabel("刷新总览")
+                        .disabled(refreshing || board.refreshing)
+                        .sensoryFeedback(.impact(weight: .light), trigger: hapticTick)
+                    }
+                }
+                .refreshable { await refreshBoard(forceRefresh: true) }
             }
             .id(account.accountID)
             .tabItem { Label("总览", systemImage: "waveform.path.ecg") }
@@ -182,15 +212,36 @@ private struct WatchHome: View {
                 .tabItem { Label("账号", systemImage: "person.crop.circle") }
                 .tag(3)
         }
-        #if DEBUG
+        .fullScreenCover(isPresented: $showOnboarding) {
+            OnboardingView(
+                onLogin: { finishOnboarding(to: 3) },
+                onLookup: { finishOnboarding(to: 2) },
+                onBrowse: { finishOnboarding(to: 2) },
+                onDismiss: { finishOnboarding(to: nil) }
+            )
+        }
         .onAppear {
+            #if DEBUG
             MobileEndpoint.applyLaunchArguments()
             let args = ProcessInfo.processInfo.arguments
             if args.contains("-IOTAAccountPreview") || args.contains("-IOTAPushPreview") { tab = 3 }
             else if args.contains("-IOTAMinerPreview") || args.contains("-IOTARewardsPreview") || args.contains("-IOTAIotaPagePreview") || args.contains("-IOTAProjectsPreview") || projectPreview != nil { tab = 2 }
             else if args.contains("-IOTADevicesPreview") { tab = 1 }
+            if args.contains("-IOTABackgroundRefreshPreview") {
+                Task { _ = await BackgroundRefresh.run() }
+            }
+            if args.contains("-IOTAOnboardingPreview") {
+                showOnboarding = true
+            } else if !onboardingSeen, !args.contains(where: { $0.hasPrefix("-IOTA") }) {
+                showOnboarding = true
+            }
+            #else
+            if !onboardingSeen { showOnboarding = true }
+            #endif
         }
-        #endif
+        .onOpenURL { url in
+            Task { await account.handleAuthCallback(url) }
+        }
         .onChange(of: push.openCount, initial: true) { _, opens in
             guard opens > 0 else { return }
             if account.accountID != nil {
@@ -204,6 +255,8 @@ private struct WatchHome: View {
         .task(id: push.token) { if let token = push.token { await account.registerPush(token) } }
         .task(id: account.accountID) {
             if account.accountID != nil {
+                onboardingSeen = true
+                if showOnboarding { showOnboarding = false }
                 await fleet.refresh(using: account)
                 if account.pushRequested, await push.refreshPermission() {
                     push.register()
@@ -211,6 +264,12 @@ private struct WatchHome: View {
                 }
             } else {
                 fleet.reset()
+                #if DEBUG
+                if ProcessInfo.processInfo.arguments.contains("-IOTADevicesSamplePreview") {
+                    fleet.loadSampleForPreview()
+                    tab = 1
+                }
+                #endif
             }
         }
         .task { await account.listen() }
@@ -227,9 +286,13 @@ private struct WatchHome: View {
                 _ = await permission
             }
         }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { BackgroundRefresh.schedule() }
+        }
         .task(id: WebsiteBoardInput(owner: account.accountID, entries: account.websiteAddresses)) {
             board.setWebsite(account.websiteAddresses, owner: account.accountID)
             await board.refreshWebsite(includeChainScan: true)
+            await refreshNetworkBriefs()
         }
         .task(id: scenePhase == .active && tab == 0) {
             guard scenePhase == .active, tab == 0 else { return }
@@ -247,198 +310,196 @@ private struct WatchHome: View {
         }
     }
 
-    private var brand: some View {
-        HStack(spacing: 10) {
-            BrandLogoView(size: 30)
-
-            VStack(alignment: .leading, spacing: 1) {
-                Text("IOTA Watch")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.ink)
-            }
-
-            Spacer()
-
-            NavigationLink {
-                MinersView(saved: saved, save: save, remove: remove, websiteIDs: websiteMinerIDs)
-            } label: {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(Theme.ink.opacity(0.9))
-                    .frame(width: 36, height: 36)
-                    .background(Theme.panel, in: Circle())
-                    .overlay { Circle().strokeBorder(Theme.line, lineWidth: 0.5) }
-            }
-            .accessibilityLabel("查询 IOTA 收益")
-
-            Button {
-                hapticTick += 1
-                Task { await refreshBoard() }
-            } label: {
-                Group {
-                    if refreshing || board.refreshing {
-                        ProgressView().controlSize(.small).tint(Theme.subdued)
-                    } else {
-                        Image(systemName: "arrow.clockwise")
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundStyle(Theme.ink.opacity(0.9))
-                    }
-                }
-                .frame(width: 36, height: 36)
-                .background(Theme.panel, in: Circle())
-                .overlay { Circle().strokeBorder(Theme.line, lineWidth: 0.5) }
-            }
-            .accessibilityLabel("刷新快捷看板")
-            .disabled(refreshing || board.refreshing)
-            .sensoryFeedback(.impact(weight: .light), trigger: hapticTick)
-        }
+    private func finishOnboarding(to target: Int?) {
+        onboardingSeen = true
+        showOnboarding = false
+        if let target { tab = target }
     }
 
     private var quickBoard: some View {
         let entriesByProject = Dictionary(grouping: board.entries, by: \.watch.project)
         let tiles = boardProjects.map { overviewTile($0, entries: entriesByProject[$0.id] ?? []) }
-        let withData = tiles.filter { !$0.metrics.isEmpty && !$0.stale } + tiles.filter { !$0.metrics.isEmpty && $0.stale }
-        let withoutData = tiles.filter { $0.metrics.isEmpty }
+        // Keep every pinned or followed project visible, even when it has no data yet (e.g. XDS before an address is added).
+        let primaryTiles = tiles.filter { $0.count > 0 || board.pinned.contains($0.project.id) }
+        let withData = primaryTiles.filter { !$0.metrics.isEmpty && !$0.stale } + primaryTiles.filter { !$0.metrics.isEmpty && $0.stale }
+        let withoutData = primaryTiles.filter { $0.metrics.isEmpty }
+        let otherCount = tiles.count - primaryTiles.count
         let totalFollows = tiles.reduce(0) { $0 + $1.count }
 
-        return VStack(alignment: .leading, spacing: 24) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("总览")
-                    .font(.system(size: 30, weight: .semibold))
-                    .foregroundStyle(Theme.ink)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier("monitor-overview")
+        return VStack(alignment: .leading, spacing: 20) {
+            overviewStatus
 
+            if account.accountID != nil {
                 HStack(spacing: 8) {
                     Text("\(totalFollows) 项关注")
-                    if account.accountID != nil {
+                    if board.websiteEntries.count > 0 || account.websiteAddressError {
                         Text("·").foregroundStyle(Theme.lineStrong)
                         Label(
-                            account.websiteAddressError ? "同步失败" : "网站收藏 \(board.websiteEntries.count)",
+                            account.websiteAddressError ? "同步失败" : "网站已同步 \(board.websiteEntries.count)",
                             systemImage: account.websiteAddressError ? "exclamationmark.icloud" : "icloud"
                         )
                         .foregroundStyle(account.websiteAddressError ? Theme.warning : Theme.accent)
                     }
                 }
-                .font(.caption)
+                .font(.footnote)
                 .foregroundStyle(Theme.subdued)
                 .monospacedDigit()
             }
 
-            if account.accountID != nil, !fleet.attentionDevices.isEmpty {
-                Button {
-                    fleet.filter = .attention
-                    tab = 1
-                } label: {
-                    HStack(alignment: .center, spacing: 12) {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(Theme.warning)
-                            .font(.title3)
-                            .frame(width: 36, height: 36)
-                            .background(Theme.warning.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("\(fleet.attentionDevices.count) 台设备需要处理")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Theme.ink)
-                            Text(fleet.attentionDevices.prefix(3).map { "\($0.name)（\($0.agent?.phaseTitle ?? "异常")）" }.joined(separator: "、"))
-                                .font(.caption)
-                                .foregroundStyle(Theme.warning)
-                                .lineLimit(2)
-                        }
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Theme.warning)
-                    }
-                    .card(.warning)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("overview-device-alert")
-            }
-
-            if withData.isEmpty {
+            if primaryTiles.isEmpty {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text(totalFollows == 0 ? "添加第一个项目" :
-                         board.refreshing ? "正在更新…" : "暂无项目数据")
-                        .font(.headline).foregroundStyle(Theme.ink)
                     HStack(spacing: 10) {
-                        Button("添加项目") { tab = 2 }
-                            .buttonStyle(MinimalPrimaryButtonStyle())
-
+                        Image(systemName: "waveform.path.ecg")
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(Theme.accent)
+                            .frame(width: 38, height: 38)
+                            .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(board.refreshing ? "正在更新…" : (totalFollows == 0 ? "添加第一个关注" : "还没有数据"))
+                                .font(.headline)
+                                .foregroundStyle(Theme.ink)
+                            if totalFollows == 0 {
+                                Text("登录同步，或查询公开地址")
+                                    .font(.footnote)
+                                    .foregroundStyle(Theme.subdued)
+                            }
+                        }
+                    }
+                    HStack(spacing: 10) {
+                        Button(account.accountID == nil ? "登录同步" : "添加关注地址") {
+                            tab = account.accountID == nil ? 3 : 2
+                        }
+                        .buttonStyle(MinimalPrimaryButtonStyle())
                         if account.accountID == nil {
-                            Button("登录同步") { tab = 3 }
+                            Button("公开查询") { tab = 2 }
                                 .buttonStyle(MinimalSecondaryButtonStyle())
                         }
                     }
                 }
-                .card()
+                .card(.elevated)
             } else {
                 VStack(alignment: .leading, spacing: 10) {
-                    SectionHeading(title: "我的项目", detail: "\(withData.count) 项")
-                    projectGrid(withData)
+                    SectionHeading(title: "我的项目", detail: "\(primaryTiles.count) 项")
+                    projectList(withData + withoutData)
                 }
             }
 
-            VStack(alignment: .leading, spacing: 10) {
-                SectionHeading(title: "全网动态")
-                NavigationLink {
-                    trainingDetails
+            if otherCount > 0 {
+                Button {
+                    tab = 2
                 } label: {
                     HStack(spacing: 12) {
-                        ProjectLogoView(projectID: "iota", symbol: "IOTA", size: 34)
+                        Image(systemName: "square.grid.2x2")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Theme.subdued)
+                            .frame(width: 34, height: 34)
+                            .background(Theme.elevated, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("IOTA 训练")
+                            Text(primaryTiles.isEmpty ? "浏览全部支持项目" : "浏览其他项目")
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(Theme.ink)
-                            Text(snapshot != nil ? "剩余名额 \(remainingSlots)" : (failed ? "全网数据暂不可达" : "正在读取全网轮次…"))
+                            Text("\(otherCount) 个可查询或关注的项目")
                                 .font(.caption)
                                 .foregroundStyle(Theme.subdued)
                         }
-                        Spacer(minLength: 6)
-                        if let runs = snapshot?.runs.count {
-                            HStack(alignment: .firstTextBaseline, spacing: 3) {
-                                Text("\(runs)")
-                                    .font(.system(.title3, design: .rounded).weight(.semibold).monospacedDigit())
-                                    .foregroundStyle(Theme.ink)
-                                Text("轮")
-                                    .font(.caption2)
-                                    .foregroundStyle(Theme.subdued)
-                            }
-                        }
+                        Spacer()
                         Image(systemName: "chevron.right")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(Theme.subdued.opacity(0.6))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Theme.subdued)
+                    }
+                    .padding(14)
+                    .background(Theme.panel, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(Theme.line, lineWidth: 0.5)
+                            .allowsHitTesting(false)
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("overview-other-projects")
+            }
+        }
+        .accessibilityIdentifier("monitor-overview")
+    }
+
+    @ViewBuilder
+    private var overviewStatus: some View {
+        if account.accountID != nil, !fleet.attentionDevices.isEmpty {
+            Button {
+                fleet.filter = .attention
+                tab = 1
+            } label: {
+                HStack(alignment: .center, spacing: 12) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(Theme.warning)
+                        .font(.title3)
+                        .frame(width: 38, height: 38)
+                        .background(Theme.warning.opacity(0.14), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("\(fleet.attentionDevices.count) 台设备需要处理")
+                            .font(.headline)
+                            .foregroundStyle(Theme.ink)
+                        Text(fleet.attentionDevices.prefix(2).map(\.name).joined(separator: "、"))
+                            .font(.footnote)
+                            .foregroundStyle(Theme.warning)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 6)
+                    Text("去处理")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.warning)
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.warning)
+                }
+                .card(.warning)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("overview-device-alert")
+        } else if account.accountID != nil, fleet.loaded {
+            if fleet.devices.isEmpty {
+                Button {
+                    tab = 1
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "desktopcomputer")
+                            .foregroundStyle(Theme.subdued)
+                            .frame(width: 38, height: 38)
+                            .background(Theme.elevated, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("还没有配对设备").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                            Text("安装并配对 Mac Agent")
+                                .font(.footnote).foregroundStyle(Theme.subdued)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Theme.subdued)
                     }
                     .card()
                 }
                 .buttonStyle(.plain)
-                .accessibilityIdentifier("overview-network-iota")
-            }
-
-            if !withoutData.isEmpty {
-                DisclosureGroup(isExpanded: $showOtherProjects) {
-                    projectGrid(withoutData).padding(.top, 12)
+            } else {
+                Button {
+                    tab = 1
                 } label: {
-                    HStack(spacing: 8) {
-                        Text(withData.isEmpty ? "全部支持项目" : "其他项目")
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(Theme.ink)
-                        Text("\(withoutData.count)")
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(Theme.subdued)
+                    HStack(spacing: 12) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.title2)
+                            .foregroundStyle(Theme.accent)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("设备状态正常")
+                                .font(.headline)
+                                .foregroundStyle(Theme.ink)
+                            Text("\(fleet.onlineCount) 台在线 · \(fleet.pairedCount) / \(fleet.devices.count) 台已配对")
+                                .font(.footnote)
+                                .foregroundStyle(Theme.subdued)
+                                .monospacedDigit()
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Theme.subdued)
                     }
-                    .frame(minHeight: 24, alignment: .leading)
+                    .card(.elevated)
                 }
-                .tint(Theme.subdued)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
-                .background(Theme.panel, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .strokeBorder(Theme.line, lineWidth: 0.5)
-                        .allowsHitTesting(false)
-                }
-                .accessibilityIdentifier("overview-other-projects")
+                .buttonStyle(.plain)
             }
         }
     }
@@ -453,7 +514,7 @@ private struct WatchHome: View {
             var metrics = reading?.overviewMetrics(for: project) ?? []
             let stale = reading?.isStale ?? false
             if iota, !stale, let miner = activeMiners[id] {
-                let rate = miner.throughputPerHour.formatted(.number.notation(.compactName).precision(.fractionLength(0...2)))
+                let rate = AppFormat.compact(miner.throughputPerHour)
                 metrics.append(.init(label: "训练吞吐", value: .text(rate), unit: "tokens/h"))
             }
             return (metrics: metrics, stale: stale)
@@ -462,17 +523,23 @@ private struct WatchHome: View {
         if let value = measured.first(where: { !$0.stale }) ?? measured.first {
             return .init(project: project, entries: entries, count: count, metrics: value.metrics, stale: value.stale, hint: "")
         }
+        if let brief = projectBriefs[project.id] {
+            let fallback = briefOverviewMetrics(brief)
+            if !fallback.isEmpty {
+                return .init(project: project, entries: entries, count: count, metrics: fallback, stale: brief.note != nil, hint: "")
+            }
+        }
         let hint = if project.needsAccount { "连接账户" }
             else if readings.first?.status == "not-found" { "无地址记录" }
-            else if readings.first?.status == "private-stats" { "矿池数据未公开" }
+            else if readings.first?.status == "private-stats" { "算力池数据未公开" }
             else if !readings.isEmpty { "暂无数据" }
             else if count > 0 { "等待数据" }
             else { project.group == .mining ? "添加收益地址" : "查询我的地址" }
         return .init(project: project, entries: entries, count: count, metrics: [], stale: false, hint: hint)
     }
 
-    private func projectGrid(_ tiles: [OverviewTile]) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: typeSize.isAccessibilitySize ? 1 : 2), spacing: 12) {
+    private func projectList(_ tiles: [OverviewTile]) -> some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: typeSize.isAccessibilitySize ? 1 : 2), spacing: 10) {
             ForEach(tiles) { tile in
                 NavigationLink {
                     if tile.id == "iota" { trainingDetails }
@@ -487,7 +554,7 @@ private struct WatchHome: View {
                         board.togglePin(tile.project)
                     } label: {
                         let pinned = board.pinned.contains(tile.project.id)
-                        Label(pinned ? "取消置顶" : "置顶到看板", systemImage: pinned ? "pin.slash" : "pin")
+                        Label(pinned ? "取消置顶" : "置顶项目", systemImage: pinned ? "pin.slash" : "pin")
                     }
                     Button {
                         Task { await refreshBoard() }
@@ -503,15 +570,15 @@ private struct WatchHome: View {
     private func projectTile(_ tile: OverviewTile) -> some View {
         let project = tile.project
         let pinned = board.pinned.contains(project.id)
-        return VStack(alignment: .leading, spacing: 11) {
+        return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 ProjectLogoView(project: project, size: 30)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(project.shortName)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Theme.ink)
-                        .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-                        .minimumScaleFactor(0.76)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .accessibilityLabel(project.name)
                     if tile.count > 1 {
                         Text("\(tile.count) 个地址")
@@ -523,16 +590,15 @@ private struct WatchHome: View {
                 if pinned {
                     Image(systemName: "pin.fill")
                         .font(.caption2)
-                        .foregroundStyle(Theme.accent.opacity(0.85))
+                        .foregroundStyle(Theme.accent.opacity(0.9))
                         .accessibilityLabel("已置顶")
                 } else {
                     Image(systemName: "chevron.right")
                         .font(.caption2.weight(.semibold))
-                        .foregroundStyle(Theme.subdued.opacity(0.75))
+                        .foregroundStyle(Theme.subdued)
                         .accessibilityHidden(true)
                 }
             }
-
             if !tile.metrics.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(Array(tile.metrics.enumerated()), id: \.offset) { offset, metric in
@@ -541,21 +607,22 @@ private struct WatchHome: View {
                     }
                 }
             } else {
-                Spacer(minLength: 2)
+                Spacer(minLength: 0)
                 Text(tile.hint)
                     .font(.caption)
                     .foregroundStyle(Theme.subdued)
+                    .lineLimit(2)
             }
         }
         .padding(14)
-        .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? nil : 64, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: 112, maxHeight: .infinity, alignment: .topLeading)
         .background(
             tile.stale ? Theme.warningSurface.opacity(0.65) : Theme.panel,
             in: RoundedRectangle(cornerRadius: 15, style: .continuous)
         )
         .overlay {
             RoundedRectangle(cornerRadius: 15, style: .continuous)
-                .strokeBorder(tile.stale ? Theme.warning.opacity(0.28) : Theme.line, lineWidth: 0.5)
+                .strokeBorder(tile.stale ? Theme.warning.opacity(0.32) : Theme.line, lineWidth: 0.5)
                 .allowsHitTesting(false)
         }
         .contentShape(Rectangle())
@@ -578,7 +645,8 @@ private struct WatchHome: View {
         #endif
         return IotaProjectDashboard(saved: miners, websiteIDs: websiteMinerIDs, deviceFleet: fleet,
                              openDevices: { tab = 1; fleet.filter = .attention },
-                             save: save, remove: remove) {
+                             save: save, remove: remove,
+                             refreshDevices: { await fleet.refresh(using: account) }) {
             AnyView(VStack(alignment: .leading, spacing: 12) {
                 networkSummary
                 runList
@@ -598,7 +666,7 @@ private struct WatchHome: View {
                     .accessibilityLabel(pinned ? "取消置顶" : "置顶项目")
             }
         }
-        .task { await refresh() }
+        .task { await refresh(forceRefresh: true) }
         #if DEBUG
         .onAppear { DetailQA.start("iota") }
         .onChange(of: snapshot?.fetchedAt) {
@@ -610,10 +678,47 @@ private struct WatchHome: View {
         #endif
     }
 
-    private func refreshBoard(includeChainScan: Bool = true) async {
-        async let training: Void = refresh()
+    private func briefOverviewMetrics(_ brief: ProjectBrief) -> [ProjectReading.Metric] {
+        let values = brief.metrics.filter { $0.value != nil }
+        let activity = values.first { $0.label.contains("算力") }
+        let reward = values.first { $0.label.contains("奖励") }
+        var result: [ProjectReading.Metric] = [activity, reward].compactMap { $0 }
+        if result.isEmpty {
+            result = Array(values.prefix(2))
+        } else if result.count == 1, let other = values.first(where: { $0.label != result[0].label }) {
+            result.append(other)
+        }
+        return result
+    }
+
+    private func refreshNetworkBriefs() async {
+        guard let origin = MobileEndpoint.origin else { return }
+        let ids = boardProjects.map(\.id).filter { id in
+            Self.networkBriefProjects.contains(id)
+                && board.pinned.contains(id)
+                && !board.entries.contains(where: { $0.watch.project == id })
+        }
+        for id in ids where projectBriefs[id] == nil {
+            var request = URLRequest(url: origin.appending(path: "/api/mobile/v1/network"), timeoutInterval: 20)
+            request.httpMethod = "POST"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try? JSONEncoder().encode(["project": id])
+            if let (data, response) = try? await URLSession.shared.data(for: request),
+               (response as? HTTPURLResponse)?.statusCode == 200,
+               let next = try? JSONDecoder().decode(ProjectBrief.self, from: data),
+               !next.metrics.isEmpty {
+                guard !Task.isCancelled else { return }
+                projectBriefs[id] = next
+            }
+        }
+    }
+
+    private func refreshBoard(includeChainScan: Bool = true, forceRefresh: Bool = false) async {
+        if forceRefresh { await MonitorAPI.invalidateRunCache() }
+        async let training: Void = refresh(forceRefresh: forceRefresh)
         async let devices: Void = fleet.refresh(using: account)
         async let local: Void = board.refresh(iota: localSaved.map(\.id), includeChainScan: includeChainScan)
+        async let briefs: Void = refreshNetworkBriefs()
         if includeChainScan {
             let previous = account.websiteAddresses
             await account.refreshAddresses()
@@ -621,7 +726,7 @@ private struct WatchHome: View {
         } else {
             await board.refreshWebsite(includeChainScan: false)
         }
-        _ = await (training, devices, local)
+        _ = await (training, devices, local, briefs)
     }
 
     private var networkSummary: some View {
@@ -634,7 +739,7 @@ private struct WatchHome: View {
             Divider().overlay(Theme.line)
             if let snapshot {
                 HStack {
-                    Text("更新于 \(snapshot.fetchedAt.formatted(date: .omitted, time: .shortened))")
+                    Text("更新于 \(AppFormat.time(snapshot.fetchedAt))")
                         .foregroundStyle(Theme.subdued).font(.footnote)
                     Spacer()
                     if failed {
@@ -647,7 +752,7 @@ private struct WatchHome: View {
                     Text("正在读取主网").font(.footnote).foregroundStyle(Theme.subdued)
                 }
             } else if failed {
-                Text("网络连接失败，下拉重试").font(.footnote).foregroundStyle(Theme.warning)
+                Text("网络连接失败，请下拉刷新重试").font(.footnote).foregroundStyle(Theme.warning)
             }
         }
         .card(.accent)
@@ -696,10 +801,23 @@ private struct WatchHome: View {
         }
     }
 
-    private func refresh() async {
-        guard !refreshing else { return }
+    private func refresh(forceRefresh: Bool = false) async {
+        if refreshing {
+            if forceRefresh { refreshForceQueued = true }
+            return
+        }
         refreshing = true
         defer { refreshing = false }
+        var force = forceRefresh
+        repeat {
+            refreshForceQueued = false
+            await performRefresh(forceRefresh: force)
+            guard !Task.isCancelled, refreshForceQueued else { break }
+            force = true
+        } while true
+    }
+
+    private func performRefresh(forceRefresh: Bool) async {
         async let capacities = MonitorAPI.runCapacities()
         do {
             let runs = try await MonitorAPI.activeRuns()
@@ -750,6 +868,10 @@ struct MinersView: View {
                         Label("请输入 5 开头的 48 位 Miner ID", systemImage: "exclamationmark.triangle.fill")
                             .font(.footnote).foregroundStyle(Theme.warning)
                     }
+                    Text("公开查询无需登录；输入 Miner ID 即可查看今日收益、训练吞吐和累计记账。")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.subdued)
+                        .fixedSize(horizontal: false, vertical: true)
                     Button {
                         guard let id = MonitorAPI.minerID(from: input) else {
                             invalidInput = true
@@ -763,10 +885,18 @@ struct MinersView: View {
                     }
                     .buttonStyle(MinimalPrimaryButtonStyle())
                 }
-                .card()
+                .heroCard(.elevated)
+
+                if saved.isEmpty {
+                    EmptyStateCard(
+                        title: "还没有关注的 IOTA Miner",
+                        message: "查询成功后可以关注，方便下次直接从总览打开。",
+                        icon: "bookmark"
+                    )
+                }
 
                 if !saved.isEmpty {
-                    SectionHeading(title: "我的设备", detail: "\(saved.count) 台")
+                    SectionHeading(title: "我的关注", detail: "\(saved.count) 台")
                     VStack(spacing: 10) {
                         ForEach(saved) { miner in
                             HStack(spacing: 10) {
@@ -787,13 +917,13 @@ struct MinersView: View {
                                         .accessibilityLabel("从网站同步")
                                 } else {
                                     Menu {
-                                        Button("移除收藏", systemImage: "bookmark.slash", role: .destructive) { remove(miner.id) }
+                                        Button("取消关注", systemImage: "bookmark.slash", role: .destructive) { remove(miner.id) }
                                     } label: {
                                         Image(systemName: "ellipsis.circle")
                                             .foregroundStyle(Theme.subdued)
-                                            .frame(width: 36, height: 36)
+                                            .frame(width: 44, height: 44)
                                     }
-                                    .accessibilityLabel("收藏选项")
+                                    .accessibilityLabel("关注选项")
                                 }
                             }
                             .card()
@@ -856,11 +986,13 @@ struct RewardsView: View {
                         }
                     }.card()
                 } else if loadingTotals {
-                    Label("正在读取累计记账…", systemImage: "clock").font(.footnote).foregroundStyle(Theme.subdued).card()
+                    SkeletonCard(lines: 2)
                 } else {
-                    Text("暂时无法读取累计收益。").foregroundStyle(Theme.subdued).card()
+                    InlineErrorCard(message: "暂时无法读取累计收益", retryTitle: "重试") {
+                        Task { await refreshTotals() }
+                    }
                 }
-                DashboardDisclosure("地址与收藏") {
+                DashboardDisclosure("地址与关注") {
                     CopyableAddressRow(label: "公开 Miner ID", value: miner.id)
                     if fromWebsite {
                         Label("网站已同步", systemImage: "icloud")
@@ -870,7 +1002,7 @@ struct RewardsView: View {
                             name = savedName ?? miner.name
                             showingSave = true
                         } label: {
-                            Label(isSaved || savedName != nil ? "编辑收藏名称" : "收藏此设备",
+                            Label(isSaved || savedName != nil ? "编辑关注名称" : "关注此设备",
                                   systemImage: isSaved || savedName != nil ? "bookmark.fill" : "bookmark")
                         }.buttonStyle(MinimalSecondaryButtonStyle())
                     }
@@ -880,7 +1012,7 @@ struct RewardsView: View {
                     Text("更新失败 · 上次记录").font(.caption).foregroundStyle(Theme.warning)
                 }
                 if loadingHistory && history == nil {
-                    Label("正在读取收益记录…", systemImage: "clock").font(.footnote).foregroundStyle(Theme.subdued).card()
+                    SkeletonCard(lines: 3)
                 } else {
                     if let history {
                         if history.isEmpty {
@@ -912,7 +1044,9 @@ struct RewardsView: View {
                             }.card()
                         }
                     } else {
-                        Text("读取失败，下拉重试").foregroundStyle(Theme.subdued).card()
+                        InlineErrorCard(message: "收益记录读取失败", retryTitle: "重试") {
+                            Task { await refreshHistory() }
+                        }
                     }
                 }
             }
@@ -923,16 +1057,11 @@ struct RewardsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task { await refresh() }
         .refreshable { await refresh() }
-        .alert("收藏设备", isPresented: $showingSave) {
-            TextField("设备名称（可选）", text: $name)
-            Button("取消", role: .cancel) {}
-            Button("保存") {
-                let cleaned = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
+        .sheet(isPresented: $showingSave) {
+            SaveMinerSheet(initialName: name) { cleaned in
                 save(SavedMiner(id: miner.id, name: cleaned))
                 savedName = cleaned
             }
-        } message: {
-            Text("收藏保存在这台 iPhone 上。")
         }
     }
 
@@ -1019,7 +1148,7 @@ struct RewardsView: View {
 
     private func statusColor(_ value: String) -> Color {
         switch value.lowercased() {
-        case "paid", "settled": Theme.accent
+        case "paid", "settled": Theme.success
         case "frozen", "forfeit", "forfeited": Theme.warning
         default: Theme.ink
         }
@@ -1052,13 +1181,13 @@ struct ReadingValue: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(stale ? "\(metric.label) · 上次" : metric.label)
+            Text(stale ? "\(metric.displayLabel) · 上次" : metric.displayLabel)
                 .font(.caption)
                 .foregroundStyle(stale ? Theme.warning : Theme.subdued)
-            Text(metric.display)
+            Text(metric.detailSummary)
                 .font((compact ? Font.subheadline : .title3).weight(.semibold))
                 .monospacedDigit()
-                .foregroundStyle(metric.isOffline ? Theme.warning : compact && !stale ? Theme.accent : Theme.ink)
+                .foregroundStyle(metric.isOffline ? Theme.warning : Theme.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.65)
                 .contentTransition(.numericText())

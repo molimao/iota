@@ -9,6 +9,7 @@ final class InterruptionPush: NSObject, UIApplicationDelegate, UNUserNotificatio
     private(set) var permission: UNAuthorizationStatus = .notDetermined
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        BackgroundRefresh.register()
         UNUserNotificationCenter.current().delegate = self
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-IOTAPushPreview") {

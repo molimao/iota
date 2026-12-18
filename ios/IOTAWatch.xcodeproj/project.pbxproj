@@ -8,15 +8,21 @@
 			isa = PBXProject;
 			attributes = { LastUpgradeCheck = 2660; };
 			buildConfigurationList = 1A0000000000000000000010;
-			developmentRegion = en;
-			knownRegions = (en, Base);
+			developmentRegion = "zh-Hans";
+			knownRegions = (
+				"zh-Hans",
+				Base,
+			);
 			mainGroup = 1A0000000000000000000002;
 			productRefGroup = 1A0000000000000000000004;
-			targets = (1A0000000000000000000003);
+			targets = (
+				1A0000000000000000000003,
+				1A0000000000000000000020,
+			);
 		};
 		1A0000000000000000000002 = {
 			isa = PBXGroup;
-			children = (1A0000000000000000000005, 1A0000000000000000000004);
+			children = (1A0000000000000000000005, 1A0000000000000000000021, 1A0000000000000000000004);
 			sourceTree = "<group>";
 		};
 		1A0000000000000000000003 = {
@@ -33,7 +39,7 @@
 		};
 		1A0000000000000000000004 = {
 			isa = PBXGroup;
-			children = (1A0000000000000000000006);
+			children = (1A0000000000000000000006, 1A0000000000000000000022);
 			name = Products;
 			sourceTree = "<group>";
 		};
@@ -78,9 +84,10 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 24;
+				CURRENT_PROJECT_VERSION = 28;
 				CODE_SIGN_ENTITLEMENTS = IOTAWatch.entitlements;
 				DEVELOPMENT_TEAM = ZT3DNWU8TL;
+				ENABLE_TESTABILITY = YES;
 				IOTA_APS_ENVIRONMENT = development;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = AppInfo.plist;
@@ -89,7 +96,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.3.0;
+				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = site.iotahome.watch;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
@@ -103,7 +110,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 24;
+				CURRENT_PROJECT_VERSION = 28;
 				CODE_SIGN_ENTITLEMENTS = IOTAWatch.entitlements;
 				DEVELOPMENT_TEAM = ZT3DNWU8TL;
 				IOTA_APS_ENVIRONMENT = production;
@@ -114,13 +121,94 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.3.0;
+				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = site.iotahome.watch;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
+		};
+		1A0000000000000000000020 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1A0000000000000000000026;
+			buildPhases = (1A0000000000000000000023, 1A0000000000000000000024, 1A0000000000000000000025);
+			buildRules = ();
+			dependencies = (1A0000000000000000000029);
+			fileSystemSynchronizedGroups = (1A0000000000000000000021);
+			name = IOTAWatchTests;
+			productName = IOTAWatchTests;
+			productReference = 1A0000000000000000000022;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		1A0000000000000000000021 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = IOTAWatchTests;
+			sourceTree = "<group>";
+		};
+		1A0000000000000000000022 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			path = IOTAWatchTests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		1A0000000000000000000023 = { isa = PBXSourcesBuildPhase; files = (); };
+		1A0000000000000000000024 = { isa = PBXFrameworksBuildPhase; files = (); };
+		1A0000000000000000000025 = { isa = PBXResourcesBuildPhase; files = (); };
+		1A0000000000000000000026 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (1A0000000000000000000027, 1A0000000000000000000028);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1A0000000000000000000027 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 28;
+				DEVELOPMENT_TEAM = ZT3DNWU8TL;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = site.iotahome.watch.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/IOTAWatch.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/IOTAWatch";
+			};
+			name = Debug;
+		};
+		1A0000000000000000000028 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 28;
+				DEVELOPMENT_TEAM = ZT3DNWU8TL;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = site.iotahome.watch.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/IOTAWatch.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/IOTAWatch";
+			};
+			name = Release;
+		};
+		1A0000000000000000000029 = {
+			isa = PBXTargetDependency;
+			target = 1A0000000000000000000003;
+			targetProxy = 1A000000000000000000002A;
+		};
+		1A000000000000000000002A = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1A0000000000000000000001;
+			proxyType = 1;
+			remoteGlobalIDString = 1A0000000000000000000003;
+			remoteInfo = IOTAWatch;
 		};
 	};
 	rootObject = 1A0000000000000000000001;

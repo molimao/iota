@@ -1,21 +1,50 @@
 import SwiftUI
 import UIKit
 
+/// The app ships a Simplified Chinese interface. Format dates and compact numbers with the
+/// matching locale so devices set to another system language still show consistent Chinese output.
+enum AppFormat {
+    static let locale = Locale(identifier: "zh_Hans_CN")
+
+    static func time(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale))
+    }
+
+    static func date(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale))
+    }
+
+    static func dateTime(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale))
+    }
+
+    static func monthDayTime(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(locale: locale).month(.twoDigits).day(.twoDigits).hour().minute())
+    }
+
+    static func compact(_ value: Double, fraction: ClosedRange<Int> = 0...2) -> String {
+        value.formatted(.number.notation(.compactName).precision(.fractionLength(fraction)).locale(locale))
+    }
+}
+
+/// Palette mirrors the website's watch theme: neutral dark surfaces, white primary controls,
+/// green only for active training/compute, blue for waiting.
 enum Theme {
-    static let background = Color(red: 0.035, green: 0.039, blue: 0.047)
-    static let panel = Color(red: 0.075, green: 0.082, blue: 0.098)
-    static let elevated = Color(red: 0.106, green: 0.116, blue: 0.137)
-    static let ink = Color(red: 0.961, green: 0.965, blue: 0.973)
-    static let accent = Color(red: 0.255, green: 0.847, blue: 0.635)
-    static let highlight = Color(red: 0.071, green: 0.118, blue: 0.102)
-    static let warningSurface = Color(red: 0.137, green: 0.106, blue: 0.075)
-    static let mint = accent
-    static let compute = Color(red: 0.561, green: 0.745, blue: 0.914)
-    static let warning = Color(red: 0.945, green: 0.718, blue: 0.420)
-    static let danger = Color(red: 0.941, green: 0.443, blue: 0.451)
-    static let subdued = Color(red: 0.545, green: 0.569, blue: 0.620)
-    static let line = Color.white.opacity(0.065)
-    static let lineStrong = Color.white.opacity(0.11)
+    static let background = Color(red: 0.071, green: 0.071, blue: 0.071)      // ~#121212 (--watch-bg)
+    static let panel = Color(red: 0.090, green: 0.090, blue: 0.090)          // ~#171717 (fleet card)
+    static let elevated = Color(red: 0.137, green: 0.137, blue: 0.137)       // ~#232323 (surface alt)
+    static let ink = Color(red: 0.961, green: 0.961, blue: 0.961)            // ~#f5f5f5 (--watch-text)
+    static let accent = Color(red: 0.949, green: 0.949, blue: 0.949)         // ~#f2f2f2 (--watch-accent)
+    static let highlight = Color(red: 0.122, green: 0.122, blue: 0.122)      // selected surface
+    static let warningSurface = Color(red: 0.137, green: 0.112, blue: 0.082)
+    static let mint = Color(red: 0.522, green: 0.804, blue: 0.659)           // #85cda8 active training/compute
+    static let success = Color(red: 0.522, green: 0.804, blue: 0.659)
+    static let compute = Color(red: 0.573, green: 0.706, blue: 0.867)        // #92b4dd waiting
+    static let warning = Color(red: 0.914, green: 0.698, blue: 0.420)
+    static let danger = Color(red: 0.914, green: 0.443, blue: 0.451)
+    static let subdued = Color(red: 0.651, green: 0.651, blue: 0.651)        // ~#a6a6a6
+    static let line = Color(white: 0.20)                                     // ~#333 border
+    static let lineStrong = Color(white: 0.27)
 }
 
 enum CardSurface {
@@ -50,10 +79,10 @@ struct AmbientBackdrop: View {
         ZStack(alignment: .top) {
             Theme.background
             RadialGradient(
-                colors: [tint.opacity(0.055), tint.opacity(0.012), .clear],
-                center: .top,
-                startRadius: 20,
-                endRadius: 320
+                colors: [tint.opacity(0.055), tint.opacity(0.015), .clear],
+                center: .topTrailing,
+                startRadius: 10,
+                endRadius: 420
             )
             .frame(height: 300)
             .allowsHitTesting(false)
@@ -62,33 +91,56 @@ struct AmbientBackdrop: View {
     }
 }
 
+/// Primary action — one per screen/section. Accent filled so it reads as the recommended next step.
 struct MinimalPrimaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Theme.background)
             .frame(maxWidth: .infinity, minHeight: 46)
             .padding(.horizontal, 16)
-            .background(Theme.ink, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
-            .opacity(configuration.isPressed ? 0.86 : 1)
+            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .opacity(configuration.isPressed ? 0.86 : (isEnabled ? 1 : 0.45))
             .scaleEffect(configuration.isPressed ? 0.988 : 1)
             .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
     }
 }
 
 struct MinimalSecondaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Theme.ink)
             .frame(maxWidth: .infinity, minHeight: 46)
             .padding(.horizontal, 16)
-            .background(Theme.elevated, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+            .background(Theme.elevated, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .strokeBorder(Theme.lineStrong, lineWidth: 0.75)
             }
-            .opacity(configuration.isPressed ? 0.8 : 1)
+            .opacity(configuration.isPressed ? 0.8 : (isEnabled ? 1 : 0.45))
+            .scaleEffect(configuration.isPressed ? 0.988 : 1)
+            .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
+    }
+}
+
+/// Destructive action such as stopping IOTA. Distinct from ordinary secondary controls.
+struct MinimalDestructiveButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Theme.danger)
+            .frame(maxWidth: .infinity, minHeight: 46)
+            .padding(.horizontal, 16)
+            .background(Theme.danger.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(Theme.danger.opacity(0.38), lineWidth: 0.75)
+            }
+            .opacity(configuration.isPressed ? 0.78 : (isEnabled ? 1 : 0.45))
             .scaleEffect(configuration.isPressed ? 0.988 : 1)
             .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
     }
@@ -96,23 +148,28 @@ struct MinimalSecondaryButtonStyle: ButtonStyle {
 
 /// Inline actions (device controls, secondary lookups) — same language as secondary, slightly shorter.
 struct MinimalCompactButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
     var prominent = false
+    var destructive = false
 
     func makeBody(configuration: Configuration) -> some View {
-        let radius: CGFloat = 11
+        let radius: CGFloat = 10
+        let foreground = destructive ? Theme.danger : (prominent ? Theme.background : Theme.ink)
+        let fill = destructive ? Theme.danger.opacity(0.12) : (prominent ? Theme.accent : Theme.elevated)
+        let border = destructive ? Theme.danger.opacity(0.42) : Theme.lineStrong
         return configuration.label
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(prominent ? Theme.background : Theme.ink)
-            .frame(maxWidth: .infinity, minHeight: 40)
+            .foregroundStyle(foreground)
+            .frame(maxWidth: .infinity, minHeight: 44)
             .padding(.horizontal, 10)
-            .background(prominent ? Theme.ink : Theme.elevated, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .background(fill, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
             .overlay {
-                if !prominent {
+                if !prominent || destructive {
                     RoundedRectangle(cornerRadius: radius, style: .continuous)
-                        .strokeBorder(Theme.lineStrong, lineWidth: 0.75)
+                        .strokeBorder(border, lineWidth: 0.75)
                 }
             }
-            .opacity(configuration.isPressed ? 0.86 : 1)
+            .opacity(configuration.isPressed ? 0.86 : (isEnabled ? 1 : 0.45))
             .scaleEffect(configuration.isPressed ? 0.988 : 1)
             .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
     }
@@ -131,12 +188,12 @@ struct StatusPill: View {
                     .frame(width: 5.5, height: 5.5)
             }
             Text(text)
-                .font(.caption2.weight(.semibold))
+                .font(.caption.weight(.semibold))
                 .foregroundStyle(tint)
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 3.5)
-        .background(tint.opacity(0.11), in: Capsule())
+        .padding(.horizontal, 7)
+        .padding(.vertical, 3)
+        .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
     }
 }
 
@@ -147,14 +204,14 @@ struct SectionHeading: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(Theme.subdued)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.ink)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             if let detail {
                 Text(detail)
-                    .font(.caption)
-                    .foregroundStyle(Theme.subdued.opacity(0.75))
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(Theme.subdued)
                     .monospacedDigit()
             }
         }
@@ -191,8 +248,8 @@ struct DashboardStat: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.elevated, in: RoundedRectangle(cornerRadius: 12))
-        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.line, lineWidth: 0.5) }
+        .background(Theme.elevated, in: RoundedRectangle(cornerRadius: 10))
+        .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.line, lineWidth: 0.5) }
         .accessibilityElement(children: .combine)
     }
 }
@@ -220,6 +277,8 @@ struct DashboardDisclosure<Content: View>: View {
                 Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
                 if let detail { Text(detail).font(.caption).foregroundStyle(Theme.subdued) }
             }
+            .frame(minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
         }
         .tint(Theme.accent)
     }
@@ -240,9 +299,9 @@ struct AddressInputField: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .padding(13)
-                .background(Theme.background, in: RoundedRectangle(cornerRadius: 12))
+                .background(Theme.background, in: RoundedRectangle(cornerRadius: 10))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 12)
+                    RoundedRectangle(cornerRadius: 10)
                         .strokeBorder(focus?.wrappedValue == true ? Theme.accent.opacity(0.65) : Theme.lineStrong, lineWidth: 1)
                 }
                 .accessibilityIdentifier(accessibilityID)
@@ -320,8 +379,11 @@ struct CopyableAddressRow: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(copied ? Theme.accent.opacity(0.14) : Theme.elevated, in: Capsule())
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(copied ? "已复制 \(label)" : "复制 \(label)")
             .sensoryFeedback(.success, trigger: copyTick)
         }
     }
@@ -435,13 +497,218 @@ struct ProjectLogoView: View {
     }
 }
 
+struct SettingsGroup<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    init(@ViewBuilder content: @escaping () -> Content) {
+        self.content = content
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            content()
+        }
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(Theme.line, lineWidth: 0.5)
+                .allowsHitTesting(false)
+        }
+    }
+}
+
+struct SettingsDivider: View {
+    var body: some View {
+        Divider()
+            .overlay(Theme.line)
+            .padding(.leading, 56)
+    }
+}
+
+/// Conventional iOS settings row: icon, title, optional short detail, trailing indicator.
+struct SettingsRowLabel: View {
+    let icon: String
+    var tint: Color = Theme.accent
+    let title: String
+    var detail: String? = nil
+    var destructive = false
+    var showsChevron = false
+    var opensExternal = false
+    var trailingText: String? = nil
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(destructive ? Theme.danger : tint)
+                .frame(width: 28, height: 28)
+                .background((destructive ? Theme.danger : tint).opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(destructive ? Theme.danger : Theme.ink)
+                if let detail, !detail.isEmpty {
+                    Text(detail)
+                        .font(.caption)
+                        .foregroundStyle(Theme.subdued)
+                        .lineLimit(2)
+                }
+            }
+            Spacer(minLength: 8)
+            if let trailingText {
+                Text(trailingText)
+                    .font(.caption)
+                    .foregroundStyle(Theme.subdued)
+                    .monospacedDigit()
+            }
+            if showsChevron {
+                Image(systemName: opensExternal ? "arrow.up.right" : "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.subdued)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 11)
+        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+}
+
+struct LoadingCard: View {
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            ProgressView().controlSize(.small).tint(Theme.accent)
+            Text(text)
+                .font(.subheadline)
+                .foregroundStyle(Theme.subdued)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct SkeletonCard: View {
+    var lines = 2
+    @State private var dim = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(0..<lines, id: \.self) { index in
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(Theme.elevated)
+                    .frame(height: index == 0 ? 18 : 13)
+                    .frame(maxWidth: index == 0 ? 170 : 240, alignment: .leading)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card()
+        .opacity(dim ? 0.45 : 0.9)
+        .animation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true), value: dim)
+        .onAppear { dim = true }
+        .accessibilityLabel("正在读取")
+    }
+}
+
+struct EmptyStateCard: View {
+    let title: String
+    var message: String = ""
+    var icon: String = "sparkles"
+    var primaryTitle: String? = nil
+    var primaryAction: (() -> Void)? = nil
+    var secondaryTitle: String? = nil
+    var secondaryAction: (() -> Void)? = nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Image(systemName: icon)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(Theme.accent)
+                .frame(width: 40, height: 40)
+                .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(Theme.ink)
+                .accessibilityAddTraits(.isHeader)
+            if !message.isEmpty {
+                Text(message)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.subdued)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let primaryTitle, let primaryAction {
+                Button(primaryTitle, action: primaryAction)
+                    .buttonStyle(MinimalPrimaryButtonStyle())
+            }
+            if let secondaryTitle, let secondaryAction {
+                Button(secondaryTitle, action: secondaryAction)
+                    .buttonStyle(MinimalSecondaryButtonStyle())
+            }
+        }
+        .card(.elevated)
+    }
+}
+
+struct InlineErrorCard: View {
+    let message: String
+    var retryTitle = "重试"
+    var retry: (() -> Void)? = nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(message, systemImage: "exclamationmark.triangle.fill")
+                .font(.subheadline)
+                .foregroundStyle(Theme.warning)
+                .fixedSize(horizontal: false, vertical: true)
+            if let retry {
+                Button(retryTitle, action: retry)
+                    .buttonStyle(MinimalSecondaryButtonStyle())
+            }
+        }
+        .card(.warning)
+    }
+}
+
+struct MessageRow: View {
+    let text: String
+    var icon: String = "checkmark.circle.fill"
+    var tint: Color = Theme.accent
+
+    var body: some View {
+        Label {
+            Text(text)
+                .font(.subheadline)
+                .foregroundStyle(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: icon).foregroundStyle(tint)
+        }
+    }
+}
+
+extension View {
+    /// High-emphasis card for the one conclusion a screen is about.
+    func heroCard(_ surface: CardSurface = .elevated) -> some View {
+        padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(surface.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(surface.stroke, lineWidth: 0.75)
+                    .allowsHitTesting(false)
+            }
+    }
+}
+
 extension View {
     func card(tone: Color) -> some View {
         padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(tone, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(tone, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .strokeBorder(Theme.line, lineWidth: 0.5)
                     .allowsHitTesting(false)
             }
@@ -450,11 +717,22 @@ extension View {
     func card(_ surface: CardSurface = .standard) -> some View {
         padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(surface.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(surface.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .strokeBorder(surface.stroke, lineWidth: 0.5)
                     .allowsHitTesting(false)
             }
+    }
+}
+
+
+extension String {
+    /// Product copy avoids the word "挖矿"; public API labels keep their original wording for matching.
+    var trainingCopy: String {
+        replacingOccurrences(of: "挖矿", with: "算力")
+            .replacingOccurrences(of: "矿池", with: "算力池")
+            .replacingOccurrences(of: "矿工", with: "节点")
+            .replacingOccurrences(of: "矿机", with: "设备")
     }
 }

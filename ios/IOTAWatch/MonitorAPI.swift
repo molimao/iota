@@ -151,6 +151,51 @@ struct MinerRewards {
     }
 }
 
+/// Coalesces concurrent full miner-list downloads per run and keeps them briefly.
+/// Overview, the IOTA page and miner detail can all ask for the same run at once.
+actor RunMinersCache {
+    static let shared = RunMinersCache()
+    private struct Entry {
+        let value: [OfficialMiner]
+        let storedAt: Date
+    }
+    private struct Flight {
+        let id: UUID
+        let task: Task<[OfficialMiner]?, Never>
+    }
+
+    private var entries: [String: Entry] = [:]
+    private var flights: [String: Flight] = [:]
+    var ttl: TimeInterval = 20
+
+    func miners(on runID: String, force: Bool,
+                load: @escaping @Sendable () async -> [OfficialMiner]?) async -> [OfficialMiner]? {
+        if !force, let entry = entries[runID], Date.now.timeIntervalSince(entry.storedAt) < ttl {
+            return entry.value
+        }
+        if let flight = flights[runID] { return await flight.task.value }
+        let id = UUID()
+        let task = Task { await load() }
+        flights[runID] = Flight(id: id, task: task)
+        let value = await task.value
+        if flights[runID]?.id == id {
+            flights[runID] = nil
+            if let value {
+                entries[runID] = Entry(value: value, storedAt: .now)
+            }
+        }
+        return value
+    }
+
+    func invalidate() {
+        entries.removeAll()
+    }
+
+    func setTTL(_ seconds: TimeInterval) {
+        ttl = seconds
+    }
+}
+
 enum MonitorAPI {
     private static let base = URL(string: "https://iota-web.api.macrocosmos.ai/mainnet")!
 
@@ -169,10 +214,16 @@ enum MonitorAPI {
         (try? await get("v1/runs_occupancy", as: Occupancy.self))?.capacities ?? [:]
     }
 
-    static func miners(on runID: String) async -> [OfficialMiner]? {
-        guard let safe = runID.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
-              let listed = try? await get("miners?run_id=\(safe)", as: MinerList.self) else { return nil }
-        return listed.miners
+    static func miners(on runID: String, forceRefresh: Bool = false) async -> [OfficialMiner]? {
+        guard let safe = runID.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) else { return nil }
+        return await RunMinersCache.shared.miners(on: runID, force: forceRefresh) {
+            guard let listed = try? await get("miners?run_id=\(safe)", as: MinerList.self) else { return nil }
+            return listed.miners
+        }
+    }
+
+    static func invalidateRunCache() async {
+        await RunMinersCache.shared.invalidate()
     }
 
     static func progress(on runID: String) async -> RunProgress? {
@@ -180,10 +231,11 @@ enum MonitorAPI {
         return try? await get("progress?run_id=\(safe)", as: RunProgress.self)
     }
 
-    static func locate(_ ids: Set<String>, in runs: [TrainingRun]) async -> (matches: [String: OfficialMiner], complete: Bool) {
+    static func locate(_ ids: Set<String>, in runs: [TrainingRun],
+                       forceRefresh: Bool = false) async -> (matches: [String: OfficialMiner], complete: Bool) {
         await withTaskGroup(of: [OfficialMiner]?.self) { group in
             for run in runs.prefix(12) {
-                group.addTask { await miners(on: run.id) }
+                group.addTask { await miners(on: run.id, forceRefresh: forceRefresh) }
             }
             var matches = [String: OfficialMiner]()
             var complete = runs.count <= 12
@@ -201,9 +253,10 @@ enum MonitorAPI {
         }
     }
 
-    static func training(runID: String, hotkey: String) async -> [TrainingPoint] {
+    /// Returns nil when the request fails so callers can distinguish "no records" from "could not load".
+    static func training(runID: String, hotkey: String) async -> [TrainingPoint]? {
         guard let run = runID.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
-              let id = hotkey.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) else { return [] }
+              let id = hotkey.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) else { return nil }
         let prefix = "v1/epoch_miner_scores/runs/\(run)/hotkeys/\(id)"
         async let metrics = try? get("\(prefix)/metrics?period=week", as: EpochSeries.self)
         async let throughput = try? get("\(prefix)/throughput?period=week", as: ThroughputSeries.self)
@@ -213,7 +266,7 @@ enum MonitorAPI {
               series.epochs.count == series.tokenCounts.count,
               series.epochs.count == series.actContributionPercs.count,
               series.epochs.count == series.activationRanks.count,
-              series.epochs.count == series.numHotkeysInEpochs.count else { return [] }
+              series.epochs.count == series.numHotkeysInEpochs.count else { return nil }
         var rateByEpoch: [Int: Double] = [:]
         if let rates, rates.epochs.count == rates.throughputs.count {
             for (epoch, value) in zip(rates.epochs, rates.throughputs) { rateByEpoch[Int(epoch)] = value }
@@ -228,10 +281,12 @@ enum MonitorAPI {
             .sorted { $0.epoch > $1.epoch }
     }
 
-    static func rewards(for id: String) async -> MinerRewards {
+    /// Returns nil when both calls fail. A partial result with either totals or history is still returned.
+    static func rewards(for id: String) async -> MinerRewards? {
         async let total = try? rewardTotals(for: id)
         async let history = rewardHistory(for: id)
-        return await MinerRewards(totals: total, history: history)
+        let result = await MinerRewards(totals: total, history: history)
+        return result.hasData ? result : nil
     }
 
     static func rewardHistory(for id: String) async -> [RewardRecord]? {

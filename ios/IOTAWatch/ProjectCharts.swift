@@ -74,7 +74,7 @@ enum BntWorkerFilter: String, CaseIterable, Identifiable {
     var label: String {
         switch self {
         case .all: "全部"
-        case .mining: "挖矿中"
+        case .mining: "算力中"
         case .waiting: "待确认"
         case .attention: "需关注"
         }
@@ -84,7 +84,7 @@ enum BntWorkerFilter: String, CaseIterable, Identifiable {
 enum BntWorkerState {
     static func label(_ state: String?) -> String {
         switch state {
-        case "mining": "挖矿中"
+        case "mining": "算力中"
         case "waiting": "待确认"
         case "stale": "旧数据"
         case "unavailable": "无数据"
