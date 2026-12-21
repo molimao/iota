@@ -9,6 +9,7 @@ vi.mock("@tanstack/react-router", async (original) => ({
   useRouterState: () => state.lookup,
 }));
 vi.mock("@/hooks/use-iota-dashboard", () => ({ useIotaDashboard: state.query }));
+import { AuthProvider } from "../hooks/use-auth";
 import { Dashboard } from "../components/dashboard";
 import { LocaleContext } from "../components/site/locale";
 import { MonitoringExample, AdditionHelp, ProjectAccessLabel } from "../components/onboarding";
@@ -24,7 +25,7 @@ function html(locale: (typeof LOCALES)[number], child: ReturnType<typeof createE
     createElement(
       QueryClientProvider,
       { client: new QueryClient() },
-      createElement(LocaleContext.Provider, { value: locale }, child),
+      createElement(AuthProvider, null, createElement(LocaleContext.Provider, { value: locale }, child)),
     ),
   );
 }

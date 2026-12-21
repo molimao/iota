@@ -2,7 +2,8 @@ import { FLEET_PROJECTS } from "@/lib/fleet";
 import { onboardingCopy } from "@/lib/onboarding";
 import { Layers, Monitor, LayoutDashboard } from "lucide-react";
 import type { SiteLocale } from "@/lib/site";
-import { projectPath, type ProjectId } from "@/lib/projects";
+import { Link } from "@tanstack/react-router";
+import type { ProjectId } from "@/lib/projects";
 import { useLocale } from "./site/locale";
 
 const labels = {
@@ -91,30 +92,37 @@ export function MonitoringViews({
   const deviceProject = FLEET_PROJECTS.some((id) => id === project) ? project : undefined;
   return (
     <div className="header-view-switch" role="navigation" aria-label={c.navigation}>
-      <a
-        href={`/${locale}/overview`}
+      <Link
+        to="/$locale/overview"
+        params={{ locale }}
+        preload="intent"
         aria-current={current === "overview" ? "page" : undefined}
         title={c.overviewDescription}
       >
         <LayoutDashboard size={15} />
         <span>{c.overview}</span>
-      </a>
-      <a
-        href={`/${locale}/devices${deviceProject ? `?project=${deviceProject}` : ""}`}
+      </Link>
+      <Link
+        to="/$locale/devices"
+        params={{ locale }}
+        preload="intent"
+        search={deviceProject ? { project: deviceProject } : {}}
         aria-current={current === "devices" ? "page" : undefined}
         title={c.deviceDescription}
       >
         <Monitor size={15} />
         <span>{onboardingCopy.devices[locale]}</span>
-      </a>
-      <a
-        href={project ? projectPath(locale, project) : `/${locale}/projects`}
+      </Link>
+      <Link
+        to="/$locale/projects/{-$project}"
+        params={{ locale, project }}
+        preload="intent"
         aria-current={current === "projects" ? "page" : undefined}
         title={c.projectDescription}
       >
         <Layers size={15} />
         <span>{c.projects}</span>
-      </a>
+      </Link>
     </div>
   );
 }

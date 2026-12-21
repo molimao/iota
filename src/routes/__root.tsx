@@ -1,3 +1,4 @@
+import { AuthProvider } from "@/hooks/use-auth";
 import { BRAND_NAME, BRAND_VERSION } from "../lib/brand";
 import { SiteAd } from "@/components/site-ad";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -182,8 +183,10 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render through Outlet. */}
       <AnalyticsObserver />
-      <SiteAd />
-      <Outlet />
+      <AuthProvider>
+        <SiteAd />
+        <Outlet />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

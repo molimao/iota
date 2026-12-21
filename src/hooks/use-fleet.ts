@@ -63,8 +63,9 @@ export function useFleet(userId: string | null, authReady: boolean) {
     retry: 1,
   });
   useEffect(() => {
-    if (userId && billing.data) void client.invalidateQueries({ queryKey: ["fleet", userId] });
-  }, [userId, billing.data?.plan, client]);
+    if (userId && billing.data && remote.data && billing.data.plan !== remote.data.plan)
+      void client.invalidateQueries({ queryKey: ["fleet", userId] });
+  }, [userId, billing.data?.plan, remote.data?.plan, client]);
   const devices = userId ? (remote.data?.devices ?? []) : local;
   const mutate = useCallback(
     async (input: FleetMutation) => {

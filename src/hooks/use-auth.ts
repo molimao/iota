@@ -1,6 +1,6 @@
 import { authCallbackIssue, authReturnUrl, type AuthIssue } from "@/lib/auth-errors";
 import { consumePendingLogin, failPendingLogin, startPendingLogin, trackPendingLookupReturn } from "@/lib/analytics";
-import { useCallback, useEffect, useState } from "react";
+import { createContext, createElement, type ReactNode, useContext, useCallback, useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -20,7 +20,17 @@ export type AuthState = AuthProfile & {
 
 const emptyProfile: AuthProfile = { userId: null, email: null, name: null, avatarUrl: null };
 
+const AuthContext = createContext<AuthState | null>(null);
+
 export function useAuth(): AuthState {
+  return useContext(AuthContext)!;
+}
+
+export function AuthProvider({ children }: { children?: ReactNode }) {
+  return createElement(AuthContext.Provider, { value: useAuthSession() }, children);
+}
+
+function useAuthSession(): AuthState {
   const [profile, setProfile] = useState<AuthProfile>(emptyProfile);
   const [ready, setReady] = useState(false);
   const [signingIn, setSigningIn] = useState(false);

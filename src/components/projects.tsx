@@ -1,32 +1,23 @@
+import { ProjectCards } from "./project-cards";
 import "./project-reading-metrics.css";
-import { isPoolProject } from "@/lib/pool-projects";
-import { poolEditorial } from "./pool-copy";
-import { ProjectAccessLabel } from "./onboarding";
 import { DiscoveryQuestions } from "./discovery-questions";
 import { readQuery } from "@/lib/read-query";
 import { hongKongDayStartSeconds } from "@/lib/earnings";
-import { isPlatform } from "@/lib/platforms";
-import { platformCopy, platformEditorial } from "./platform-copy";
 import { ProjectAbout } from "./project-about";
-import { editorialCopy, projectEditorial } from "./project-editorial";
 import { QuietDetails, simpleCopy } from "./simple-ui";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
   ArrowUpRight,
-  Cpu,
   Layers,
-  Pickaxe,
   RefreshCw,
   Trash2,
 } from "lucide-react";
 import { useLocale } from "./site/locale";
 import { projectsCopy } from "./projects-copy";
 import {
-  AVAILABLE_PROJECT_IDS,
   PROJECTS,
-  projectPath,
   validProjectAddress,
   type MiningProject,
   type ProjectNetwork,
@@ -41,56 +32,6 @@ import { ProjectLearning } from "./site/project-learning";
 import { useAuth } from "@/hooks/use-auth";
 import { useFleet } from "@/hooks/use-fleet";
 import { fleetCopy } from "./fleet-copy";
-
-export function ProjectCards({ compact = false }: { compact?: boolean }) {
-  const { locale } = useLocale(),
-    c = projectsCopy[locale];
-  return (
-    <div className={`project-cards${compact ? " compact" : ""}`}>
-      {(compact ? AVAILABLE_PROJECT_IDS.slice(0, 4) : AVAILABLE_PROJECT_IDS).map((id) => (
-        <a className="project-card" key={id} href={projectPath(locale, id)}>
-          <div className="project-card-top">
-            <span className="project-symbol">
-              {id !== "xid" && id !== "quantus" && id !== "noid" ? <Cpu /> : <Pickaxe />}
-            </span>
-            <span className="project-kind">
-              {id === "akash"
-                ? platformCopy(locale).cloud
-                : id === "vast"
-                  ? platformCopy(locale).rental
-                  : id === "golem"
-                    ? platformCopy(locale).distributed
-                    : id === "ionet"
-                      ? editorialCopy(locale).gpu
-                      : id === "nosana"
-                        ? editorialCopy(locale).gpu
-                        : id === "iota"
-                            ? c.training
-                            : id === "flyai"
-                              ? c.compute
-                              : c.mining}
-            </span>
-          </div>
-          <h2>{PROJECTS[id].name}</h2>
-          <p>
-            {isPoolProject(id)
-              ? poolEditorial[id].summary[locale]
-              : isPlatform(id)
-                ? platformEditorial[id].summary[locale]
-                : id === "xds"
-                  ? projectEditorial.xds.summary[locale]
-                  : simpleCopy(locale).projectSummary[id]}
-          </p>
-          <ProjectAccessLabel project={id} />
-          <span className="project-card-link">
-            {c.open}
-            <ArrowUpRight size={18} />
-          </span>
-        </a>
-      ))}
-    </div>
-  );
-}
 
 export function ProjectsHub() {
   const { locale } = useLocale(),
