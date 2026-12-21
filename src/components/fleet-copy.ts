@@ -2,6 +2,12 @@ import { planAmount } from "@/lib/billing-display";
 import type { SiteLocale } from "@/lib/site";
 
 const labels = {
+  lastRead: ["上次成功读取", "Last successful read", "上次成功讀取", "마지막으로 불러온 시간", "前回の取得成功日時"],
+  listFailed: ["暂时读不到账号设备清单，请重试。", "Could not load your device list. Try again.", "暫時無法讀取帳號裝置清單，請重試。", "계정의 기기 목록을 불러오지 못했습니다. 다시 시도하세요.", "アカウントの端末一覧を取得できません。再試行してください。"],
+  listStale: ["清单更新失败，显示上次读取的设备。", "Refresh failed. Showing the last device list.", "清單更新失敗，顯示上次讀取的裝置。", "목록을 갱신하지 못해 이전 기기를 표시합니다.", "更新できなかったため、前回の端末一覧を表示しています。"],
+  statusLoading: ["正在读取设备在线状态…", "Checking device connectivity…", "正在讀取裝置連線狀態…", "기기 연결 상태 확인 중…", "端末の接続状況を確認中…"],
+  statusFailed: ["暂时读不到设备状态，无法判断是否离线。", "Device status is unavailable. Connectivity is unknown.", "暫時無法讀取裝置狀態，無法判斷是否離線。", "기기 상태를 불러오지 못해 연결 여부를 확인할 수 없습니다.", "端末の状態を取得できず、接続状況は不明です。"],
+  localFailed: ["读不到浏览器保存的设备。请检查网站存储权限。", "Could not read saved devices. Check site storage permissions.", "無法讀取瀏覽器儲存的裝置，請檢查網站儲存權限。", "저장된 기기를 읽을 수 없습니다. 사이트 저장소 권한을 확인하세요.", "保存した端末を読み取れません。サイトの保存権限を確認してください。"],
   staleData: ["旧数据", "Older data", "舊資料", "이전 데이터", "以前のデータ"],
   refreshFailed: ["刷新失败", "Refresh failed", "重新整理失敗", "새로고침 실패", "更新失敗"],
   lastDaily: [

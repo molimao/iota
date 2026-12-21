@@ -11,7 +11,7 @@ import { AgentHistory } from "./agent-history";
 import { AgentStatus, AgentCommandResult } from "./agent-insights";
 import { AgentFilterSelect, agentFilterCopy } from "./agent-filter";
 import { matchesAgentFilter, type AgentFilter } from "@/lib/device-agent";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -32,6 +32,9 @@ import {
 import { agentCopy as copy } from "./device-agent-copy";
 export function DeviceAgentPage({ preview = false }: { preview?: boolean }) {
   const crashPreview = useRouterState({select:(s)=>new URLSearchParams(s.location.searchStr).get("crash")==="done"});
+  const revealDevice = useCallback((node: HTMLElement | null) => {
+    if (node) requestAnimationFrame(() => node.scrollIntoView({ block: "center" }));
+  }, []);
   const requestedDevice = useRouterState({ select: (s) => new URLSearchParams(s.location.searchStr).get("device") });
   const requestedMiner = useRouterState({ select: (s) => new URLSearchParams(s.location.searchStr).get("miner") });
   const auth = useAuth(),
@@ -271,7 +274,7 @@ export function DeviceAgentPage({ preview = false }: { preview?: boolean }) {
                 name = agentNames[a.deviceId] ?? "Device",
                 windows = s.platform === "win32";
               return (
-                <section className="compute-panel" key={a.deviceId} data-phase={phase}>
+                <section className="compute-panel" key={a.deviceId} data-phase={phase} data-selected={requestedDevice === a.deviceId || undefined} ref={requestedDevice === a.deviceId ? revealDevice : undefined}>
                   <div className="project-address-heading">
                     <h2>{name}</h2>
                     {windows && <small>Windows · {s.version} · {t.monitorOnly}</small>}

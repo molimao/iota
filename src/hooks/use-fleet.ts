@@ -23,8 +23,7 @@ export function useFleet(userId: string | null, authReady: boolean) {
     [loaded, setLoaded] = useState(false),
     [error, setError] = useState<string | null>(null);
   const key = ["fleet", userId] as const;
-  useEffect(() => {
-    if (!authReady) return;
+  const reloadLocal = useCallback(() => {
     try {
       setLocal(loadLocalFleet());
       setError(null);
@@ -32,27 +31,23 @@ export function useFleet(userId: string | null, authReady: boolean) {
       setError("local_read_failed");
     }
     setLoaded(true);
-  }, [authReady, userId]);
+  }, []);
   useEffect(() => {
-    const reload = () => {
-      try {
-        setLocal(loadLocalFleet());
-      } catch {
-        setError("local_read_failed");
-      }
-    };
+    if (authReady) reloadLocal();
+  }, [authReady, userId, reloadLocal]);
+  useEffect(() => {
     const storage = (event: StorageEvent) => {
-      if (event.key === FLEET_KEY) reload();
+      if (event.key === FLEET_KEY) reloadLocal();
     };
     window.addEventListener("storage", storage);
-    window.addEventListener("watch-fleet-updated", reload);
-    window.addEventListener("focus", reload);
+    window.addEventListener("watch-fleet-updated", reloadLocal);
+    window.addEventListener("focus", reloadLocal);
     return () => {
       window.removeEventListener("storage", storage);
-      window.removeEventListener("watch-fleet-updated", reload);
-      window.removeEventListener("focus", reload);
+      window.removeEventListener("watch-fleet-updated", reloadLocal);
+      window.removeEventListener("focus", reloadLocal);
     };
-  }, []);
+  }, [reloadLocal]);
   const billing = useBilling(userId, authReady);
   const remote = useQuery({
     queryKey: key,
@@ -175,7 +170,10 @@ export function useFleet(userId: string | null, authReady: boolean) {
     plan: remote.data?.plan ?? "free",
     limit: remote.data?.projectDeviceLimit ?? PLANS.free.projectDeviceLimit,
     ready: authReady && (userId ? !!remote.data : loaded),
-    error: error ?? (remote.isError ? "fleet_read_failed" : null),
+    error: userId && remote.isError ? "fleet_read_failed" : error,
+    reloadLocal,
+    updatedAt: remote.dataUpdatedAt,
+    fetching: remote.isFetching,
     billing: billing.data,
     pendingLocal,
     mutate,

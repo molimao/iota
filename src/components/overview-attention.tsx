@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useAgentClock } from "@/hooks/use-agent-clock";
 import { agentReasonCopy } from "@/lib/agent-reason";
@@ -74,11 +75,15 @@ export function OverviewAttention({
         <p>{label}{lastSeen && ` · ${copy.lastSeen[locale]} ${formatAgo(Date.parse(lastSeen), now, locale)}`}</p>
         {!!active.length && <small>{copy.reported[locale]} · {active.join(" · ")}</small>}
       </div>
-      <a className="fleet-outline" href={preview
-        ? `/${locale}/review?timeline=1&sample=${encodeURIComponent(device.id)}`
-        : `/${locale}/devices?timeline=${encodeURIComponent(device.id)}`}>
-        {copy.see[locale]} <ArrowUpRight size={14} aria-hidden="true" />
-      </a>
+      {preview ? (
+        <a className="fleet-outline" href={`/${locale}/review?timeline=1&sample=${encodeURIComponent(device.id)}`}>
+          {copy.see[locale]} <ArrowUpRight size={14} aria-hidden="true" />
+        </a>
+      ) : (
+        <Link className="fleet-outline" to="/$locale/devices" params={{ locale }} search={{ timeline: device.id }} preload="intent">
+          {copy.see[locale]} <ArrowUpRight size={14} aria-hidden="true" />
+        </Link>
+      )}
     </li>
   );
 

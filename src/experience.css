@@ -6810,6 +6810,7 @@ body:has(.site-shell) {
 .agent-command-time { display: block; font-size: .75rem; color: #aaa; margin-top: .25rem; }
 
 .agent-device-list > .compute-panel { display: flex; flex-direction: column; gap: .85rem; padding: clamp(18px, 2.4vw, 26px); }
+.agent-device-list > .compute-panel[data-selected="true"] { outline: 2px solid #7fd2ad; outline-offset: 3px; }
 .agent-device-list .project-address-heading { margin: 0; }
 .agent-device-list .compute-metrics { margin: 0; }
 .agent-device-list .compute-caption { margin: 0; }

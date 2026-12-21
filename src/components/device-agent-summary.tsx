@@ -13,6 +13,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { getFleet } from "@/lib/fleet.functions";
 import { getDeviceAgents } from "@/lib/device-agent.functions";
 import { agentOnline, agentUpdateAvailable, type AgentInfo, type OfficialTrainingEvidence } from "@/lib/device-agent";
+import { fleetCopy } from "./fleet-copy";
 import { useLocale } from "./site/locale";
 import { agentCopy } from "./device-agent-copy";
 
@@ -32,6 +33,7 @@ export function DeviceAgentSummary({ deviceId, miner, official, preview = false,
   const url = `/${locale}/machines?${deviceId ? `device=${encodeURIComponent(deviceId)}` : `miner=${encodeURIComponent(miner ?? "")}`}`;
   const online = !!agent && !query.isError && agentOnline(agent.lastSeen, now);
   const s = agent?.snapshot;
+  if (enabled && query.isPending) return <span>{fleetCopy(locale).loading}</span>;
   if (compact) return agent && !query.isError ? (
     <div className="agent-table-controls">
       <a href={url} className="agent-table-status">

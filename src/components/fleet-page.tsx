@@ -1,4 +1,4 @@
-import { FleetLoading } from "./fleet-loading";
+import { FleetLoading, FleetListError, FleetReadError } from "./fleet-loading";
 import { idleMiningCopy } from "./idle-bnt";
 import { SyncGuidance } from "./sync-guidance";
 import { trackProductEvent } from "@/lib/analytics";
@@ -12,8 +12,7 @@ import {
 import { useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/use-auth";
-import { useFleet } from "@/hooks/use-fleet";
-import { useFleetReadings } from "@/hooks/use-fleet-readings";
+import { useFleetMonitor } from "@/hooks/use-fleet-monitor";
 import { startCheckout, openBillingPortal } from "@/lib/billing.functions";
 import { AVAILABLE_FLEET_PROJECTS } from "@/lib/fleet";
 import { FleetWorkspace } from "./fleet-workspace";
@@ -28,8 +27,7 @@ export function FleetPage() {
   const { locale } = useLocale(),
     c = fleetCopy(locale),
     auth = useAuth();
-  const fleet = useFleet(auth.userId, auth.ready),
-    reading = useFleetReadings(fleet.devices, fleet.ready);
+  const { fleet, agents, reading, refresh, refreshing } = useFleetMonitor(auth.userId, auth.ready);
   const checkoutFn = useServerFn(startCheckout),
     portalFn = useServerFn(openBillingPortal);
   const [error, setError] = useState<string | null>(null);
@@ -158,12 +156,7 @@ export function FleetPage() {
     return (
       <main className="fleet-workspace">
         <h1>{c.title}</h1>
-        {fleet.error ? <p role="alert">{c.unavailable}</p> : <FleetLoading userId={auth.userId} />}
-        {fleet.error && (
-          <button className="site-button" onClick={() => void fleet.reload()}>
-            {c.retry}
-          </button>
-        )}
+        {fleet.error ? <FleetListError fleet={fleet} /> : <FleetLoading userId={auth.userId} />}
       </main>
     );
   return (
@@ -212,8 +205,19 @@ export function FleetPage() {
         initialTab={memberView ? "plans" : "devices"}
         initialPaywallProject={upgradeProject}
         reading={reading}
-        onRefresh={reading.refresh}
-        refreshing={reading.refreshing}
+        agents={agents}
+        notice={
+          <>
+            <FleetListError fleet={fleet} />
+            {!memberView && auth.userId && fleet.devices.length > 0 && (
+              agents.isError ? (
+                <FleetReadError source="status" updatedAt={agents.dataUpdatedAt} fetching={agents.isFetching} retry={() => void agents.refetch()} />
+              ) : agents.isPending ? <p role="status">{c.statusLoading}</p> : null
+            )}
+          </>
+        }
+        onRefresh={refresh}
+        refreshing={refreshing}
         onAdd={async (name, hardware, binding) => {
           try {
             await fleet.mutate({
@@ -243,7 +247,7 @@ export function FleetPage() {
             throw new Error(message(e));
           }
         }}
-        error={error ?? (fleet.error ? c.unavailable : null)}
+        error={error}
       />
     </>
   );

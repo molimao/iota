@@ -1,0 +1,19 @@
+.fleet-read-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .7rem;
+  margin: .75rem 0;
+  padding: .8rem 1rem;
+  color: #ffda9b;
+  background: #302719;
+  border: 1px solid #69512b;
+  border-radius: 12px;
+  font-size: .9rem;
+}
+.fleet-read-error small {
+  display: block;
+  margin-top: .3rem;
+  color: #d7c6a9;
+}

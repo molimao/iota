@@ -1,9 +1,9 @@
-import { useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { DeviceTimeline, timelineCopy } from "./device-timeline";
 import { FleetDeviceActions } from "./fleet-device-actions";
 import { localized as l } from "@/lib/product-discovery";
 import "./device-workspace.css";
-import { agentListInput } from "@/lib/device-agent";
+import type { useFleetMonitor } from "@/hooks/use-fleet-monitor";
 import { AgentPairing } from "./agent-pairing";
 import { ProjectReadingMetrics } from "./project-reading-metrics";
 import { FleetDeviceTable } from "./fleet-device-table";
@@ -26,9 +26,6 @@ import { deviceAttention } from "@/lib/device-attention";
 import { formatAgo } from "@/lib/format";
 import { agentOnline, matchesAgentFilter, type AgentFilter } from "@/lib/device-agent";
 import { useAuth } from "@/hooks/use-auth";
-import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
-import { getDeviceAgents } from "@/lib/device-agent.functions";
 import { DeviceAgentSummary } from "./device-agent-summary";
 import { agentCopy } from "./device-agent-copy";
 import { IotaAddFlow } from "./iota-add-flow";
@@ -91,6 +88,7 @@ const workspaceCopy = {
   allProjects: l(["全部项目", "全部專案", "All projects", "모든 프로젝트", "すべてのプロジェクト"]),
   tools: l(["设备工具", "裝置工具", "Device tools", "기기 도구", "デバイスツール"]),
   attention: l(["需处理", "待處理", "Needs attention", "확인 필요", "要対応"]),
+  offlineHelp: l(["先检查设备电源、网络和监控程序。恢复上报后，再确认任务是否运行。", "先檢查裝置電源、網路和監控程式。恢復回報後，再確認工作是否執行。", "Check power, network and the agent. When reports resume, verify that the task is running.", "전원, 네트워크, 에이전트를 확인하세요. 보고가 재개되면 작업 실행 여부를 확인하세요.", "電源、ネットワーク、エージェントを確認し、報告再開後にタスクの稼働状況を確認してください。"]),
   noAttention: l(["没有检测到异常设备", "未偵測到異常裝置", "No device issues detected", "감지된 기기 문제가 없습니다", "異常のある端末はありません"]),
   offline: l(["Agent 离线", "Agent 離線", "Agent offline", "Agent 오프라인", "Agent オフライン"]),
   training: l(["IOTA 训练中断", "IOTA 訓練中斷", "IOTA training interrupted", "IOTA 학습 중단", "IOTA 学習中断"]),
@@ -99,6 +97,8 @@ const workspaceCopy = {
 };
 type Copy = ReturnType<typeof fleetCopy>;
 export type FleetWorkspaceProps = {
+  agents?: ReturnType<typeof useFleetMonitor>["agents"];
+  notice?: ReactNode;
   initialAdd?: boolean;
   initialTimeline?: string | undefined;
   initialPaywallProject?: FleetProject | undefined;
@@ -159,21 +159,15 @@ export function FleetWorkspace(props: FleetWorkspaceProps) {
   const agentNow = useAgentClock();
   const [project, setProject] = useState<FleetProject | "all">(props.initialProject ?? "all");
   const auth = useAuth();
-  const listAgents = useServerFn(getDeviceAgents);
-  const agents = useQuery({
-    queryKey: ["device-agents", auth.userId],
-    queryFn: () => listAgents(agentListInput()),
-    enabled: !props.preview && !!auth.userId && auth.ready,
-    staleTime: 10000,
-    refetchInterval: 10000,
-    retry: false,
-  });
+  const agents = props.agents;
+  const statusReady = props.preview || agents?.isSuccess;
   const agentsByDevice = new Map(
-    (props.preview ? Object.values(props.previewAgents ?? {}) : agents.data ?? []).map((agent) => [
+    (props.preview ? Object.values(props.previewAgents ?? {}) : agents?.isSuccess ? agents.data : []).map((agent) => [
       agent.deviceId,
       agent,
     ]),
   );
+  const timelineAgent = timelineDevice && agentsByDevice.get(timelineDevice.id);
   const [statusFilter, setStatusFilter] = useState<AgentFilter>("all");
   const [attentionOnly, setAttentionOnly] = useState(false);
   const [search, setSearch] = useState("");
@@ -205,15 +199,14 @@ export function FleetWorkspace(props: FleetWorkspaceProps) {
   const needsAttention = props.devices.filter((device) =>
     deviceAttention(agentsByDevice.get(device.id), device.bindings.some((b) => b.project === "iota"), agentNow),
   );
-  const visible = (attentionOnly ? needsAttention : props.devices).filter((d) => {
+  const visible = (attentionOnly && statusReady ? needsAttention : props.devices).filter((d) => {
         const text =
           `${d.name} ${d.hardware} ${d.bindings.map((b) => `${FLEET_NAMES[b.project]} ${b.identifier} ${b.worker}`).join(" ")}`.toLowerCase();
         return (
           (project === "all" || d.bindings.some((b) => b.project === project)) &&
           text.includes(search.trim().toLowerCase()) &&
-          (statusFilter === "all" ||
-            ((props.preview || (!agents.isPending && !agents.isError)) &&
-              matchesAgentFilter(agentsByDevice.get(d.id), statusFilter, agentNow)))
+          (!statusReady || statusFilter === "all" ||
+            matchesAgentFilter(agentsByDevice.get(d.id), statusFilter, agentNow))
         );
       });
   const activeProjects = FLEET_PROJECTS.filter(
@@ -225,7 +218,7 @@ export function FleetWorkspace(props: FleetWorkspaceProps) {
       : agentsByDevice.has(device.id);
   }
   function attentionDetail(device: FleetDevice) {
-    if (!attentionOnly) return null;
+    if (!attentionOnly || !statusReady) return null;
     const agent = agentsByDevice.get(device.id);
     const reason = deviceAttention(agent, device.bindings.some((b) => b.project === "iota"), agentNow);
     if (!reason) return null;
@@ -394,6 +387,7 @@ export function FleetWorkspace(props: FleetWorkspaceProps) {
           </a>
         )}
       </header>
+      {props.notice}
       {tab === "devices" && props.syncGuidance}
       {props.error && (
         <p className="fleet-form-error" role="alert">
@@ -402,7 +396,7 @@ export function FleetWorkspace(props: FleetWorkspaceProps) {
       )}
       {tab === "devices" ? (
         <section id="fleet-devices-panel" aria-label={c.devices}>
-          {(props.preview || Boolean(auth.userId && agents.isSuccess)) && agentsByDevice.size > 0 && (
+          {statusReady && (agentsByDevice.size > 0 || attentionOnly) && (
             <button
               className="fleet-outline fleet-attention-filter"
               aria-pressed={attentionOnly}
@@ -438,7 +432,7 @@ export function FleetWorkspace(props: FleetWorkspaceProps) {
                   (p) => projectDeviceCount(props.devices, p) > 0 || p === project,
                 ).map((p) => <option key={p} value={p}>{FLEET_NAMES[p]}</option>)}
               </select>
-              {!props.preview && auth.userId && (
+              {!props.preview && auth.userId && statusReady && (
                 <AgentFilterSelect value={statusFilter} onChange={setStatusFilter} />
               )}
               <div className="agent-layout-switch" role="group" aria-label={iotaAddCopy.layout[locale]}>
@@ -494,10 +488,10 @@ export function FleetWorkspace(props: FleetWorkspaceProps) {
                           d.bindings.filter((b) => b.project === "iota").map((b) => b.identifier),
                         )}
                         devices={props.devices}
-                        agents={agents.data}
+                        agents={agents?.data}
                         userId={auth.userId}
                         now={agentNow}
-                        error={agents.isError}
+                        error={!!agents?.isError}
                       />
                     )}
                 <ReportEntry plan={props.plan} preview={props.preview ?? false} />
@@ -546,7 +540,7 @@ export function FleetWorkspace(props: FleetWorkspaceProps) {
           {visible.length === 0 && (
             <div className="fleet-empty">
               <Monitor size={30} />
-              <p>{attentionOnly && !needsAttention.length ? workspaceCopy.noAttention[locale] : props.devices.length ? c.empty : c.emptyGuide}</p>
+              <p>{statusReady && attentionOnly && !needsAttention.length ? workspaceCopy.noAttention[locale] : props.devices.length ? c.empty : c.emptyGuide}</p>
               <button
                 className="site-button"
                 onClick={() =>
@@ -618,6 +612,17 @@ export function FleetWorkspace(props: FleetWorkspaceProps) {
           <DialogContent className="fleet-dialog fleet-timeline-dialog">
             <DialogTitle>{timelineDevice.name} · {timelineCopy.title[locale]}</DialogTitle>
             <DialogDescription className="fleet-timeline-description">{timelineCopy.description[locale]}</DialogDescription>
+            {timelineAgent && !props.preview && (
+              <div>
+                {timelineAgent.lastSeen && !agentOnline(timelineAgent.lastSeen, agentNow) && (
+                  <p>{workspaceCopy.offlineHelp[locale]}</p>
+                )}
+                <Link className="fleet-outline" to="/$locale/machines" params={{ locale }}
+                  search={{ device: timelineAgent.deviceId }} resetScroll={false} preload="intent">
+                  {agentCopy.settings[locale]} ↗
+                </Link>
+              </div>
+            )}
             <DeviceTimeline
               deviceId={timelineDevice.id}
               userId={auth.userId}

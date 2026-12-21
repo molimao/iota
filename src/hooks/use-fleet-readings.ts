@@ -43,10 +43,10 @@ export function useFleetReadings(devices: FleetDevice[], ready: boolean) {
   const auth = useAuth(),
     privateRead = useServerFn(getPrivatePlatform),
     pc = platformCopy(locale);
+  const bindings = useMemo(() => devices.flatMap((d) => d.bindings), [devices]);
   const platformBindings = [
     ...new Map(
-      devices
-        .flatMap((d) => d.bindings)
+      bindings
         .filter((b) => isPlatform(b.project) && !isPoolProject(b.project))
         .map((b) => [`${b.project}:${b.identifier}`, b]),
     ).values(),
@@ -73,8 +73,7 @@ export function useFleetReadings(devices: FleetDevice[], ready: boolean) {
   });
   const poolBindings = [
     ...new Map(
-      devices
-        .flatMap((d) => d.bindings)
+      bindings
         .filter(isPoolBinding)
         .map((b) => [`${b.project}:${b.pool ?? ""}:${b.identifier}`, b]),
     ).values(),
@@ -108,7 +107,6 @@ export function useFleetReadings(devices: FleetDevice[], ready: boolean) {
     [devices],
   );
   const iota = useIotaDashboard(entries, ready && entries.length > 0);
-  const bindings = devices.flatMap((d) => d.bindings);
   const xid = useQuery({
     ...readQuery(client, ["projects", "xid", "network"], () =>
       getProjectNetwork({ data: { project: "xid" } }),
@@ -166,18 +164,17 @@ export function useFleetReadings(devices: FleetDevice[], ready: boolean) {
     retry: 1,
   });
   const ec = editorialCopy(locale);
+  const formatter = useMemo(() => new Intl.DateTimeFormat(LANGUAGE_TAG[locale], {
+    timeZone: "Asia/Hong_Kong",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }), [locale]);
   const clock = (value: number | null | undefined) =>
-    value
-      ? new Intl.DateTimeFormat(LANGUAGE_TAG[locale], {
-          timeZone: "Asia/Hong_Kong",
-          month: "2-digit",
-          day: "2-digit",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: false,
-        }).format(value) + " UTC+8"
-      : "—";
+    value ? formatter.format(value) + " UTC+8" : "—";
   const fresh = (fetched: number | null | undefined, stale: boolean | undefined) =>
     !!fetched && !stale && iota.now - fetched < 180000;
   const read = (binding: FleetBinding): ProjectReading => {
@@ -644,7 +641,7 @@ export function useFleetReadings(devices: FleetDevice[], ready: boolean) {
           : c.apiLimited,
     };
   };
-  const reading = (binding: FleetBinding): ProjectReading => {
+  const readWithHealth = (binding: FleetBinding): ProjectReading => {
     const value = read(binding);
     const query =
       binding.project === "xid"
@@ -704,6 +701,15 @@ export function useFleetReadings(devices: FleetDevice[], ready: boolean) {
             ? "notReported"
             : value.status;
     return { ...value, status, health, note: old ? c.stale : value.note };
+  };
+  // A card and its totals read the same binding repeatedly within a single render.
+  const readings = new Map<FleetBinding, ProjectReading>();
+  const reading = (binding: FleetBinding) => {
+    const previous = readings.get(binding);
+    if (previous) return previous;
+    const result = readWithHealth(binding);
+    readings.set(binding, result);
+    return result;
   };
   const queries = [xid, flyai, gonka, ...quantus, ...nosana, ...platformQueries, ...poolQueries];
   const activeProjects = new Set(bindings.map((b) => b.project));
