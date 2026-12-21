@@ -1,3 +1,4 @@
+import { saveFleetSummary } from "@/lib/fleet-summary";
 import { PLANS } from "@/lib/plans";
 import { trackCoreAction, trackFunnelEvent } from "@/lib/analytics";
 import { useCallback, useEffect, useState } from "react";
@@ -66,6 +67,9 @@ export function useFleet(userId: string | null, authReady: boolean) {
     if (userId && billing.data && remote.data && billing.data.plan !== remote.data.plan)
       void client.invalidateQueries({ queryKey: ["fleet", userId] });
   }, [userId, billing.data?.plan, remote.data?.plan, client]);
+  useEffect(() => {
+    if (userId && remote.data) saveFleetSummary(userId, remote.data.devices, remote.dataUpdatedAt);
+  }, [userId, remote.data, remote.dataUpdatedAt]);
   const devices = userId ? (remote.data?.devices ?? []) : local;
   const mutate = useCallback(
     async (input: FleetMutation) => {

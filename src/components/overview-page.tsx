@@ -1,4 +1,6 @@
-import { YieldCheck } from "./yield-check";
+import { FleetLoading } from "./fleet-loading";
+import { lazy, Suspense } from "react";
+import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Plus, RefreshCw } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useFleet } from "@/hooks/use-fleet";
@@ -9,16 +11,17 @@ import {
   type DiscreteScanSummary,
 } from "@/hooks/use-discrete-scan-summary";
 import type { AgentInfo } from "@/lib/device-agent";
-import { OverviewAttention } from "./overview-attention";
 import type { FleetBinding, FleetDevice } from "@/lib/fleet";
 import type { DailyReport } from "@/lib/daily-report";
 import { useLocale } from "./site/locale";
 import { monitorViewCopy } from "./monitor-views";
 import { fleetCopy } from "./fleet-copy";
-import { EarningsBoard } from "./earnings-board";
 import type { ProjectReading } from "./fleet-review-data";
 import { discreteDevices, type DiscreteDevice } from "./discrete-agent-reading";
-import { DiscreteOverviewCard } from "./discrete-overview-card";
+const EarningsBoard = lazy(() => import("./earnings-board").then((m) => ({ default: m.EarningsBoard })));
+const YieldCheck = lazy(() => import("./yield-check").then((m) => ({ default: m.YieldCheck })));
+const DiscreteOverviewCard = lazy(() => import("./discrete-overview-card").then((m) => ({ default: m.DiscreteOverviewCard })));
+const OverviewAttention = lazy(() => import("./overview-attention").then((m) => ({ default: m.OverviewAttention })));
 export function OverviewPage() {
   const auth = useAuth(),
     fleet = useFleet(auth.userId, auth.ready);
@@ -36,7 +39,7 @@ export function OverviewPage() {
     return (
       <main className="fleet-workspace overview-page">
         <h1>{views.overview}</h1>
-        <p role={fleet.error ? "alert" : "status"}>{fleet.error ? c.unavailable : c.checking}</p>
+        {fleet.error ? <p role="alert">{c.unavailable}</p> : <FleetLoading userId={auth.userId} />}
         {fleet.error && (
           <button className="site-button" onClick={() => void fleet.reload()}>
             {c.retry}
@@ -98,10 +101,10 @@ export function OverviewWorkspace({
           <h1>{views.overview}</h1>
         </div>
         <div>
-          <a className="fleet-outline" href={`/${locale}/devices`}>
+          <Link className="fleet-outline" to="/$locale/devices" params={{ locale }} preload="intent">
             {c.title}
             <ArrowUpRight size={15} />
-          </a>
+          </Link>
           {onRefresh && devices.length > 0 && (
             <button
               className="fleet-outline"
@@ -120,7 +123,7 @@ export function OverviewWorkspace({
         </p>
       )}
       {devices.length || xds ? (
-        <>
+        <Suspense fallback={<p role="status">{c.loading}</p>}>
           {attention && devices.length > 0 && <OverviewAttention devices={devices} agents={attention.agents} unavailable={!!attention.unavailable} locale={locale} preview={preview} />}
           {(userId || (preview && attention)) && (devices.some(device => device.bindings.some(b => b.project === "iota")) ||
             attention?.agents?.some(a => a.snapshot.idleBnt || a.snapshot.idleXds)) && (
@@ -134,15 +137,15 @@ export function OverviewWorkspace({
             previewPrices={previewPrices}
             xdsCard={xds ? <DiscreteOverviewCard {...xds} locale={locale} /> : undefined}
           />
-        </>
+        </Suspense>
       ) : (
         <section className="overview-empty">
           <h2>{views.overviewEmpty}</h2>
           <p>{views.overviewEmptyHelp}</p>
-          <a className="site-button" href={`/${locale}/devices?add=1`}>
+          <Link className="site-button" to="/$locale/devices" params={{ locale }} search={{ add: 1 }} preload="intent">
             <Plus size={16} />
             {c.add}
-          </a>
+          </Link>
         </section>
       )}
     </main>

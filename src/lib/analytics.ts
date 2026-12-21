@@ -7,6 +7,8 @@ declare global {
   }
 }
 type FunnelEvent =
+  | "first_content_paint"
+  | "route_render"
   | "login_start"
   | "login_failed"
   | "lookup_query_start"
@@ -35,6 +37,7 @@ type EventContext = {
   outcome?: "found" | "not_found";
   storage_mode?: "account" | "browser";
   reason?: string;
+  duration_ms?: number;
 };
 /** Keep source categories; never transmit referrer URLs, search terms or wallet query strings. */
 export function acquisitionSource(referrer: string, search: string) {

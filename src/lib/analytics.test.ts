@@ -211,3 +211,16 @@ it("records activation milestones once per account and device without exposing i
   expect(events[0]?.[2]).toMatchObject({ project: "iota" });
   expect(JSON.stringify(events)).not.toMatch(/user-private|device-private/);
 });
+
+it("reports page timing without query data and respects refusal", async () => {
+  const { trackFunnelEvent } = await import("./analytics");
+  const send = vi.fn();
+  window.gtag = send;
+  trackFunnelEvent("route_render", { duration_ms: 123 });
+  expect(send).toHaveBeenCalledWith("event", "route_render", expect.objectContaining({ duration_ms: 123 }));
+  expect(JSON.stringify(send.mock.calls)).not.toContain("private");
+  send.mockClear();
+  window.iotaAnalyticsConsent = () => false;
+  trackFunnelEvent("first_content_paint", { duration_ms: 234 });
+  expect(send).not.toHaveBeenCalled();
+});

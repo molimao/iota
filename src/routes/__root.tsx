@@ -130,6 +130,32 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function AnalyticsObserver() {
+  const router = useRouter();
+  useEffect(() => {
+    const paints = new PerformanceObserver((entries) => {
+      const paint = entries.getEntriesByName("first-contentful-paint")[0];
+      if (paint) {
+        trackFunnelEvent("first_content_paint", { duration_ms: Math.round(paint.startTime) });
+        paints.disconnect();
+      }
+    });
+    paints.observe({ type: "paint", buffered: true });
+
+    let started: number | undefined;
+    const before = router.subscribe("onBeforeNavigate", ({ pathChanged }) => {
+      started = pathChanged ? performance.now() : undefined;
+    });
+    const rendered = router.subscribe("onRendered", () => {
+      if (started === undefined) return;
+      trackFunnelEvent("route_render", { duration_ms: Math.round(performance.now() - started) });
+      started = undefined;
+    });
+    return () => {
+      paints.disconnect();
+      before();
+      rendered();
+    };
+  }, [router]);
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   useEffect(() => {

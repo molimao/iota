@@ -1,17 +1,14 @@
+import { FleetLoading } from "./fleet-loading";
 import { idleMiningCopy } from "./idle-bnt";
 import { SyncGuidance } from "./sync-guidance";
 import { trackProductEvent } from "@/lib/analytics";
-import { DeviceEarningsTrend } from "./device-earnings-trend";
-import { ProTools } from "./pro-tools";
-import { ProNotificationSettings } from "./pro-notification-settings";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { lazy, Suspense, useState, useEffect, useRef, useCallback } from "react";
 import {
   CHECKOUT_INTENT_KEY,
   IDLE_MINING_SOURCE,
   checkoutInterval,
   readCheckoutIntent,
 } from "@/lib/checkout-intent";
-import { DailyReportSettings } from "./daily-report-settings";
 import { useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/use-auth";
@@ -23,6 +20,10 @@ import { FleetWorkspace } from "./fleet-workspace";
 import { fleetCopy } from "./fleet-copy";
 import { useLocale } from "./site/locale";
 
+const DailyReportSettings = lazy(() => import("./daily-report-settings").then((m) => ({ default: m.DailyReportSettings })));
+const ProNotificationSettings = lazy(() => import("./pro-notification-settings").then((m) => ({ default: m.ProNotificationSettings })));
+const DeviceEarningsTrend = lazy(() => import("./device-earnings-trend").then((m) => ({ default: m.DeviceEarningsTrend })));
+const ProTools = lazy(() => import("./pro-tools").then((m) => ({ default: m.ProTools })));
 export function FleetPage() {
   const { locale } = useLocale(),
     c = fleetCopy(locale),
@@ -157,7 +158,7 @@ export function FleetPage() {
     return (
       <main className="fleet-workspace">
         <h1>{c.title}</h1>
-        <p role={fleet.error ? "alert" : "status"}>{fleet.error ? c.unavailable : c.checking}</p>
+        {fleet.error ? <p role="alert">{c.unavailable}</p> : <FleetLoading userId={auth.userId} />}
         {fleet.error && (
           <button className="site-button" onClick={() => void fleet.reload()}>
             {c.retry}
@@ -193,15 +194,21 @@ export function FleetPage() {
         plan={fleet.plan}
         billing={fleet.billing}
         reportSettings={
-          <>
+          <Suspense fallback={<p role="status">{c.loading}</p>}>
             <DailyReportSettings userId={auth.userId} />
             {fleet.plan === "pro" && <ProNotificationSettings userId={auth.userId} />}
-          </>
+          </Suspense>
         }
         deviceTrend={(device) => (
-          <DeviceEarningsTrend userId={auth.userId} device={device} plan={fleet.plan} />
+          <Suspense fallback={null}>
+            <DeviceEarningsTrend userId={auth.userId} device={device} plan={fleet.plan} />
+          </Suspense>
         )}
-        proTools={<ProTools userId={auth.userId} plan={fleet.plan} devices={fleet.devices} />}
+        proTools={
+          <Suspense fallback={<p role="status">{c.loading}</p>}>
+            <ProTools userId={auth.userId} plan={fleet.plan} devices={fleet.devices} />
+          </Suspense>
+        }
         initialTab={memberView ? "plans" : "devices"}
         initialPaywallProject={upgradeProject}
         reading={reading}

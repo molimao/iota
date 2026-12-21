@@ -1,3 +1,7 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useAuth } from "@/hooks/use-auth";
+import { getFleet } from "@/lib/fleet.functions";
 import { FLEET_PROJECTS } from "@/lib/fleet";
 import { onboardingCopy } from "@/lib/onboarding";
 import { Layers, Monitor, LayoutDashboard } from "lucide-react";
@@ -89,13 +93,28 @@ export function MonitoringViews({
 }) {
   const { locale } = useLocale(),
     c = monitorViewCopy(locale);
+  const { userId } = useAuth();
+  const client = useQueryClient();
+  const read = useServerFn(getFleet);
+  function prepareDevices() {
+    if (userId) {
+      void client.prefetchQuery({
+        queryKey: ["fleet", userId],
+        queryFn: () => read(),
+        staleTime: 15000,
+      });
+    }
+  }
   const deviceProject = FLEET_PROJECTS.some((id) => id === project) ? project : undefined;
   return (
     <div className="header-view-switch" role="navigation" aria-label={c.navigation}>
       <Link
         to="/$locale/overview"
         params={{ locale }}
-        preload="intent"
+        preload={current === "devices" ? "viewport" : "intent"}
+        preloadDelay={0}
+        onPointerEnter={prepareDevices}
+        onFocus={prepareDevices}
         aria-current={current === "overview" ? "page" : undefined}
         title={c.overviewDescription}
       >
@@ -105,7 +124,10 @@ export function MonitoringViews({
       <Link
         to="/$locale/devices"
         params={{ locale }}
-        preload="intent"
+        preload={current === "overview" ? "viewport" : "intent"}
+        preloadDelay={0}
+        onPointerEnter={prepareDevices}
+        onFocus={prepareDevices}
         search={deviceProject ? { project: deviceProject } : {}}
         aria-current={current === "devices" ? "page" : undefined}
         title={c.deviceDescription}
