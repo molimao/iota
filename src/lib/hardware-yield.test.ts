@@ -80,14 +80,15 @@ it("uses measured Seine models and fixed BNT reference without importing another
   expect(rows.find((s) => s.model === "m4-max-48")!.rows[0]!.hashrate).toBe(29.26);
   const row = rows.find((s) => s.model === "5090")!.rows[0]!;
   expect(row.hashrate).toBe(7.3);
-  expect(row.usdPerDay).toBeCloseTo(row.coinsPerDay * 0.16);
+  expect(row.usdPerDay).toBeNull();
+  expect(row.network?.referenceUsd).toBeNull();
   expect(estimateHardware(row, 24, 0.1)).toMatchObject({
     energy: null,
     cost: null,
     net: null,
     monthlyNet: null,
   });
-  expect(estimateHardware(row, 12, 0.5).gross).toBeCloseTo(row.usdPerDay / 2);
+  expect(estimateHardware(row, 12, 0.5).gross).toBeNull();
 });
 it("keeps queueing zero days, sums distinct credits at the same timestamp and excludes unsettled/partial days", () => {
   const end = Date.UTC(2026, 10, 1),

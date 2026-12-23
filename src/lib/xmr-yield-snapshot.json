@@ -1,24 +1,24 @@
 [
   {
     "model": "m1-8c",
-    "fetchedAt": 1793512035643,
+    "fetchedAt": 1798015270274,
     "source": "https://api.xmrig.com/1/network/XMR",
     "rows": [
       {
         "project": "xmr",
-        "fetchedAt": 1793512035643,
         "unit": "XMR",
         "algorithm": "RandomX · XMRig",
         "hashrate": 2189.822580574522,
         "watts": null,
-        "basis": "network",
         "source": "https://xmrig.com/benchmark/7RmUZR",
+        "fetchedAt": 1798015270274,
+        "basis": "network",
         "network": {
-          "height": 3796659,
-          "hashrate": 7013960205.941667,
-          "blockReward": 0.61820402,
+          "height": 3834159,
+          "hashrate": 6946815437.975,
+          "blockReward": 0.60062636,
           "blocksPerDay": 720,
-          "referenceUsd": 605.35
+          "referenceUsd": 362.98
         },
         "benchmark": {
           "chip": "Apple M1",
@@ -29,31 +29,31 @@
           "durationSeconds": 456.658,
           "submissions": 78
         },
-        "coinsPerDay": 0.00013896644684422744,
-        "usdPerDay": 0.08412333859715308
+        "coinsPerDay": 0.00013632014952735973,
+        "usdPerDay": 0.04948148787544104
       }
     ]
   },
   {
     "model": "m1-pro-8c",
-    "fetchedAt": 1793512035643,
+    "fetchedAt": 1798015270274,
     "source": "https://api.xmrig.com/1/network/XMR",
     "rows": [
       {
         "project": "xmr",
-        "fetchedAt": 1793512035643,
         "unit": "XMR",
         "algorithm": "RandomX · XMRig",
         "hashrate": 2439.7801270149535,
         "watts": null,
-        "basis": "network",
         "source": "https://xmrig.com/benchmark/6QMX94",
+        "fetchedAt": 1798015270274,
+        "basis": "network",
         "network": {
-          "height": 3796659,
-          "hashrate": 7013960205.941667,
-          "blockReward": 0.61820402,
+          "height": 3834159,
+          "hashrate": 6946815437.975,
+          "blockReward": 0.60062636,
           "blocksPerDay": 720,
-          "referenceUsd": 605.35
+          "referenceUsd": 362.98
         },
         "benchmark": {
           "chip": "Apple M1 Pro",
@@ -64,31 +64,31 @@
           "durationSeconds": 409.873,
           "submissions": 7
         },
-        "coinsPerDay": 0.00015482878765615498,
-        "usdPerDay": 0.09372560660765342
+        "coinsPerDay": 0.00015188042843238038,
+        "usdPerDay": 0.055129557912385434
       }
     ]
   },
   {
     "model": "m1-pro-32",
-    "fetchedAt": 1793512035643,
+    "fetchedAt": 1798015270274,
     "source": "https://api.xmrig.com/1/network/XMR",
     "rows": [
       {
         "project": "xmr",
-        "fetchedAt": 1793512035643,
         "unit": "XMR",
         "algorithm": "RandomX · XMRig",
         "hashrate": 3262.2914987945833,
         "watts": null,
-        "basis": "network",
         "source": "https://xmrig.com/benchmark/5wu9zC",
+        "fetchedAt": 1798015270274,
+        "basis": "network",
         "network": {
-          "height": 3796659,
-          "hashrate": 7013960205.941667,
-          "blockReward": 0.61820402,
+          "height": 3834159,
+          "hashrate": 6946815437.975,
+          "blockReward": 0.60062636,
           "blocksPerDay": 720,
-          "referenceUsd": 605.35
+          "referenceUsd": 362.98
         },
         "benchmark": {
           "chip": "Apple M1 Pro",
@@ -99,31 +99,31 @@
           "durationSeconds": 306.533,
           "submissions": 20
         },
-        "coinsPerDay": 0.000207025474200139,
-        "usdPerDay": 0.12532287080705415
+        "coinsPerDay": 0.00020308314877310124,
+        "usdPerDay": 0.07371512134166029
       }
     ]
   },
   {
     "model": "m1-max-10c",
-    "fetchedAt": 1793512035643,
+    "fetchedAt": 1798015270274,
     "source": "https://api.xmrig.com/1/network/XMR",
     "rows": [
       {
         "project": "xmr",
-        "fetchedAt": 1793512035643,
         "unit": "XMR",
         "algorithm": "RandomX · XMRig",
         "hashrate": 3397.685496639689,
         "watts": null,
-        "basis": "network",
         "source": "https://xmrig.com/benchmark/28nAto",
+        "fetchedAt": 1798015270274,
+        "basis": "network",
         "network": {
-          "height": 3796659,
-          "hashrate": 7013960205.941667,
-          "blockReward": 0.61820402,
+          "height": 3834159,
+          "hashrate": 6946815437.975,
+          "blockReward": 0.60062636,
           "blocksPerDay": 720,
-          "referenceUsd": 605.35
+          "referenceUsd": 362.98
         },
         "benchmark": {
           "chip": "Apple M1 Max",
@@ -134,31 +134,31 @@
           "durationSeconds": 294.318,
           "submissions": 24
         },
-        "coinsPerDay": 0.00021561759621562806,
-        "usdPerDay": 0.13052411186913046
+        "coinsPerDay": 0.00021151165352735832,
+        "usdPerDay": 0.07677449999736052
       }
     ]
   },
   {
     "model": "m1-ultra-20c",
-    "fetchedAt": 1793512035643,
+    "fetchedAt": 1798015270274,
     "source": "https://api.xmrig.com/1/network/XMR",
     "rows": [
       {
         "project": "xmr",
-        "fetchedAt": 1793512035643,
         "unit": "XMR",
         "algorithm": "RandomX · XMRig",
         "hashrate": 5986.697558026066,
         "watts": null,
-        "basis": "network",
         "source": "https://xmrig.com/benchmark/6niST8",
+        "fetchedAt": 1798015270274,
+        "basis": "network",
         "network": {
-          "height": 3796659,
-          "hashrate": 7013960205.941667,
-          "blockReward": 0.61820402,
+          "height": 3834159,
+          "hashrate": 6946815437.975,
+          "blockReward": 0.60062636,
           "blocksPerDay": 720,
-          "referenceUsd": 605.35
+          "referenceUsd": 362.98
         },
         "benchmark": {
           "chip": "Apple M1 Ultra",
@@ -169,31 +169,31 @@
           "durationSeconds": 167.037,
           "submissions": 8
         },
-        "coinsPerDay": 0.00037991666327215654,
-        "usdPerDay": 0.22998255211179996
+        "coinsPerDay": 0.0003726820216051835,
+        "usdPerDay": 0.13527612020224952
       }
     ]
   },
   {
     "model": "m2-8c",
-    "fetchedAt": 1793512035643,
+    "fetchedAt": 1798015270274,
     "source": "https://api.xmrig.com/1/network/XMR",
     "rows": [
       {
         "project": "xmr",
-        "fetchedAt": 1793512035643,
         "unit": "XMR",
         "algorithm": "RandomX · XMRig",
         "hashrate": 2657.70135409884,
         "watts": null,
-        "basis": "network",
         "source": "https://xmrig.com/benchmark/5UN1TE",
+        "fetchedAt": 1798015270274,
+        "basis": "network",
         "network": {
-          "height": 3796659,
-          "hashrate": 7013960205.941667,
-          "blockReward": 0.61820402,
+          "height": 3834159,
+          "hashrate": 6946815437.975,
+          "blockReward": 0.60062636,
           "blocksPerDay": 720,
-          "referenceUsd": 605.35
+          "referenceUsd": 362.98
         },
         "benchmark": {
           "chip": "Apple M2",
@@ -204,31 +204,31 @@
           "durationSeconds": 376.265,
           "submissions": 41
         },
-        "coinsPerDay": 0.0001686580991667873,
-        "usdPerDay": 0.1020971803306147
+        "coinsPerDay": 0.00016544639241721938,
+        "usdPerDay": 0.06005373151960229
       }
     ]
   },
   {
     "model": "m2-pro-10c",
-    "fetchedAt": 1793512035643,
+    "fetchedAt": 1798015270274,
     "source": "https://api.xmrig.com/1/network/XMR",
     "rows": [
       {
         "project": "xmr",
-        "fetchedAt": 1793512035643,
         "unit": "XMR",
         "algorithm": "RandomX · XMRig",
         "hashrate": 3513.6787513791187,
         "watts": null,
-        "basis": "network",
         "source": "https://xmrig.com/benchmark/6seZqn",
+        "fetchedAt": 1798015270274,
+        "basis": "network",
         "network": {
-          "height": 3796659,
-          "hashrate": 7013960205.941667,
-          "blockReward": 0.61820402,
+          "height": 3834159,
+          "hashrate": 6946815437.975,
+          "blockReward": 0.60062636,
           "blocksPerDay": 720,
-          "referenceUsd": 605.35
+          "referenceUsd": 362.98
         },
         "benchmark": {
           "chip": "Apple M2 Pro",
@@ -239,31 +239,31 @@
           "durationSeconds": 284.602,
           "submissions": 5
         },
-        "coinsPerDay": 0.00022297854436367705,
-        "usdPerDay": 0.13498006183055192
+        "coinsPerDay": 0.00021873242929728196,
+        "usdPerDay": 0.07939549718632741
       }
     ]
   },
   {
     "model": "m2-pro-12c",
-    "fetchedAt": 1793512035643,
+    "fetchedAt": 1798015270274,
     "source": "https://api.xmrig.com/1/network/XMR",
     "rows": [
       {
         "project": "xmr",
-        "fetchedAt": 1793512035643,
         "unit": "XMR",
         "algorithm": "RandomX · XMRig",
         "hashrate": 4685.223274315137,
         "watts": null,
-        "basis": "network",
         "source": "https://xmrig.com/benchmark/7NvKSU",
+        "fetchedAt": 1798015270274,
+        "basis": "network",
         "network": {
-          "height": 3796659,
-          "hashrate": 7013960205.941667,
-          "blockReward": 0.61820402,
+          "height": 3834159,
+          "hashrate": 6946815437.975,
+          "blockReward": 0.60062636,
           "blocksPerDay": 720,
-          "referenceUsd": 605.35
+          "referenceUsd": 362.98
         },
         "benchmark": {
           "chip": "Apple M2 Pro",
@@ -274,31 +274,31 @@
           "durationSeconds": 213.437,
           "submissions": 12
         },
-        "coinsPerDay": 0.00029732492343404,
-        "usdPerDay": 0.17998564240079615
+        "coinsPerDay": 0.00029166305206156865,
+        "usdPerDay": 0.10586785463730819
       }
     ]
   },
   {
     "model": "m2-max-12c",
-    "fetchedAt": 1793512035643,
+    "fetchedAt": 1798015270274,
     "source": "https://api.xmrig.com/1/network/XMR",
     "rows": [
       {
         "project": "xmr",
-        "fetchedAt": 1793512035643,
         "unit": "XMR",
         "algorithm": "RandomX · XMRig",
         "hashrate": 4558.570796883761,
         "watts": null,
-        "basis": "network",
         "source": "https://xmrig.com/benchmark/4s2jd",
+        "fetchedAt": 1798015270274,
+        "basis": "network",
         "network": {
-          "height": 3796659,
-          "hashrate": 7013960205.941667,
-          "blockReward": 0.61820402,
+          "height": 3834159,
+          "hashrate": 6946815437.975,
+          "blockReward": 0.60062636,
           "blocksPerDay": 720,
-          "referenceUsd": 605.35
+          "referenceUsd": 362.98
         },
         "benchmark": {
           "chip": "Apple M2 Max",
@@ -309,31 +309,31 @@
           "durationSeconds": 219.367,
           "submissions": 16
         },
-        "coinsPerDay": 0.00028928753952504806,
-        "usdPerDay": 0.17512021205148784
+        "coinsPerDay": 0.00028377872169863764,
+        "usdPerDay": 0.10300600040217149
       }
     ]
   },
   {
     "model": "m2-ultra-24c",
-    "fetchedAt": 1793512035643,
+    "fetchedAt": 1798015270274,
     "source": "https://api.xmrig.com/1/network/XMR",
     "rows": [
       {
         "project": "xmr",
-        "fetchedAt": 1793512035643,
         "unit": "XMR",
         "algorithm": "RandomX · XMRig",
         "hashrate": 7858.669684395825,
         "watts": null,
-        "basis": "network",
         "source": "https://xmrig.com/benchmark/4NBarK",
+        "fetchedAt": 1798015270274,
+        "basis": "network",
         "network": {
-          "height": 3796659,
-          "hashrate": 7013960205.941667,
-          "blockReward": 0.61820402,
+          "height": 3834159,
+          "hashrate": 6946815437.975,
+          "blockReward": 0.60062636,
           "blocksPerDay": 720,
-          "referenceUsd": 605.35
+          "referenceUsd": 362.98
         },
         "benchmark": {
           "chip": "Apple M2 Ultra",
@@ -344,31 +344,31 @@
           "durationSeconds": 127.248,
           "submissions": 5
         },
-        "coinsPerDay": 0.0004987122758942476,
-        "usdPerDay": 0.3018954762125828
+        "coinsPerDay": 0.0004892154441945259,
+        "usdPerDay": 0.17757542193372902
       }
     ]
   },
   {
     "model": "m3-8c",
-    "fetchedAt": 1793512035643,
+    "fetchedAt": 1798015270274,
     "source": "https://api.xmrig.com/1/network/XMR",
     "rows": [
       {
         "project": "xmr",
-        "fetchedAt": 1793512035643,
         "unit": "XMR",
         "algorithm": "RandomX · XMRig",
         "hashrate": 2898.6095370050984,
         "watts": null,
-        "basis": "network",
         "source": "https://xmrig.com/benchmark/4dkoKz",
+        "fetchedAt": 1798015270274,
+        "basis": "network",
         "network": {
-          "height": 3796659,
-          "hashrate": 7013960205.941667,
-          "blockReward": 0.61820402,
+          "height": 3834159,
+          "hashrate": 6946815437.975,
+          "blockReward": 0.60062636,
           "blocksPerDay": 720,
-          "referenceUsd": 605.35
+          "referenceUsd": 362.98
         },
         "benchmark": {
           "chip": "Apple M3",
@@ -379,31 +379,31 @@
           "durationSeconds": 344.993,
           "submissions": 9
         },
-        "coinsPerDay": 0.00018394616610479405,
-        "usdPerDay": 0.11135181165153708
+        "coinsPerDay": 0.0001804433331773834,
+        "usdPerDay": 0.06549732107672664
       }
     ]
   },
   {
     "model": "m3-pro-12c",
-    "fetchedAt": 1793512035643,
+    "fetchedAt": 1798015270274,
     "source": "https://api.xmrig.com/1/network/XMR",
     "rows": [
       {
         "project": "xmr",
-        "fetchedAt": 1793512035643,
         "unit": "XMR",
         "algorithm": "RandomX · XMRig",
         "hashrate": 4072.7275096859644,
         "watts": null,
-        "basis": "network",
         "source": "https://xmrig.com/benchmark/7GNKrn",
+        "fetchedAt": 1798015270274,
+        "basis": "network",
         "network": {
-          "height": 3796659,
-          "hashrate": 7013960205.941667,
-          "blockReward": 0.61820402,
+          "height": 3834159,
+          "hashrate": 6946815437.975,
+          "blockReward": 0.60062636,
           "blocksPerDay": 720,
-          "referenceUsd": 605.35
+          "referenceUsd": 362.98
         },
         "benchmark": {
           "chip": "Apple M3 Pro",
@@ -414,31 +414,31 @@
           "durationSeconds": 2455.357,
           "submissions": 5
         },
-        "coinsPerDay": 0.00025845585665543224,
-        "usdPerDay": 0.1564562528263659
+        "coinsPerDay": 0.0002535341575292922,
+        "usdPerDay": 0.09202782849998249
       }
     ]
   },
   {
     "model": "m3-max-14c",
-    "fetchedAt": 1793512035643,
+    "fetchedAt": 1798015270274,
     "source": "https://api.xmrig.com/1/network/XMR",
     "rows": [
       {
         "project": "xmr",
-        "fetchedAt": 1793512035643,
         "unit": "XMR",
         "algorithm": "RandomX · XMRig",
         "hashrate": 6138.735420503376,
         "watts": null,
-        "basis": "network",
         "source": "https://xmrig.com/benchmark/5p2EbV",
+        "fetchedAt": 1798015270274,
+        "basis": "network",
         "network": {
-          "height": 3796659,
-          "hashrate": 7013960205.941667,
-          "blockReward": 0.61820402,
+          "height": 3834159,
+          "hashrate": 6946815437.975,
+          "blockReward": 0.60062636,
           "blocksPerDay": 720,
-          "referenceUsd": 605.35
+          "referenceUsd": 362.98
         },
         "benchmark": {
           "chip": "Apple M3 Max",
@@ -449,31 +449,31 @@
           "durationSeconds": 162.9,
           "submissions": 5
         },
-        "coinsPerDay": 0.0003895650072620701,
-        "usdPerDay": 0.23582317714609413
+        "coinsPerDay": 0.0003821466350083796,
+        "usdPerDay": 0.13871158557534163
       }
     ]
   },
   {
     "model": "m3-max-16c",
-    "fetchedAt": 1793512035643,
+    "fetchedAt": 1798015270274,
     "source": "https://api.xmrig.com/1/network/XMR",
     "rows": [
       {
         "project": "xmr",
-        "fetchedAt": 1793512035643,
         "unit": "XMR",
         "algorithm": "RandomX · XMRig",
         "hashrate": 7469.319769048633,
         "watts": null,
-        "basis": "network",
         "source": "https://xmrig.com/benchmark/4RKfTn",
+        "fetchedAt": 1798015270274,
+        "basis": "network",
         "network": {
-          "height": 3796659,
-          "hashrate": 7013960205.941667,
-          "blockReward": 0.61820402,
+          "height": 3834159,
+          "hashrate": 6946815437.975,
+          "blockReward": 0.60062636,
           "blocksPerDay": 720,
-          "referenceUsd": 605.35
+          "referenceUsd": 362.98
         },
         "benchmark": {
           "chip": "Apple M3 Max",
@@ -484,31 +484,31 @@
           "durationSeconds": 133.881,
           "submissions": 14
         },
-        "coinsPerDay": 0.0004740040758807539,
-        "usdPerDay": 0.2869383673344144
+        "coinsPerDay": 0.00046497775519203645,
+        "usdPerDay": 0.1687776255796054
       }
     ]
   },
   {
     "model": "m3-ultra-32c",
-    "fetchedAt": 1793512035643,
+    "fetchedAt": 1798015270274,
     "source": "https://api.xmrig.com/1/network/XMR",
     "rows": [
       {
         "project": "xmr",
-        "fetchedAt": 1793512035643,
         "unit": "XMR",
         "algorithm": "RandomX · XMRig",
         "hashrate": 12694.205476026358,
         "watts": null,
-        "basis": "network",
         "source": "https://xmrig.com/benchmark/6Tpv15",
+        "fetchedAt": 1798015270274,
+        "basis": "network",
         "network": {
-          "height": 3796659,
-          "hashrate": 7013960205.941667,
-          "blockReward": 0.61820402,
+          "height": 3834159,
+          "hashrate": 6946815437.975,
+          "blockReward": 0.60062636,
           "blocksPerDay": 720,
-          "referenceUsd": 605.35
+          "referenceUsd": 362.98
         },
         "benchmark": {
           "chip": "Apple M3 Ultra",
@@ -519,31 +519,31 @@
           "durationSeconds": 787.761,
           "submissions": 2
         },
-        "coinsPerDay": 0.0008055760526732246,
-        "usdPerDay": 0.4876554634857366
+        "coinsPerDay": 0.0007902357040125754,
+        "usdPerDay": 0.2868397558424846
       }
     ]
   },
   {
     "model": "m4-16",
-    "fetchedAt": 1793512035643,
+    "fetchedAt": 1798015270274,
     "source": "https://api.xmrig.com/1/network/XMR",
     "rows": [
       {
         "project": "xmr",
-        "fetchedAt": 1793512035643,
         "unit": "XMR",
         "algorithm": "RandomX · XMRig",
         "hashrate": 3982.11235131788,
         "watts": null,
-        "basis": "network",
         "source": "https://xmrig.com/benchmark/2fk7Ae",
+        "fetchedAt": 1798015270274,
+        "basis": "network",
         "network": {
-          "height": 3796659,
-          "hashrate": 7013960205.941667,
-          "blockReward": 0.61820402,
+          "height": 3834159,
+          "hashrate": 6946815437.975,
+          "blockReward": 0.60062636,
           "blocksPerDay": 720,
-          "referenceUsd": 605.35
+          "referenceUsd": 362.98
         },
         "benchmark": {
           "chip": "Apple M4",
@@ -554,31 +554,31 @@
           "durationSeconds": 251.123,
           "submissions": 29
         },
-        "coinsPerDay": 0.00025270540604799724,
-        "usdPerDay": 0.15297521755115515
+        "coinsPerDay": 0.0002478932110673456,
+        "usdPerDay": 0.0899802777532251
       }
     ]
   },
   {
     "model": "m4-pro-12c",
-    "fetchedAt": 1793512035643,
+    "fetchedAt": 1798015270274,
     "source": "https://api.xmrig.com/1/network/XMR",
     "rows": [
       {
         "project": "xmr",
-        "fetchedAt": 1793512035643,
         "unit": "XMR",
         "algorithm": "RandomX · XMRig",
         "hashrate": 5613.625391550371,
         "watts": null,
-        "basis": "network",
         "source": "https://xmrig.com/benchmark/3nKfPt",
+        "fetchedAt": 1798015270274,
+        "basis": "network",
         "network": {
-          "height": 3796659,
-          "hashrate": 7013960205.941667,
-          "blockReward": 0.61820402,
+          "height": 3834159,
+          "hashrate": 6946815437.975,
+          "blockReward": 0.60062636,
           "blocksPerDay": 720,
-          "referenceUsd": 605.35
+          "referenceUsd": 362.98
         },
         "benchmark": {
           "chip": "Apple M4 Pro",
@@ -589,31 +589,31 @@
           "durationSeconds": 178.138,
           "submissions": 13
         },
-        "coinsPerDay": 0.0003562414514757728,
-        "usdPerDay": 0.21565076265085908
+        "coinsPerDay": 0.0003494576499279493,
+        "usdPerDay": 0.12684613777084705
       }
     ]
   },
   {
     "model": "m4-pro-14c",
-    "fetchedAt": 1793512035643,
+    "fetchedAt": 1798015270274,
     "source": "https://api.xmrig.com/1/network/XMR",
     "rows": [
       {
         "project": "xmr",
-        "fetchedAt": 1793512035643,
         "unit": "XMR",
         "algorithm": "RandomX · XMRig",
         "hashrate": 6590.480709662963,
         "watts": null,
-        "basis": "network",
         "source": "https://xmrig.com/benchmark/MKdnJ",
+        "fetchedAt": 1798015270274,
+        "basis": "network",
         "network": {
-          "height": 3796659,
-          "hashrate": 7013960205.941667,
-          "blockReward": 0.61820402,
+          "height": 3834159,
+          "hashrate": 6946815437.975,
+          "blockReward": 0.60062636,
           "blocksPerDay": 720,
-          "referenceUsd": 605.35
+          "referenceUsd": 362.98
         },
         "benchmark": {
           "chip": "Apple M4 Pro",
@@ -624,31 +624,31 @@
           "durationSeconds": 151.734,
           "submissions": 6
         },
-        "coinsPerDay": 0.0004182328264132707,
-        "usdPerDay": 0.25317724146927345
+        "coinsPerDay": 0.00041026854128188166,
+        "usdPerDay": 0.1489192751144974
       }
     ]
   },
   {
     "model": "m4-max-14c",
-    "fetchedAt": 1793512035643,
+    "fetchedAt": 1798015270274,
     "source": "https://api.xmrig.com/1/network/XMR",
     "rows": [
       {
         "project": "xmr",
-        "fetchedAt": 1793512035643,
         "unit": "XMR",
         "algorithm": "RandomX · XMRig",
         "hashrate": 6364.157067396423,
         "watts": null,
-        "basis": "network",
         "source": "https://xmrig.com/benchmark/3NVL4H",
+        "fetchedAt": 1798015270274,
+        "basis": "network",
         "network": {
-          "height": 3796659,
-          "hashrate": 7013960205.941667,
-          "blockReward": 0.61820402,
+          "height": 3834159,
+          "hashrate": 6946815437.975,
+          "blockReward": 0.60062636,
           "blocksPerDay": 720,
-          "referenceUsd": 605.35
+          "referenceUsd": 362.98
         },
         "benchmark": {
           "chip": "Apple M4 Max",
@@ -659,31 +659,31 @@
           "durationSeconds": 157.13,
           "submissions": 5
         },
-        "coinsPerDay": 0.00040387029646147274,
-        "usdPerDay": 0.24448288396295254
+        "coinsPerDay": 0.0003961795127783684,
+        "usdPerDay": 0.14380523954829216
       }
     ]
   },
   {
     "model": "m4-max-48",
-    "fetchedAt": 1793512035643,
+    "fetchedAt": 1798015270274,
     "source": "https://api.xmrig.com/1/network/XMR",
     "rows": [
       {
         "project": "xmr",
-        "fetchedAt": 1793512035643,
         "unit": "XMR",
         "algorithm": "RandomX · XMRig",
         "hashrate": 7899.580532273736,
         "watts": null,
-        "basis": "network",
         "source": "https://xmrig.com/benchmark/3VTpUu",
+        "fetchedAt": 1798015270274,
+        "basis": "network",
         "network": {
-          "height": 3796659,
-          "hashrate": 7013960205.941667,
-          "blockReward": 0.61820402,
+          "height": 3834159,
+          "hashrate": 6946815437.975,
+          "blockReward": 0.60062636,
           "blocksPerDay": 720,
-          "referenceUsd": 605.35
+          "referenceUsd": 362.98
         },
         "benchmark": {
           "chip": "Apple M4 Max",
@@ -694,8 +694,8 @@
           "durationSeconds": 126.589,
           "submissions": 8
         },
-        "coinsPerDay": 0.0005013084840151293,
-        "usdPerDay": 0.30346709079855855
+        "coinsPerDay": 0.0004917622134850977,
+        "usdPerDay": 0.1784998482508208
       }
     ]
   }

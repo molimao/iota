@@ -5,6 +5,7 @@ import {
   CALCULATOR_PROJECTS,
   hardwareLabel,
   estimateHardware,
+  hardwareReferenceUsable,
   type HardwareModel,
   type CalculatorProject,
 } from "@/lib/hardware-yield";
@@ -56,12 +57,29 @@ export function HardwareCalculator({
     initialDataUpdatedAt: 0,
     staleTime: 1800000,
     retry: 1,
+    refetchInterval: 5 * 60 * 1000,
+    refetchOnWindowFocus: true,
   });
   const data = query.data.data;
   const ranked = data.rows
-    .map((row) => ({ row, ...estimateHardware(row, hours, electricity) }))
-    .sort((a, b) => b.gross - a.gross);
-  const comparableNet = ranked.every((r) => r.net !== null);
+    .map((row) => ({
+      row,
+      usable:
+        row.usdPerDay !== null &&
+        row.project !== "bnt" &&
+        !query.isError &&
+        hardwareReferenceUsable(row),
+      nativeUsable: !query.isError && hardwareReferenceUsable(row),
+      ...estimateHardware(row, hours, electricity),
+    }))
+    .sort(
+      (a, b) =>
+        Number(b.usable) - Number(a.usable) ||
+        (a.usable && b.usable ? (b.gross ?? 0) - (a.gross ?? 0) : 0),
+    );
+  const comparableNet = ranked.every(
+    (r) => r.usable && r.row.basis !== "observed" && r.net !== null,
+  );
   if (comparableNet) ranked.sort((a, b) => b.net! - a.net!);
   const hasElectricity = ranked.some((r) => r.cost !== null);
   const deviceGroups = [
@@ -72,14 +90,18 @@ export function HardwareCalculator({
     })),
   ].filter((group) => group.models.length > 0);
   const selected = ranked.find((r) => r.row.project === choice) ?? ranked[0]!;
-  const money = (n: number) =>
-    new Intl.NumberFormat(LANGUAGE_TAG[locale], {
-      style: "currency",
-      currency: "USD",
-      currencyDisplay: "narrowSymbol",
-      maximumFractionDigits: 2,
-    }).format(n);
+  const money = (n: number | null) =>
+    n === null
+      ? "—"
+      : new Intl.NumberFormat(LANGUAGE_TAG[locale], {
+          style: "currency",
+          currency: "USD",
+          currencyDisplay: "narrowSymbol",
+          maximumFractionDigits: 2,
+        }).format(n);
   const t = (k: keyof typeof c) => c[k][locale];
+  const utcTime = (at?: number) =>
+    at === undefined ? "—" : new Date(at).toISOString().slice(0, 16).replace("T", " ") + " UTC";
   return (
     <main className="hardware-calculator">
       <header className="calc-intro">
@@ -116,7 +138,7 @@ export function HardwareCalculator({
           </a>
         ))}
       </nav>
-      {(!activeProject || activeProject==="iota") && <YieldRanking/>}
+      {(!activeProject || activeProject === "iota") && <YieldRanking />}
       <section className="calc-workspace" aria-label={t("entry")}>
         <div className="calc-inputs">
           <label>
@@ -169,7 +191,7 @@ export function HardwareCalculator({
             <b>{PROJECTS[selected.row.project].name}</b>
             {comparableNet && selected === ranked[0] && <small>{t("best")}</small>}
           </div>
-          {selected.row.project === "bnt" && <small>{t("fixedReference")} · $0.16/BNT</small>}
+          {selected.row.project === "bnt" && <small>{t("bntMarketUnknown")}</small>}
           <span>
             {selected.row.basis === "observed"
               ? t("historicalDaily")
@@ -178,16 +200,71 @@ export function HardwareCalculator({
                 : t("net")}
           </span>
           <strong>
-            {money(selected.net ?? selected.gross)} <small>USD</small>
+            {selected.row.project === "bnt"
+              ? selected.nativeUsable
+                ? selected.coins.toFixed(4)
+                : "—"
+              : selected.usable
+                ? money(selected.net ?? selected.gross)
+                : "—"}{" "}
+            <small>{selected.row.project === "bnt" ? "BNT" : "USD"}</small>
           </strong>
           <p>
-            {t("monthly")} · {money(selected.monthlyNet ?? selected.monthlyGross)}
+            {t("monthly")} ·{" "}
+            {selected.row.project === "bnt"
+              ? selected.nativeUsable
+                ? (selected.coins * 30).toFixed(4) + " BNT"
+                : "—"
+              : selected.usable
+                ? money(selected.monthlyNet ?? selected.monthlyGross)
+                : "—"}
           </p>
+          {!selected.usable && selected.row.project !== "bnt" && (
+            <p className="calc-evidence-note">
+              {t("unavailable")} · {t("old")} ·{" "}
+              {utcTime(selected.row.valuationAt ?? selected.row.fetchedAt)}
+              {" · "}
+              {t("snapshotGross")}: {money(selected.gross)}
+            </p>
+          )}
+          {selected.row.project === "bnt" && (
+            <p className="calc-evidence-note">
+              {t("bntUnknownUsd")} · {selected.nativeUsable ? t("live") : t("old")} ·{" "}
+              {utcTime(selected.row.fetchedAt)}
+              {!selected.nativeUsable && (
+                <>
+                  {" "}
+                  · {t("snapshotNative")}: {selected.coins.toFixed(4)} BNT
+                </>
+              )}
+            </p>
+          )}
           {selected.row.basis === "observed" && (
-            <p className="calc-evidence-note">{t("sampleNote")}</p>
+            <>
+              <p className="calc-evidence-note">
+                {t("sampleNote")} {t("actualUnknown")}
+              </p>
+              {selected.row.sample && (
+                <p className="calc-evidence-note">
+                  {t("sample")} · {selected.row.sample.start} – {selected.row.sample.end} UTC
+                </p>
+              )}
+              {selected.usable && (
+                <p className="calc-evidence-note">
+                  {t("valuation")} · {utcTime(selected.row.valuationAt)}
+                  {selected.row.valuationSource ? " · " + selected.row.valuationSource : ""}
+                </p>
+              )}
+            </>
+          )}
+          {selected.row.basis !== "observed" && selected.usable && (
+            <p className="calc-evidence-note">
+              {t("observed")} · {utcTime(selected.row.fetchedAt)}
+            </p>
           )}
           {selected.net === null && (
             <p className="calc-evidence-note">
+              {t("unknownNet")}{" "}
               {selected.row.basis === "observed" ? t("noElectricity") : t("noPower")}
             </p>
           )}
@@ -195,7 +272,7 @@ export function HardwareCalculator({
             <div className="calc-breakdown">
               <div>
                 <span>{t("gross")}</span>
-                <b>{money(selected.gross)}</b>
+                <b>{selected.usable ? money(selected.gross) : "—"}</b>
               </div>
               <div>
                 <span>{t("cost")}</span>
@@ -245,11 +322,27 @@ export function HardwareCalculator({
                         <small className="calc-row-basis">{t("historicalDaily")}</small>
                       )}
                     </th>
-                    <td>{money(result.gross)}</td>
+                    <td>
+                      {result.usable ? money(result.gross) : "—"}
+                      {result.row.project === "bnt" ? (
+                        <small className="calc-row-basis">
+                          {result.nativeUsable ? t("live") : t("snapshotNative")}:{" "}
+                          {result.coins.toFixed(4)} BNT · {t("bntMarketUnknown")} ·{" "}
+                          {utcTime(result.row.fetchedAt)}
+                        </small>
+                      ) : (
+                        !result.usable && (
+                          <small className="calc-row-basis">
+                            {t("snapshotGross")}: {money(result.gross)} ·{" "}
+                            {utcTime(result.row.valuationAt ?? result.row.fetchedAt)}
+                          </small>
+                        )
+                      )}
+                    </td>
                     {hasElectricity && (
                       <>
                         <td>{result.cost === null ? t("excluded") : money(result.cost)}</td>
-                        <td>{result.net === null ? "—" : money(result.net)}</td>
+                        <td>{!result.usable || result.net === null ? "—" : money(result.net)}</td>
                       </>
                     )}
                   </tr>
@@ -288,8 +381,15 @@ export function HardwareCalculator({
               maximumFractionDigits: 2,
             })}{" "}
             H/s · #{selected.row.network.height} · {selected.row.network.blockReward.toFixed(8)}{" "}
-            {selected.row.unit}/block · {selected.row.network.blocksPerDay} blocks/day ·{" "}
-            {money(selected.row.network.referenceUsd)}/{selected.row.unit}
+            {selected.row.unit}/block · {selected.row.network.blocksPerDay} blocks/day
+            {selected.row.project === "bnt" ? (
+              <> · {t("bntMarketUnknown")}</>
+            ) : (
+              <>
+                {" "}
+                · {money(selected.row.network.referenceUsd)}/{selected.row.unit}
+              </>
+            )}
           </p>
         )}
         {selected.row.benchmark && (
@@ -319,11 +419,22 @@ export function HardwareCalculator({
         <p>
           {selected.row.basis === "observed"
             ? t("sample")
-            : query.data.snapshot || query.isError
-              ? t("old")
-              : t("live")}{" "}
-          · {t("observed")}:{" "}
-          {new Date(selected.row.fetchedAt ?? data.fetchedAt).toLocaleString(LANGUAGE_TAG[locale])}
+            : (selected.row.project === "bnt" ? selected.nativeUsable : selected.usable)
+              ? t("live")
+              : t("old")}{" "}
+          · {t("observed")}: {utcTime(selected.row.fetchedAt ?? data.fetchedAt)}
+          {selected.row.valuationAt !== undefined && (
+            <>
+              {" "}
+              · {t("valuation")}: {utcTime(selected.row.valuationAt)}
+              {selected.row.quoteAt !== undefined && (
+                <>
+                  {" "}
+                  · {t("quoteTime")}: {utcTime(selected.row.quoteAt)}
+                </>
+              )}
+            </>
+          )}
         </p>
         <a href={selected.row.source ?? data.source} target="_blank" rel="noreferrer">
           {t("reference")} ↗

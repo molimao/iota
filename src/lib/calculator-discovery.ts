@@ -20,11 +20,11 @@ const descriptions = {
     "Mac構成と稼働時間を選び、匿名端末のIOTA日平均収入を確認。待機と無収益の日を含みます。",
   ]),
   bnt: l([
-    "选择 M4 Max 或 RTX 5090，按 Seine 实测算力与当前 Blocknet 网络估算每日 BNT 收入。美元估值采用 $0.16 固定参考价。",
-    "選擇 M4 Max 或 RTX 5090，按 Seine 實測算力與目前 Blocknet 網路估算每日 BNT 收入。美元估值採 $0.16 固定參考價。",
-    "Estimate daily Blocknet BNT revenue for M4 Max or RTX 5090 using measured Seine hashrate and current network data, valued at a fixed $0.16 reference.",
-    "M4 Max 또는 RTX 5090의 Seine 실측값과 현재 네트워크로 Blocknet BNT 일일 수익을 계산합니다. 달러 환산은 $0.16 고정 참고가입니다.",
-    "M4 MaxまたはRTX 5090のSeine実測と現在のネットワークからBlocknet BNTの日収益を計算。ドル換算は固定参考価格$0.16。",
+    "选择 M4 Max 或 RTX 5090，按 Seine 实测算力与当前 Blocknet 网络估算每日 BNT 收入。尚无可核同币市场报价，美元收入暂不提供。",
+    "選擇 M4 Max 或 RTX 5090，按 Seine 實測算力與目前 Blocknet 網路估算每日 BNT 收入。尚無可核同幣市場報價，美元收入暫不提供。",
+    "Estimate daily Blocknet BNT revenue for M4 Max or RTX 5090 using measured Seine hashrate and current network data, USD revenue is unavailable without a verified matching market quote.",
+    "M4 Max 또는 RTX 5090의 Seine 실측값과 현재 네트워크로 Blocknet BNT 일일 수익을 계산합니다. 검증된 시세가 없어 달러 수익은 표시하지 않습니다.",
+    "M4 MaxまたはRTX 5090のSeine実測と現在のネットワークからBlocknet BNTの日収益を計算。確認済みの相場がないためドル収益は表示しません。",
   ]),
   prl: l([
     "选 RTX 显卡和每天运行时长，比较 PearlHash 挖矿的 PRL 收入、美元估值和电费。",

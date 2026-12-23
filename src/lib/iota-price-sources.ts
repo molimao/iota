@@ -98,7 +98,7 @@ async function fetchJson(url: string): Promise<unknown> {
 const SOURCES: Array<{ name: string; url: string; read: (payload: unknown) => number | null }> = [
   {
     name: "coingecko-simple",
-    url: "https://api.coingecko.com/api/v3/simple/price?ids=iota-2&vs_currencies=usd",
+    url: "https://api.coingecko.com/api/v3/simple/price?ids=iota-2&vs_currencies=usd&include_last_updated_at=true",
     read: readCoinGeckoSimple,
   },
   {
@@ -108,13 +108,32 @@ const SOURCES: Array<{ name: string; url: string; read: (payload: unknown) => nu
   },
 ];
 
-export async function fetchSn9UsdFromMarkets(): Promise<{ usdPerIota: number; source: string }> {
+export async function fetchSn9UsdFromMarkets(): Promise<{
+  usdPerIota: number;
+  source: string;
+  quotedAt: number;
+}> {
   try {
     return await Promise.any(
       SOURCES.map(async (source) => {
-        const usd = source.read(await fetchJson(source.url));
+        const payload = await fetchJson(source.url);
+        const usd = source.read(payload);
+        const record = payload as {
+          "iota-2"?: { last_updated_at?: number };
+          last_updated?: string;
+        };
+        const quotedAt =
+          source.name === "coingecko-simple"
+            ? Number(record["iota-2"]?.last_updated_at) * 1000
+            : Date.parse(record.last_updated ?? "");
+        if (
+          !Number.isFinite(quotedAt) ||
+          Date.now() - quotedAt > 30 * 60_000 ||
+          quotedAt - Date.now() > 60_000
+        )
+          throw new Error("SN9 quote timestamp unavailable or stale");
         if (usd === null) throw new Error(`${source.name}: 无有效 SN9 报价`);
-        return { usdPerIota: usd, source: source.name };
+        return { usdPerIota: usd, source: source.name, quotedAt };
       }),
     );
   } catch {

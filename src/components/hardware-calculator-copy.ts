@@ -1,5 +1,68 @@
 import { localized as l } from "@/lib/product-discovery";
 export const calculatorCopy = {
+  bntMarketUnknown: l([
+    "BNT 市价未核实",
+    "BNT 市價未核實",
+    "BNT market price unverified",
+    "BNT 시장가 미검증",
+    "BNT市場価格は未確認",
+  ]),
+  bntUnknownUsd: l([
+    "仅估算 BNT 数量；当前美元毛收益和净收益未知，不使用旧固定参考价。",
+    "僅估算 BNT 數量；目前美元毛收益和淨收益未知，不使用舊固定參考價。",
+    "Native BNT estimate only; USD gross and net are unknown. The old fixed reference is not used.",
+    "BNT 수량만 추정하며 달러 총/순수익은 알 수 없습니다.",
+    "BNT数量のみを推定。USD総収益・純収益は不明で、旧固定価格は使用しません。",
+  ]),
+  snapshotNative: l([
+    "上次快照代币数量参考",
+    "上次快照代幣數量參考",
+    "Last snapshot native amount",
+    "이전 스냅샷 토큰 수량",
+    "前回スナップショットのトークン数量",
+  ]),
+  unavailable: l([
+    "当前收益未知",
+    "目前收益未知",
+    "Current estimate unavailable",
+    "현재 예상 수익 없음",
+    "現在の推定収益は不明",
+  ]),
+  actualUnknown: l([
+    "当前实际收益未知；历史值仅供参考。",
+    "目前實際收益未知；歷史值僅供參考。",
+    "Current actual rewards are unknown; historical values are for reference only.",
+    "현재 실제 보상은 알 수 없으며 과거 값은 참고용입니다.",
+    "現在の実報酬は不明で、過去値は参考のみです。",
+  ]),
+  snapshotGross: l([
+    "上次快照毛收益参考",
+    "上次快照毛收益參考",
+    "Last snapshot revenue reference",
+    "이전 스냅샷 총수익 참고",
+    "前回スナップショット収益参考",
+  ]),
+  unknownNet: l([
+    "功耗未知，无法计算净收益。",
+    "功耗未知，無法計算淨收益。",
+    "Power unknown; net earnings cannot be calculated.",
+    "전력 미상으로 순수익을 계산할 수 없습니다.",
+    "消費電力不明のため純収益を計算できません。",
+  ]),
+  valuation: l([
+    "历史样本估值报价读取时间",
+    "歷史樣本估值報價讀取時間",
+    "Historical sample valuation retrieved",
+    "과거 표본 가치 평가 조회 시각",
+    "過去標本の評価価格取得時刻",
+  ]),
+  quoteTime: l([
+    "市场报价时间",
+    "市場報價時間",
+    "Market quote time",
+    "시장 호가 시각",
+    "市場価格時刻",
+  ]),
   publicBenchmark: l([
     "公开基准",
     "公開基準",
@@ -74,11 +137,11 @@ export const calculatorCopy = {
     "同意済み匿名端末の完全なUTC14日間の確定入金。空白日はゼロ。実稼働と待機を含みチップ性能順位ではありません。時間は暦日平均に比例。標本の稼働時間は未記録で全時間訓練の基準ではありません。SN9価格で換算。",
   ]),
   bntBasis: l([
-    "Seine 官方实测 × 当前全网算力占比 × 预计每日288个区块奖励。M4 Max 为48GB、14线程平衡设置；5090仅计GPU。BNT 使用 $0.16 固定参考价，非交易所报价。",
-    "Seine 官方實測 × 目前全網算力占比 × 預計每日288個區塊獎勵。M4 Max 為48GB、14執行緒平衡設定；5090僅計GPU。BNT 採 $0.16 固定參考價，非交易所報價。",
-    "Official Seine benchmarks × current network share × 288 expected block rewards/day. M4 Max: 48GB, balanced 14 threads. 5090: GPU only. BNT uses a fixed $0.16 reference, not an exchange quote.",
-    "Seine 공식 측정값과 현재 네트워크 점유율, 하루 예상 288개 블록 보상을 사용합니다. M4 Max: 48GB·균형 14스레드, 5090: GPU만. BNT는 거래소 시세가 아닌 $0.16 고정 참고가입니다.",
-    "Seine公式実測と現在の全体シェア、1日288ブロックの報酬で計算。M4 Maxは48GB・均衡14スレッド、5090はGPUのみ。BNTは取引所価格ではなく固定参考価格$0.16。",
+    "Seine 官方实测 × 当前全网算力占比 × 预计每日288个区块奖励。M4 Max 为48GB、14线程平衡设置；5090仅计GPU。BNT 市价未核实；仅显示代币数量。",
+    "Seine 官方實測 × 目前全網算力占比 × 預計每日288個區塊獎勵。M4 Max 為48GB、14執行緒平衡設定；5090僅計GPU。BNT 市價未核實；僅顯示代幣數量。",
+    "Official Seine benchmarks × current network share × 288 expected block rewards/day. M4 Max: 48GB, balanced 14 threads. 5090: GPU only. BNT market price is unverified; only native token estimates are displayed.",
+    "Seine 공식 측정값과 현재 네트워크 점유율, 하루 예상 288개 블록 보상을 사용합니다. M4 Max: 48GB·균형 14스레드, 5090: GPU만. BNT 시장가는 미검증이며 토큰 수량만 표시합니다.",
+    "Seine公式実測と現在の全体シェア、1日288ブロックの報酬で計算。M4 Maxは48GB・均衡14スレッド、5090はGPUのみ。BNT市場価格は未確認で、トークン数量のみ表示します。",
   ]),
   sample: l(["匿名样本", "匿名樣本", "Anonymous sample", "익명 샘플", "匿名標本"]),
   days: l(["天", "天", "days", "일", "日"]),
@@ -93,11 +156,11 @@ export const calculatorCopy = {
 
   network: l(["全网参考", "全網參考", "Network reference", "네트워크 참고", "ネットワーク参考"]),
   bntAssumption: l([
-    "按所选时长比例折算，假设全网算力和参考价不变。",
-    "按所選時長比例換算，假設全網算力與參考價不變。",
-    "Scaled by hours at unchanged network hashrate and reference price.",
-    "네트워크 해시레이트와 참고가가 같다는 가정으로 시간에 비례합니다.",
-    "全体ハッシュレートと参考価格が一定の場合の時間比例計算。",
+    "按所选时长比例折算，假设全网算力和区块奖励不变。",
+    "按所選時長比例換算，假設全網算力與區塊獎勵不變。",
+    "Scaled by hours at unchanged network hashrate and reward.",
+    "네트워크 해시레이트와 보상이 같다는 가정으로 시간에 비례합니다.",
+    "全体ハッシュレートと報酬が一定の場合の時間比例計算。",
   ]),
 
   share: l([

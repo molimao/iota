@@ -27,7 +27,9 @@ it("keeps project landing pages linked to the unified calculator and supported h
   const html = render({ project: "bnt", initialModel: "m4-max-48" });
   expect(html).toContain('href="/zh/calculator"');
   expect(html).toContain("Apple M4 Max");
-  expect(html).toContain("固定参考价");
+  expect(html).toContain("BNT 市价未核实");
+  expect(html).not.toContain("$0.16");
+  expect(html).toContain("当前美元毛收益和净收益未知");
   expect(html).not.toContain("暂无数据");
 });
 it("offers M2 and M3 variants without blank results and avoids empty power columns on CPU-only estimates", () => {
@@ -47,23 +49,44 @@ it("compares IOTA and XMR revenue on a compatible Mac without repeated unknown n
   expect(html).not.toContain("<th>每天净收益</th>");
   expect(html).not.toContain("<th>电费</th>");
 });
-it("links the observed IOTA ranking to the matching model and excludes projections",()=>{
- const html=render({project:"iota"});
- expect(html).toContain("历史实测");
- expect(html.indexOf("/zh/calculator/iota?gpu=m1-pro-32")).toBeGreaterThan(0);
- expect(html.indexOf("/zh/calculator/iota?gpu=m4-16")).toBeGreaterThan(html.indexOf("/zh/calculator/iota?gpu=m1-pro-32"));
- expect(render({project:"bnt"})).not.toContain("历史实测");
+it("links the observed IOTA ranking to the matching model and excludes projections", () => {
+  const html = render({ project: "iota" });
+  expect(html).toContain("历史实测");
+  expect(html.indexOf("/zh/calculator/iota?gpu=m1-pro-32")).toBeGreaterThan(0);
+  expect(html.indexOf("/zh/calculator/iota?gpu=m4-16")).toBeGreaterThan(
+    html.indexOf("/zh/calculator/iota?gpu=m1-pro-32"),
+  );
+  expect(render({ project: "bnt" })).not.toContain("历史实测");
 });
 it("shows only anonymized single-account groups alongside historical samples", async () => {
   const { default: data } = await import("../lib/owner-iota-yield.json");
   const html = render({ project: "iota" });
-  expect(Object.keys(data).sort()).toEqual(["end","groups","start"]);
+  expect(Object.keys(data).sort()).toEqual(["end", "groups", "start"]);
   expect(html).toContain("单账号实测");
   expect(html).not.toContain("社区实测");
   for (const row of data.groups) {
-    expect(Object.keys(row).sort()).toEqual(["daily","devices","earning_days_pct","label","median"]);
+    expect(Object.keys(row).sort()).toEqual([
+      "daily",
+      "devices",
+      "earning_days_pct",
+      "label",
+      "median",
+    ]);
     expect(["all", "Mac", "Apple M1 Pro · 32 GB"]).toContain(row.label);
     expect(row.devices).toBeGreaterThan(0);
     expect(html).toContain(row.daily.toFixed(4));
   }
+});
+it("does not present a dated fallback as current earnings or rank it as best", () => {
+  const html = render({ initialModel: "4090" });
+  expect(html).toContain("当前收益未知");
+  expect(html).toContain("上次快照毛收益参考");
+  expect(html).not.toContain("本次比较中净收益最高");
+  expect(html).toContain("UTC");
+});
+it("marks historical realized rewards and unknown power without presenting current income", () => {
+  const html = render({ project: "iota", initialModel: "m4-16" });
+  expect(html).toContain("当前实际收益未知");
+  expect(html).toContain("功耗未知，无法计算净收益");
+  expect(html).toContain("2026-11-01");
 });

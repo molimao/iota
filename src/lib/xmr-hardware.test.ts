@@ -51,7 +51,7 @@ it("computes Monero from work, difficulty and atomic block reward without mixing
     blockReward: 0.6,
     referenceUsd: 500,
   });
-  expect(estimateHardware(row, 12, 0.1).gross).toBeCloseTo(row.usdPerDay / 2);
+  expect(estimateHardware(row, 12, 0.1).gross).toBeCloseTo(row.usdPerDay! / 2);
   expect(estimateHardware(row, 24, 0.1).net).toBeNull();
 });
 it("keeps IOTA and BNT evidence separate while adding CPU mining for the same Mac", () => {

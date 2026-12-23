@@ -76,6 +76,11 @@ export const hardwareYieldSchema = z.object({
           watts: z.number().positive().nullable(),
           source: z.string().url().optional(),
           fetchedAt: z.number().positive().optional(),
+          // Row source time is separate from the quote used to value historical rewards.
+          referenceStatus: z.enum(["latest", "snapshot"]).optional(),
+          valuationAt: z.number().positive().optional(),
+          quoteAt: z.number().positive().optional(),
+          valuationSource: z.string().optional(),
           basis: z.enum(["pool", "network", "observed"]).default("pool"),
           network: z
             .object({
@@ -83,7 +88,7 @@ export const hardwareYieldSchema = z.object({
               hashrate: z.number().positive(),
               blockReward: z.number().positive(),
               blocksPerDay: z.number().positive(),
-              referenceUsd: z.number().positive(),
+              referenceUsd: z.number().positive().nullable(),
             })
             .optional(),
           benchmark: z
@@ -109,7 +114,7 @@ export const hardwareYieldSchema = z.object({
             })
             .optional(),
           coinsPerDay: z.number().nonnegative(),
-          usdPerDay: z.number().nonnegative(),
+          usdPerDay: z.number().nonnegative().nullable(),
         })
         .refine(
           (row) => row.basis !== "pool" || (row.watts !== null && row.hashrate !== null),
@@ -165,12 +170,22 @@ export function parseHardwareYield(html: string, model: GpuModel, now = Date.now
     rows,
   });
 }
+export const HARDWARE_REFERENCE_MAX_AGE = 30 * 60 * 1000;
+export function hardwareReferenceUsable(row: HardwareYield["rows"][number], now = Date.now()) {
+  const at = row.basis === "observed" ? row.valuationAt : row.fetchedAt;
+  return (
+    row.referenceStatus === "latest" &&
+    at !== undefined &&
+    at <= now + 60000 &&
+    now - at <= HARDWARE_REFERENCE_MAX_AGE
+  );
+}
 export function estimateHardware(
   row: HardwareYield["rows"][number],
   hours: number,
   electricity: number,
 ) {
-  const gross = (row.usdPerDay * hours) / 24,
+  const gross = row.usdPerDay === null ? null : (row.usdPerDay * hours) / 24,
     energy = row.watts === null ? null : (row.watts / 1000) * hours,
     cost = energy === null ? null : energy * electricity;
   return {
@@ -178,9 +193,9 @@ export function estimateHardware(
     coins: (row.coinsPerDay * hours) / 24,
     energy,
     cost,
-    net: cost === null ? null : gross - cost,
-    monthlyGross: gross * 30,
-    monthlyNet: cost === null ? null : (gross - cost) * 30,
+    net: cost === null || gross === null ? null : gross - cost,
+    monthlyGross: gross === null ? null : gross * 30,
+    monthlyNet: cost === null || gross === null ? null : (gross - cost) * 30,
   };
 }
 

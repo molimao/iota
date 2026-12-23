@@ -1,5 +1,4 @@
 import { blocknetCoinsPerDay, blocknetReward, type HardwareYield } from "./hardware-yield.ts";
-import { BNT_REFERENCE_USD } from "./reference-prices.ts";
 export const BLOCKNET_BENCHMARKS = [
   {
     model: "m4-max-48",
@@ -33,12 +32,12 @@ export function blocknetHardwareRows(
           hashrate: network,
           blockReward: blocknetReward(height),
           blocksPerDay: 288,
-          referenceUsd: BNT_REFERENCE_USD,
+          referenceUsd: null,
         },
         basis: "network",
         source: b.source,
         coinsPerDay: blocknetCoinsPerDay(b.hashrate, height, network),
-        usdPerDay: blocknetCoinsPerDay(b.hashrate, height, network) * BNT_REFERENCE_USD,
+        usdPerDay: null,
       },
     ],
   }));

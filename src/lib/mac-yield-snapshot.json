@@ -1,7 +1,7 @@
 [
   {
     "model": "m4-max-48",
-    "fetchedAt": 1793507969457,
+    "fetchedAt": 1798015261266,
     "source": "https://bntpool.com/api/stats",
     "rows": [
       {
@@ -13,20 +13,20 @@
         "source": "https://github.com/zpalmtree/seine/blob/master/docs/guides/apple-silicon.md",
         "basis": "network",
         "network": {
-          "height": 71015,
-          "hashrate": 192650.35509810227,
-          "blockReward": 439.4608026,
+          "height": 85680,
+          "hashrate": 41092.85399551904,
+          "blockReward": 412.95639243,
           "blocksPerDay": 288,
-          "referenceUsd": 0.16
+          "referenceUsd": null
         },
-        "coinsPerDay": 19.22282181275039,
-        "usdPerDay": 3.0756514900400624
+        "coinsPerDay": 84.68465014914749,
+        "usdPerDay": null
       }
     ]
   },
   {
     "model": "5090",
-    "fetchedAt": 1793507969457,
+    "fetchedAt": 1798015261266,
     "source": "https://bntpool.com/api/stats",
     "rows": [
       {
@@ -38,14 +38,14 @@
         "source": "https://seineminer.com/blog/blocknet-mining-hardware-hashrate/",
         "basis": "network",
         "network": {
-          "height": 71015,
-          "hashrate": 192650.35509810227,
-          "blockReward": 439.4608026,
+          "height": 85680,
+          "hashrate": 41092.85399551904,
+          "blockReward": 412.95639243,
           "blocksPerDay": 288,
-          "referenceUsd": 0.16
+          "referenceUsd": null
         },
-        "coinsPerDay": 4.795850964903549,
-        "usdPerDay": 0.7673361543845678
+        "coinsPerDay": 21.127749353683413,
+        "usdPerDay": null
       }
     ]
   },
