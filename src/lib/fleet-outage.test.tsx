@@ -61,6 +61,7 @@ it("groups by owner, respects consent, retries ops delivery, and checks for reco
       "20261014210000_device_agents.sql",
       "20261027170000_pro_hundred_devices.sql",
       "20261226150000_fleet_outage.sql",
+      "20261226151000_fleet_outage_active_only.sql",
     ])
       await db.exec(readFileSync("supabase/migrations/" + file, "utf8"));
     for (const [i, u] of users.entries()) {
