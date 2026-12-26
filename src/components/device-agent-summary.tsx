@@ -1,3 +1,4 @@
+import { AgentRecovery } from "./agent-recovery";
 import { agentListInput } from "@/lib/device-agent";
 import { AgentGpu } from "./agent-gpu";
 import { AgentPairing } from "./agent-pairing";
@@ -30,16 +31,18 @@ export function DeviceAgentSummary({ deviceId, miner, official, preview = false,
   const query = useQuery({ queryKey: ["device-agents", auth.userId], queryFn: () => list(agentListInput()), enabled, staleTime: 10000, refetchInterval: 10000, refetchOnWindowFocus: true, retry: false });
   const id = deviceId ?? (preview ? previewAgent?.deviceId ?? miner : devices.data?.devices.find((d) => d.bindings.some((b) => b.project === "iota" && b.identifier === miner))?.id);
   const agent = preview ? previewAgent : enabled ? query.data?.find((a) => a.deviceId === id) : undefined;
-  const url = `/${locale}/machines?${deviceId ? `device=${encodeURIComponent(deviceId)}` : `miner=${encodeURIComponent(miner ?? "")}`}`;
+  const url = `/${locale}/machines?${id ? `device=${encodeURIComponent(id)}` : `miner=${encodeURIComponent(miner ?? "")}`}`;
   const online = !!agent && !query.isError && agentOnline(agent.lastSeen, now);
   const s = agent?.snapshot;
   if (enabled && query.isPending) return <span>{fleetCopy(locale).loading}</span>;
+  const recovery = agent && !query.isError && <AgentRecovery key={agent.deviceId} agent={agent} now={now} preview={preview} />;
   if (compact) return agent && !query.isError ? (
     <div className="agent-table-controls">
       <a href={url} className="agent-table-status">
         <AgentStatus agent={agent} now={now} official={official} compact />
         {s?.platform !== "linux" && agentUpdateAvailable(s?.version) && <small className="agent-update-inline">{t.update} ↗</small>}
       </a>
+      {recovery}
       {afterStatus?.(agent, now)}
       <AgentGpu agent={agent} now={now} compact />
       <AgentQuickActions key={`${auth.userId}:${agent.deviceId}`} agent={agent} now={now} preview={preview} />
@@ -55,6 +58,7 @@ export function DeviceAgentSummary({ deviceId, miner, official, preview = false,
     <>
       <div className="agent-card-heading"><strong>{query.isError ? t.queueUnknown : online ? t.live : t.offline}</strong><a href={url}>{t.settings} ↗</a></div>
       {!query.isError && <AgentStatus agent={agent} now={now} official={official} concise />}
+      {recovery}
       {!query.isError && !preview && <AgentUpdate agent={agent} />}
       <p className="compute-caption agent-last-report">{t.lastReport} · {agent.lastSeen ? new Date(agent.snapshotAt ?? agent.lastSeen).toLocaleString(LANGUAGE_TAG[locale]) : "—"}</p>
       <dl className="agent-card-metrics">

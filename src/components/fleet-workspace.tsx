@@ -351,9 +351,11 @@ export function FleetWorkspace(props: FleetWorkspaceProps) {
               : onboardingCopy.devices[locale]}
           </h1>
           {tab === "devices" && (
-            <a className="agent-entry" href={`/${locale}/machines#agent-pairing`}>
-              {agentCopy.pair[locale]} →
-            </a>
+            <div className="agent-shortcuts">
+              <a href={`/${locale}/machines`}>{agentCopy.settings[locale]} ↗</a>
+              <a href={`/${locale}/projects/iota#idle-mining`}>{agentCopy.miningSettings[locale]} ↗</a>
+              <a href={`/${locale}/machines#agent-pairing`}>{agentCopy.pair[locale]}</a>
+            </div>
           )}
           {tab === "devices" && (
             <p className="fleet-count-line">

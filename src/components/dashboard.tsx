@@ -187,10 +187,7 @@ function SavedIotaDashboard({
   const idleMiningCheckout = useRouterState({
     select: (s) => new URLSearchParams(s.location.searchStr).get("billing") === "success",
   });
-  useEffect(() => {
-    if (idleMiningCheckout && auth.ready)
-      document.getElementById(IDLE_MINING_SOURCE)?.scrollIntoView({ block: "start" });
-  }, [idleMiningCheckout, auth.ready]);
+  const miningRequested = useRouterState({ select: (s) => s.location.hash === IDLE_MINING_SOURCE });
   const agentNow=useAgentClock();
   const trainingDay = hongKongDayStartSeconds(dash.now);
   const readTraining = useServerFn(getIotaTodayTraining);
@@ -301,6 +298,12 @@ function SavedIotaDashboard({
   const idleMiningPlan = auth.ready && (!auth.userId || billing.data || idleMiningCheckout)
     ? billing.data?.plan ?? "free"
     : undefined;
+  useEffect(() => {
+    if (!idleMiningPlan || !(miningRequested || idleMiningCheckout)) return;
+    const panel = document.getElementById(IDLE_MINING_SOURCE);
+    if (panel instanceof HTMLDetailsElement) panel.open = true;
+    panel?.scrollIntoView({ block: "start" });
+  }, [idleMiningPlan, miningRequested, idleMiningCheckout]);
   const idleMiningSettings = useQuery({
     ...idleBntSettingsQuery(auth.userId),
     enabled: !previewIdleMining && layout === "list" && idleMiningPlan === "pro" &&
@@ -546,7 +549,7 @@ function SavedIotaDashboard({
             </h2>
             <IotaRunLabels runs={dash.views.map(officialRun)} showEmpty={false} />
             <a className="agent-entry" href={`/${locale}/machines`}>
-              {agentCopy.title[locale]} ↗
+              {agentCopy.settings[locale]} ↗
             </a>
             {watch.devices.length > 0 && (
               <DataHealth

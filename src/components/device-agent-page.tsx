@@ -1,3 +1,4 @@
+import { AgentRecovery } from "./agent-recovery";
 import { agentListInput } from "@/lib/device-agent";
 import { LinuxAgentSetup } from "./linux-agent-setup";
 import { AgentGpu } from "./agent-gpu";
@@ -31,6 +32,7 @@ import {
 } from "@/lib/device-agent.functions";
 import { agentCopy as copy } from "./device-agent-copy";
 export function DeviceAgentPage({ preview = false }: { preview?: boolean }) {
+  const showPairing = useRouterState({ select: (s) => s.location.hash === "agent-pairing" });
   const crashPreview = useRouterState({select:(s)=>new URLSearchParams(s.location.searchStr).get("crash")==="done"});
   const revealDevice = useCallback((node: HTMLElement | null) => {
     if (node) requestAnimationFrame(() => node.scrollIntoView({ block: "center" }));
@@ -164,8 +166,8 @@ export function DeviceAgentPage({ preview = false }: { preview?: boolean }) {
     <main id="main" className="projects-page agent-page">
       <header className="project-heading">
         <div>
-          <h1>{t.title}</h1>
-          <p>{t.intro}</p>
+          <h1>{t.settings}</h1>
+          <a className="agent-entry" href={`/${locale}/projects/iota#idle-mining`}>{t.miningSettings} · BNT / XDS ↗</a>
         </div>
         <a href={`/${locale}/devices`}>{t.back} →</a>
       </header>
@@ -180,8 +182,10 @@ export function DeviceAgentPage({ preview = false }: { preview?: boolean }) {
         </button>
       ) : (
         <>
-      <section id="agent-pairing" className="agent-setup-guide">
-        <h2>{t.pair}</h2>
+          <div className="agent-tools">
+          <details id="agent-pairing" className="agent-setup-guide"
+            open={showPairing || !!linkedDevice || (!preview && q.isSuccess && !agents.length)}>
+            <summary>{t.setupTitle}</summary>
           {!preview && !q.isError && (
             <section className="compute-panel agent-pair">
               {!candidates.length ? (
@@ -249,11 +253,8 @@ export function DeviceAgentPage({ preview = false }: { preview?: boolean }) {
           <div><strong>macOS</strong><a className="site-button" href={AGENT_DOWNLOAD_URL} download>{t.install}</a><span>{t.setupRun}</span></div>
           <div><strong>Windows · BNT / PRL / XDS</strong><a className="site-button" href={WINDOWS_AGENT_DOWNLOAD_URL} download>{t.windowsDownload}</a><span>{t.windowsSetup}</span></div>
         </div>
-      </section>
-          <LinuxAgentSetup/>
-          {pairedDevice && <p role="status" className="agent-pair-success">{fleet.devices.find((d) => d.id === pairedDevice)?.name ?? "Mac"} · {t.paired}</p>}
-          {q.isError && !preview && <p role="alert">{t.unavailable}</p>}
-          {error && <p role="alert">{error}</p>}
+            <LinuxAgentSetup/>
+          </details>
           {(preview || !!auth.userId) && agents.length > 0 && <details className="agent-batch-disclosure">
             <summary>{batchCopy(locale).title} <span className="agent-pro-badge">PRO</span></summary>
             <AgentBatchPanel
@@ -261,6 +262,10 @@ export function DeviceAgentPage({ preview = false }: { preview?: boolean }) {
               names={agentNames}
             />
           </details>}
+          </div>
+          {pairedDevice && <p role="status" className="agent-pair-success">{fleet.devices.find((d) => d.id === pairedDevice)?.name ?? "Mac"} · {t.paired}</p>}
+          {q.isError && !preview && <p role="alert">{t.unavailable}</p>}
+          {error && <p role="alert">{error}</p>}
           <div className="agent-filter-toolbar">
             <input type="search" aria-label={agentFilterCopy.search[locale]} placeholder={agentFilterCopy.search[locale]} value={search} onChange={e=>setSearch(e.target.value)} />
             <AgentFilterSelect value={statusFilter} onChange={setStatusFilter} unpaired={false} />
@@ -284,27 +289,15 @@ export function DeviceAgentPage({ preview = false }: { preview?: boolean }) {
                     <ProjectMinerSlots agent={a} now={now} locale={locale}
                       bindings={fleet.devices.find((d) => d.id === a.deviceId)?.bindings.filter((b) => b.project === "bnt" || b.project === "prl") ?? []} />
                     <DiscreteAgentReading agent={a} now={now} locale={locale} />
-                  </> : <div className="compute-metrics">
-                    <div className="compute-metric">
-                      <span title={t.cpuNote}>{t.cpu}</span>
-                      <strong>
-                        {phase !== "offline" && s.appCpu != null ? `${s.appCpu.toFixed(1)}%` : "—"}
-                      </strong>
-                    </div>
-                    <div className="compute-metric">
-                      <span>{t.memory}</span>
-                      <strong>
-                        {phase !== "offline" && s.processMemoryMb != null
-                          ? `${s.processMemoryMb.toFixed(0)} MB`
-                          : "—"}
-                      </strong>
-                    </div>
-                  </div>}
+                  </> : !q.isError && <AgentRecovery agent={a} now={now} preview={preview} detailed
+                    disabled={busy} onBusyChange={setBusy}
+                    onPreviewChange={(recoveryEnabled) => setDemo(agents.map((x) =>
+                      x.deviceId === a.deviceId ? { ...x, recoveryEnabled } : x
+                    ))} />}
                   <p className="compute-caption">
                     {t.lastReport} · {a.lastSeen ? new Date(a.snapshotAt ?? a.lastSeen).toLocaleString(LANGUAGE_TAG[locale]) : "—"}
                   </p>
-                  <AgentGpu agent={a} now={now}/>
-                  {!windows && <div className="agent-device-actions">
+                  {!windows && s.platform !== "linux" && !s.monitorOnly && <div className="agent-device-actions">
                     {([
                       ["start", t.start],
                       ["stop", confirm === `${a.deviceId}:stop` ? t.stopConfirm : t.stop],
@@ -313,7 +306,7 @@ export function DeviceAgentPage({ preview = false }: { preview?: boolean }) {
                       <button
                         className={action === "start" && phase === "stopped" ? "agent-action-primary" : "agent-action-secondary"}
                         key={action}
-                        disabled={busy || phase === "offline" || !!a.pending || s.platform === "linux" || s.monitorOnly === true}
+                        disabled={busy || phase === "offline" || !!a.pending}
                         onClick={() => {
                           if (action !== "start" && !requiresConfirm(a.deviceId, action)) return;
                           void act(async () => {
@@ -333,6 +326,23 @@ export function DeviceAgentPage({ preview = false }: { preview?: boolean }) {
                   {agentUpdateAvailable(s.version) && <AgentUpdate agent={a} disabled={busy} onPreviewUpdate={preview ? () => setDemo(agents.map(x=>x.deviceId===a.deviceId ? {...x,snapshot:{...x.snapshot,version:AGENT_RELEASE},latestCommand:{action:"update",status:"done",createdAt:new Date().toISOString()}}:x)) : undefined} />}
                   <details className="agent-more">
                     <summary>{t.more}</summary>
+                    {!windows && <div className="compute-metrics">
+                      <div className="compute-metric">
+                        <span title={t.cpuNote}>{t.cpu}</span>
+                        <strong>
+                          {phase !== "offline" && s.appCpu != null ? `${s.appCpu.toFixed(1)}%` : "—"}
+                        </strong>
+                      </div>
+                      <div className="compute-metric">
+                        <span>{t.memory}</span>
+                        <strong>
+                          {phase !== "offline" && s.processMemoryMb != null
+                            ? `${s.processMemoryMb.toFixed(0)} MB`
+                            : "—"}
+                        </strong>
+                      </div>
+                    </div>}
+                    <AgentGpu agent={a} now={now}/>
                     {!windows && <><label className="agent-option">
                       <input
                         type="checkbox"
@@ -344,18 +354,6 @@ export function DeviceAgentPage({ preview = false }: { preview?: boolean }) {
                         })}
                       />
                       <span>{t.logs}</span>
-                    </label>
-                    <label className="agent-recovery-toggle">
-                      <input
-                        type="checkbox"
-                        checked={a.recoveryEnabled}
-                        disabled={busy || s.platform === "linux" || s.monitorOnly === true}
-                        onChange={(e) => void act(async () => {
-                          if (preview) setDemo(agents.map((x) => x.deviceId === a.deviceId ? { ...x, recoveryEnabled: e.target.checked } : x));
-                          else await settings({ data: { deviceId: a.deviceId, recovery: e.target.checked, logs: a.logsEnabled } });
-                        })}
-                      />
-                      <span>{t.recovery}</span>
                     </label>
                     <AgentCrashAnalysis deviceId={a.deviceId} logsEnabled={a.logsEnabled} preview={preview} previewResult={import.meta.env.DEV && preview && crashPreview ? crashPreviewResult : undefined} />
                     <AgentHistory deviceId={a.deviceId} preview={preview} logs={s.logs} /></>}

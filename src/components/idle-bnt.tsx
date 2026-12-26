@@ -481,7 +481,6 @@ export function IdleBntEntry({
             <IdleXdsSettings copy={c} userId={userId} machines={machines} preview={!!preview} />
           </div>
           <div hidden={project !== "bnt"}>
-            {settings?.address && <IdleBntValue devices={devices} userId={userId} preview={!!preview} />}
             {query.isError || agentsError ? (
               <p role="alert">
                 {c.unavailable[locale]}{" "}
@@ -564,8 +563,8 @@ export function IdleBntEntry({
                         <label className="idle-bnt-close-option">
                           <input type="checkbox" name="recoverHashrate" defaultChecked={settings.recoverHashrate} />
                           <span>
-                            <strong>{l(["算力异常时自动恢复 BNT","算力異常時自動恢復 BNT","Recover BNT hashrate","BNT 해시레이트 자동 복구","BNTのハッシュレートを自動復旧"])[locale]}</strong>
-                            <small>{l(["Agent 1.0.25 起，算力持续低于本机基准一半，或持续丢份额且无新接受记录达 5 分钟时，重启托管的 Seine。每小时最多一次，IOTA 优先。","Agent 1.0.25 起，算力低於基準一半或持續丟失份額且無新接受記錄達 5 分鐘時重啟託管的 Seine。每小時最多一次，IOTA 優先。","Agent 1.0.25+ restarts managed Seine after 5 min below half its baseline or repeated drops without accepted shares. Once per hour at most. IOTA takes priority.","Agent 1.0.25 이상에서 기준의 절반 미만 또는 승인 없이 제출 실패가 5분 지속되면 관리 중인 Seine을 시간당 최대 한 번 재시작합니다. IOTA 우선.","Agent 1.0.25 以降で基準の半分未満または承認のない送信失敗が5分続くと管理下の Seine を再起動。1時間に1回まで、IOTA 優先。"])[locale]}</small>
+                            <strong>{l(["BNT 算力异常自动重启","BNT 算力異常自動重啟","Auto-restart BNT on hashrate issues","BNT 해시레이트 자동 복구","BNTのハッシュレートを自動復旧"])[locale]}</strong>
+                            <small>{l(["算力低于平时一半，或持续提交失败且没有新份额被接受，满 5 分钟后重启。每小时最多一次，优先运行 IOTA。仅限 Agent 1.0.25 及以上托管的 Seine。","Agent 1.0.25 起，算力低於基準一半或持續丟失份額且無新接受記錄達 5 分鐘時重啟託管的 Seine。每小時最多一次，IOTA 優先。","Agent 1.0.25+ restarts managed Seine after 5 min below half its baseline or repeated drops without accepted shares. Once per hour at most. IOTA takes priority.","Agent 1.0.25 이상에서 기준의 절반 미만 또는 승인 없이 제출 실패가 5분 지속되면 관리 중인 Seine을 시간당 최대 한 번 재시작합니다. IOTA 우선.","Agent 1.0.25 以降で基準の半分未満または承認のない送信失敗が5分続くと管理下の Seine を再起動。1時間に1回まで、IOTA 優先。"])[locale]}</small>
                           </span>
                         </label>
                       )}
@@ -653,6 +652,7 @@ export function IdleBntEntry({
                 )}
               </form>
             )}
+            {settings?.address && <IdleBntValue devices={devices} userId={userId} preview={!!preview} />}
           </div>
         </div>
       )}
