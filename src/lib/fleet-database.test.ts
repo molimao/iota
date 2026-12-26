@@ -80,6 +80,7 @@ beforeAll(async () => {
   await db.exec(readFileSync("supabase/migrations/20261025220000_tensorcash_tsc.sql", "utf8"));
   await db.exec(readFileSync("supabase/migrations/20261105220000_prl_peryn.sql", "utf8"));
   await db.exec(readFileSync("supabase/migrations/20261105230000_prl_more_pools.sql", "utf8"));
+  await db.exec(readFileSync("supabase/migrations/20261226140000_vrsc_xtm_neb.sql", "utf8"));
 }, 60000);
 afterAll(async () => {
   await db.close();
@@ -858,4 +859,28 @@ it("persists TSC pool per address and isolates the same wallet across pools", as
       binding: { project: "tsc", identifier: address, pool: "kryptex" },
     }),
   ).rejects.toThrow();
+});
+
+it("keeps Verus, Tari and NEB workers on their own pools and account after reload", async () => {
+  await asUser(other);
+  const projects = [
+    ["vrsc", "luckpool", "R" + "2".repeat(33)],
+    ["xtm", "kryptex", "12" + "a".repeat(89)],
+    ["neb", "herominers", bech32m.encode("neb", bech32m.toWords(new Uint8Array(32).fill(8)))],
+  ] as const;
+  for (const [project, pool, identifier] of projects) {
+    const binding = { project, identifier, worker: "mini" };
+    const created = await mutate("create", { name: project, binding });
+    expect(created.projectCounts[project]).toBe(1);
+    const saved = historicalSnapshot(created).devices.find((d) => d.name === project);
+    expect(saved?.bindings[0]).toMatchObject({ ...binding, pool });
+    await expect(mutate("create", {
+      name: "invalid", binding: { ...binding, worker: "other", pool: "2miners" },
+    })).rejects.toThrow(/watch_bindings_pool_check/);
+  }
+  await asUser(user);
+  const result = await db.query<{ data: { projectCounts: Record<string, number> } }>(
+    "SELECT watch_list_devices() AS data",
+  );
+  for (const [project] of projects) expect(result.rows[0]!.data.projectCounts[project]).toBe(0);
 });

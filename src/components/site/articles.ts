@@ -215,7 +215,7 @@ const baseArticleClusterMeta: Record<
 // Keep full project packs together instead of spreading a wallet's questions across
 // generic categories. The stable project anchor also works from project tool pages.
 const depthProjects = new Set(
-  [...projectDepthGuides, tscGuide, ...tscSearchGuides].map((guide) => guide.project),
+  [...projectDepthGuides, tscGuide, ...tscSearchGuides, ...expansionGuides].map((guide) => guide.project),
 );
 export const articleClusterMeta: Record<
   string,

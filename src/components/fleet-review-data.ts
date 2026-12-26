@@ -134,6 +134,9 @@ export function reviewReading(binding: FleetBinding): ProjectReading {
     case "zeph":
     case "btc":
     case "ethw":
+    case "vrsc":
+    case "xtm":
+    case "neb":
       return {
         status: "unavailable",
         activity: "—",

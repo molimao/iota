@@ -1,0 +1,80 @@
+[
+  {
+    "project": "neb",
+    "slug": "neb-last-share",
+    "published": "2026-12-26",
+    "title": {
+      "zh": "NEB 显示离线，机器一定停了吗？",
+      "zh-TW": "NEB 顯示離線，機器一定停了嗎？",
+      "en": "Does an offline NEB worker mean the machine stopped?",
+      "ko": "NEB 오프라인 표시는 기기가 멈췄다는 뜻인가요?",
+      "ja": "NEBでオフラインと表示されたら端末は停止中？"
+    },
+    "answer": {
+      "zh": "这里按 HeroMiners 最近十分钟内是否收到有效提交判断活跃状态。",
+      "zh-TW": "這裡依 HeroMiners 最近十分鐘內是否收到有效提交判斷活動狀態。",
+      "en": "Activity here depends on whether HeroMiners received a share in the last ten minutes.",
+      "ko": "여기서는 최근 10분 동안 HeroMiners가 셰어를 받았는지로 활동을 판단합니다.",
+      "ja": "ここでは直近10分以内にHeroMinersがシェアを受け取ったかで稼働を判断します。"
+    },
+    "checks": {
+      "zh": "核对 neb1 地址和最后提交时间。慢速机器提交间隔可能更长，先看本机日志。",
+      "zh-TW": "核對 neb1 地址與最後提交時間。慢速機器提交間隔可能更長，先看本機日誌。",
+      "en": "Check the neb1 address and last share. Slower workers may take longer, so inspect local logs.",
+      "ko": "neb1 주소와 마지막 제출을 확인하세요. 느린 기기는 간격이 길 수 있으니 로그를 먼저 보세요.",
+      "ja": "neb1アドレスと最終提出を確認します。低速の端末は提出間隔が長いためログを確認します。"
+    },
+    "example": {
+      "zh": "如果上次提交在十二分钟前，等下一次成功提交后刷新，确认时间有没有更新。",
+      "zh-TW": "若上次提交在十二分鐘前，等下次成功提交後重新整理，確認時間是否更新。",
+      "en": "If the last share was twelve minutes ago, refresh after the next accepted share and check the time again.",
+      "ko": "마지막 제출이 12분 전이라면 다음 승인 후 새로고침하여 시간을 다시 확인하세요.",
+      "ja": "最終提出が12分前なら、次の承認後に再読み込みして時刻を確認します。"
+    },
+    "related": [
+      "neb-unlocked-rewards"
+    ],
+    "sources": [
+      "https://neb.herominers.com/help/api-getting-started/"
+    ]
+  },
+  {
+    "project": "neb",
+    "slug": "neb-unlocked-rewards",
+    "published": "2026-12-26",
+    "title": {
+      "zh": "NEB 今日收益和钱包入账为什么不同？",
+      "zh-TW": "NEB 今日收益和錢包入帳為何不同？",
+      "en": "Why do daily NEB rewards differ from deposits?",
+      "ko": "NEB 일일 보상과 입금액이 왜 다른가요?",
+      "ja": "NEBの当日報酬と入金額が異なる理由"
+    },
+    "answer": {
+      "zh": "今日收益取 HeroMiners 当天已解锁的奖励，钱包只记录实际转账。",
+      "zh-TW": "今日收益取 HeroMiners 當日已解鎖的獎勵，錢包只記錄實際轉帳。",
+      "en": "Daily rewards count NEB unlocked today on HeroMiners. Your wallet records transfers.",
+      "ko": "오늘 보상은 HeroMiners에서 오늘 잠금 해제된 금액입니다. 지갑에는 실제 송금이 기록됩니다.",
+      "ja": "本日の報酬はHeroMinersで当日に確定した額です。ウォレットには送金が記録されます。"
+    },
+    "checks": {
+      "zh": "按世界标准时间核对日期，未确认金额单独看。要核实到账，请在钱包对照付款记录。",
+      "zh-TW": "以世界標準時間核對日期，未確認金額分開看。請在錢包比對付款紀錄確認入帳。",
+      "en": "Check the UTC date and keep pending rewards separate. Match pool payments to wallet transactions.",
+      "ko": "UTC 날짜와 미확정 금액을 따로 확인하고 풀 지급 내역과 지갑 거래를 대조하세요.",
+      "ja": "UTCの日付を確認し、未確定額は分けて見ます。プールの支払いとウォレットの取引を照合します。"
+    },
+    "example": {
+      "zh": "今天有解锁、尚未付款时，余额会增加，钱包可能还没有新记录。",
+      "zh-TW": "今天有解鎖、尚未付款時，餘額會增加，錢包可能仍沒有新紀錄。",
+      "en": "An unlocked reward can increase the pool balance before a transfer appears in your wallet.",
+      "ko": "지급 전이라면 잠금 해제된 보상으로 풀 잔액만 늘어날 수 있습니다.",
+      "ja": "確定しても送金前なら、プール残高だけが増えることがあります。"
+    },
+    "related": [
+      "neb-last-share"
+    ],
+    "sources": [
+      "https://neb.herominers.com/help/api-getting-started/"
+    ]
+  }
+]

@@ -3,6 +3,13 @@ import { localized } from "@/lib/product-discovery";
 /** zh, zh-TW, en, ko, ja. Workers are pool activity, not devices or plan slots. */
 export const poolWorkerCardsCopy = {
   account: localized(["收益账户", "收益帳戶", "Payout account", "수익 계정", "報酬口座"]),
+  zeroRate: localized([
+    "在线但算力为零，请检查最近的有效提交。",
+    "線上但算力為零，請檢查最近的有效提交。",
+    "Online with zero hashrate. Check the last accepted share.",
+    "온라인이지만 해시율이 0입니다. 마지막 승인 셰어를 확인하세요.",
+    "オンラインですがハッシュレートはゼロです。最後に承認されたシェアを確認してください。",
+  ]),
   ckpoolStatus: localized([
     "在线或离线由最后份额是否在 10 分钟内推断。矿池没有单独的在线字段。Worker 数不是实物矿机数。",
     "在線或離線由最後份額是否在 10 分鐘內推斷。礦池沒有單獨的在線欄位。Worker 數不是實物礦機數。",

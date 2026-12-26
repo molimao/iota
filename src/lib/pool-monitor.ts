@@ -110,6 +110,46 @@ export function quantusKryptexPayouts(input: unknown) {
     return row["status"] === "FINISHED" && at && amount !== null && amount > 0 ? [{ at, amount }] : [];
   }).slice(0, 10);
 }
+export function parseVerus(input: unknown, earnings: unknown, address: string, now = Date.now()): PoolAccount {
+  const miner = record(input);
+  if (miner["error"] === "not found") throw new Error("not-found");
+  if (miner["address"] !== address || !Array.isArray(miner["workers"])) throw new Error("invalid-data");
+  const workers = miner["workers"].map((row): PoolWorker => {
+    if (typeof row !== "string") throw new Error("invalid-data");
+    const [name, rate, , state] = row.split(":");
+    if (!name || !state) throw new Error("invalid-data");
+    return {
+      name, hashrate: number(rate), lastSeen: null,
+      online: state === "on" ? true : state === "off" ? false : null,
+    };
+  });
+  // LuckPool only returns the most recent credits. A truncated day has no reliable total.
+  const start = Math.floor(now / 86400000) * 86400000;
+  let reward: number | null = null;
+  if (Array.isArray(earnings)) {
+    let sum = 0;
+    for (const row of earnings) {
+      if (typeof row !== "string") break;
+      const [at, , value] = row.split(":");
+      const amount = number(value);
+      const timestamp = number(at);
+      if (timestamp === null || amount === null) break;
+      if (timestamp < start) {
+        reward = sum;
+        break;
+      }
+      sum += amount;
+    }
+  }
+  const balance = number(miner["balance"]);
+  const paid = number(miner["paid"]);
+  return {
+    balance, paid, pendingEstimate: number(miner["immature"]), reward, period: "utcDay",
+    workers, workerCount: workers.length, hashrate: number(miner["hashrateSols"]),
+    partial: reward === null || balance === null || paid === null,
+  };
+}
+
 export function parseKryptex(
   balance: unknown,
   workers: unknown,

@@ -33,8 +33,8 @@ const topic = {
 const metadata = rows.map((row) => ({
   slug: row.slug,
   project: row.project,
-  published: "2026-10-26",
-  modified: "2026-10-26",
+  published: row.published ?? "2026-10-26",
+  modified: row.published ?? "2026-10-26",
   title: row.title,
   description: row.answer,
   summary: row.answer,

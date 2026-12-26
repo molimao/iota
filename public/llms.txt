@@ -39,7 +39,7 @@ The dashboard shows official IOTA (SN9 subnet alpha) amounts plus a public-marke
 
 ## Additional mining projects
 
-IOTA remains the primary project. Supported project pages: IOTA, XID, Quantus, fly.ai, Nosana, Akash, io.net, Vast.ai, Golem, NOID, Acurast, Pearl, Monero, Ethereum Classic, Ravencoin, Zcash, Kaspa, Midstate, Blocknet, Compute Substrate, Ergo, Zephyr, Bitcoin, EthereumPoW, TensorCash, Discrete (XDS) at https://iotahome.site/en/projects. Each tool page is for querying data; its separate guide explains inputs, field meanings and troubleshooting. These are independent tools, not official apps or wallets. Project device lists synchronize through Google sign-in. Without sign-in they stay in this browser. Each project has its own quota: 3 on Free and 100 on Pro. The cross-project device overview has no additional total limit; matching usernames do not automatically merge devices.
+IOTA remains the primary project. Supported project pages: IOTA, XID, Quantus, fly.ai, Nosana, Akash, io.net, Vast.ai, Golem, NOID, Acurast, Pearl, Monero, Ethereum Classic, Ravencoin, Zcash, Kaspa, Midstate, Blocknet, Compute Substrate, Ergo, Zephyr, Bitcoin, EthereumPoW, Verus, Tari, Neural Engine Byte, TensorCash, Discrete (XDS) at https://iotahome.site/en/projects. Each tool page is for querying data; its separate guide explains inputs, field meanings and troubleshooting. These are independent tools, not official apps or wallets. Project device lists synchronize through Google sign-in. Without sign-in they stay in this browser. Each project has its own quota: 3 on Free and 100 on Pro. The cross-project device overview has no additional total limit; matching usernames do not automatically merge devices.
 
 - Nosana: https://iotahome.site/en/projects/nosana — official public job index; node-address task counts are not GPU counts, uptime or NOS earnings. Source: https://api.nosana.com/api/docs.
 - XID / MMM: https://iotahome.site/en/projects/xid — source: https://superknet.com/ (public /api/network and /api/stats). Chain-estimated hashrate and observed-pool hashrate are separate. Visible workers are not a count of all network devices. Explorer balance is not lifetime mining income. Worker names do not establish hardware models or owner identity. Local MMM machine metrics are not collected by this website.
@@ -106,7 +106,7 @@ Check the last successful fetch time and source first. Failed refreshes preserve
 
 Explore IOTA, Blocknet BNT, Pearl PRL, Monero XMR, Quantus, RVN, ERG and ETHW in one calculator. Choose an RTX or Mac device and daily hours.
 - https://iotahome.site/en/calculator/iota — Choose a Mac configuration and hours to explore IOTA daily income from anonymous device samples, including queueing and zero-income days.
-- https://iotahome.site/en/calculator/bnt — Estimate daily Blocknet BNT revenue for M4 Max or RTX 5090 using measured Seine hashrate and current network data, valued at a fixed $0.16 reference.
+- https://iotahome.site/en/calculator/bnt — Estimate daily Blocknet BNT revenue for M4 Max or RTX 5090 using measured Seine hashrate and current network data, USD revenue is unavailable without a verified matching market quote.
 - https://iotahome.site/en/calculator/prl — Choose an RTX GPU and daily hours to estimate PearlHash mining revenue in PRL and USD, with electricity costs shown separately.
 - https://iotahome.site/en/calculator/xmr — Choose an M1, M2, M3 or M4 base, Pro, Max or Ultra configuration. Estimate daily Monero XMR and USD revenue using validated XMRig benchmarks and current network difficulty.
 - https://iotahome.site/en/calculator/quantus — Estimate Quantus QTC daily revenue from RTX Poseidon2 reference data, then adjust operating hours and electricity prices.
@@ -286,6 +286,21 @@ Explore IOTA, Blocknet BNT, Pearl PRL, Monero XMR, Quantus, RVN, ERG and ETHW in
 - [EthereumPoW mining monitor: 2Miners hashrate, Workers and rewards (en)](https://iotahome.site/en/projects/ethw)
 - [EthereumPoW 채굴 모니터: 2Miners 해시레이트, Worker와 보상 (ko)](https://iotahome.site/ko/projects/ethw)
 - [EthereumPoW採掘監視：2Minersのハッシュレート・Worker・報酬 (ja)](https://iotahome.site/ja/projects/ethw)
+- [Verus 矿机监控：算力、Worker 与收益 (zh)](https://iotahome.site/zh/projects/vrsc)
+- [Verus 礦機監控：算力、Worker 與收益 (zh-TW)](https://iotahome.site/zh-TW/projects/vrsc)
+- [Verus mining monitor: hashrate, Workers and rewards (en)](https://iotahome.site/en/projects/vrsc)
+- [Verus 채굴 모니터: 해시레이트, Worker와 보상 (ko)](https://iotahome.site/ko/projects/vrsc)
+- [Verus採掘監視：ハッシュレート・Worker・報酬 (ja)](https://iotahome.site/ja/projects/vrsc)
+- [Tari 矿机监控：算力、Worker 与收益 (zh)](https://iotahome.site/zh/projects/xtm)
+- [Tari 礦機監控：算力、Worker 與收益 (zh-TW)](https://iotahome.site/zh-TW/projects/xtm)
+- [Tari mining monitor: hashrate, Workers and rewards (en)](https://iotahome.site/en/projects/xtm)
+- [Tari 채굴 모니터: 해시레이트, Worker와 보상 (ko)](https://iotahome.site/ko/projects/xtm)
+- [Tari採掘監視：ハッシュレート・Worker・報酬 (ja)](https://iotahome.site/ja/projects/xtm)
+- [Neural Engine Byte 矿机监控：算力、Worker 与收益 (zh)](https://iotahome.site/zh/projects/neb)
+- [Neural Engine Byte 礦機監控：算力、Worker 與收益 (zh-TW)](https://iotahome.site/zh-TW/projects/neb)
+- [Neural Engine Byte mining monitor: hashrate, Workers and rewards (en)](https://iotahome.site/en/projects/neb)
+- [Neural Engine Byte 채굴 모니터: 해시레이트, Worker와 보상 (ko)](https://iotahome.site/ko/projects/neb)
+- [Neural Engine Byte採掘監視：ハッシュレート・Worker・報酬 (ja)](https://iotahome.site/ja/projects/neb)
 - [TensorCash 监控：五大矿池、Worker 与 TSC 余额 (zh)](https://iotahome.site/zh/projects/tsc)
 - [TensorCash 監控：五大礦池、Worker 與 TSC 餘額 (zh-TW)](https://iotahome.site/zh-TW/projects/tsc)
 - [TensorCash monitoring: five pools, workers and TSC balances (en)](https://iotahome.site/en/projects/tsc)
@@ -806,6 +821,16 @@ Explore IOTA, Blocknet BNT, Pearl PRL, Monero XMR, Quantus, RVN, ERG and ETHW in
 - [MDS solo: payout labels and pool statistics (en)](https://iotahome.site/en/learn/mds-solo-prefix-accounting)
 - [MDS solo: 접두사와 풀 통계 (ko)](https://iotahome.site/ko/learn/mds-solo-prefix-accounting)
 - [MDSのsolo:指定と統計入口 (ja)](https://iotahome.site/ja/learn/mds-solo-prefix-accounting)
+- [NEB 显示离线，机器一定停了吗？ (zh)](https://iotahome.site/zh/learn/neb-last-share)
+- [NEB 顯示離線，機器一定停了嗎？ (zh-TW)](https://iotahome.site/zh-TW/learn/neb-last-share)
+- [Does an offline NEB worker mean the machine stopped? (en)](https://iotahome.site/en/learn/neb-last-share)
+- [NEB 오프라인 표시는 기기가 멈췄다는 뜻인가요? (ko)](https://iotahome.site/ko/learn/neb-last-share)
+- [NEBでオフラインと表示されたら端末は停止中？ (ja)](https://iotahome.site/ja/learn/neb-last-share)
+- [NEB 今日收益和钱包入账为什么不同？ (zh)](https://iotahome.site/zh/learn/neb-unlocked-rewards)
+- [NEB 今日收益和錢包入帳為何不同？ (zh-TW)](https://iotahome.site/zh-TW/learn/neb-unlocked-rewards)
+- [Why do daily NEB rewards differ from deposits? (en)](https://iotahome.site/en/learn/neb-unlocked-rewards)
+- [NEB 일일 보상과 입금액이 왜 다른가요? (ko)](https://iotahome.site/ko/learn/neb-unlocked-rewards)
+- [NEBの当日報酬と入金額が異なる理由 (ja)](https://iotahome.site/ja/learn/neb-unlocked-rewards)
 - [NOID 换矿池后，旧池待付会跟过去吗？ (zh)](https://iotahome.site/zh/learn/noid-changing-pool-old-balance)
 - [NOID 換礦池後，舊池待付會跟過去嗎？ (zh-TW)](https://iotahome.site/zh-TW/learn/noid-changing-pool-old-balance)
 - [NOID pool switching and outstanding balances (en)](https://iotahome.site/en/learn/noid-changing-pool-old-balance)
@@ -876,6 +901,16 @@ Explore IOTA, Blocknet BNT, Pearl PRL, Monero XMR, Quantus, RVN, ERG and ETHW in
 - [Reconcile Vast.ai machine income report intervals (en)](https://iotahome.site/en/learn/vast-income-report-date-range)
 - [Vast.ai 기기 수입 보고서 기간 대조 (ko)](https://iotahome.site/ko/learn/vast-income-report-date-range)
 - [Vast.ai機器収入報告と契約期間の照合 (ja)](https://iotahome.site/ja/learn/vast-income-report-date-range)
+- [Verus 在 LuckPool 少了一台矿机，怎么查？ (zh)](https://iotahome.site/zh/learn/vrsc-worker-status)
+- [LuckPool 少了一台 Verus 礦機，如何查？ (zh-TW)](https://iotahome.site/zh-TW/learn/vrsc-worker-status)
+- [Why is a Verus worker missing on LuckPool? (en)](https://iotahome.site/en/learn/vrsc-worker-status)
+- [LuckPool에서 Verus 워커가 보이지 않나요? (ko)](https://iotahome.site/ko/learn/vrsc-worker-status)
+- [LuckPoolでVerusのワーカーが見つからないとき (ja)](https://iotahome.site/ja/learn/vrsc-worker-status)
+- [为什么 Verus 有余额，今日收益却空着？ (zh)](https://iotahome.site/zh/learn/vrsc-daily-credits)
+- [為何 Verus 有餘額，今日收益卻空白？ (zh-TW)](https://iotahome.site/zh-TW/learn/vrsc-daily-credits)
+- [Why is today’s VRSC reward blank despite a balance? (en)](https://iotahome.site/en/learn/vrsc-daily-credits)
+- [Verus 잔액이 있는데 오늘 보상이 비어 있나요? (ko)](https://iotahome.site/ko/learn/vrsc-daily-credits)
+- [Verusの残高があっても本日の報酬が空欄になる理由 (ja)](https://iotahome.site/ja/learn/vrsc-daily-credits)
 - [MMM 改 Worker 名后，旧记录为什么还在？ (zh)](https://iotahome.site/zh/learn/xid-worker-rename-history)
 - [MMM 改 Worker 名後，舊紀錄為何還在？ (zh-TW)](https://iotahome.site/zh-TW/learn/xid-worker-rename-history)
 - [MMM worker renaming and XID pool history (en)](https://iotahome.site/en/learn/xid-worker-rename-history)
@@ -896,6 +931,16 @@ Explore IOTA, Blocknet BNT, Pearl PRL, Monero XMR, Quantus, RVN, ERG and ETHW in
 - [Privacy when sharing an XMR pool monitoring link (en)](https://iotahome.site/en/learn/xmr-pool-dashboard-privacy)
 - [XMR 풀 모니터 링크 공유 시 개인정보 (ko)](https://iotahome.site/ko/learn/xmr-pool-dashboard-privacy)
 - [XMRプール監視リンクを公開する前の確認 (ja)](https://iotahome.site/ja/learn/xmr-pool-dashboard-privacy)
+- [Tari RandomX 应该填哪个地址？ (zh)](https://iotahome.site/zh/learn/xtm-randomx-address)
+- [Tari RandomX 應該填哪個地址？ (zh-TW)](https://iotahome.site/zh-TW/learn/xtm-randomx-address)
+- [Which address do I use for Tari RandomX? (en)](https://iotahome.site/en/learn/xtm-randomx-address)
+- [Tari RandomX에는 어떤 주소를 입력하나요? (ko)](https://iotahome.site/ko/learn/xtm-randomx-address)
+- [Tari RandomXで入力するアドレスは？ (ja)](https://iotahome.site/ja/learn/xtm-randomx-address)
+- [Tari 矿机停了，为什么还有算力？ (zh)](https://iotahome.site/zh/learn/xtm-average-hashrate)
+- [Tari 礦機停了，為何還有算力？ (zh-TW)](https://iotahome.site/zh-TW/learn/xtm-average-hashrate)
+- [Why does a stopped Tari worker still show hashrate? (en)](https://iotahome.site/en/learn/xtm-average-hashrate)
+- [멈춘 Tari 워커에 해시율이 남아 있나요? (ko)](https://iotahome.site/ko/learn/xtm-average-hashrate)
+- [停止したTariワーカーにハッシュレートが残る理由 (ja)](https://iotahome.site/ja/learn/xtm-average-hashrate)
 - [ZEC 转进隐私地址后，矿池付款记录会消失吗？ (zh)](https://iotahome.site/zh/learn/zec-transparent-payout-shielded-wallet)
 - [ZEC 轉入隱私地址後，礦池付款會消失嗎？ (zh-TW)](https://iotahome.site/zh-TW/learn/zec-transparent-payout-shielded-wallet)
 - [ZEC pool payouts before moving funds to a shielded address (en)](https://iotahome.site/en/learn/zec-transparent-payout-shielded-wallet)

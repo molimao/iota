@@ -217,11 +217,16 @@ export function useFleetReadings(devices: FleetDevice[], ready: boolean) {
       const worker = ambiguous ? undefined : matches?.[0];
       const current =
         !!r?.fetchedAt && iota.now - r.fetchedAt < 300000 && !r.error && !r.stale && !q?.isError;
+      // Missing payout data does not invalidate a complete worker list.
+      const completeWorkers = d && (!d.partial || (
+        (binding.project === "vrsc" || binding.project === "xtm" || binding.project === "neb") &&
+        d.workerCount > 0 && d.workerCount === d.workers.length
+      ));
       const online = binding.worker
         ? worker?.online
         : d?.workers.some((w) => w.online === true)
           ? true
-          : d && !d.partial && d.workers.every((w) => w.online === false)
+          : completeWorkers && d.workers.every((w) => w.online === false)
             ? false
             : null;
       return {
@@ -245,7 +250,7 @@ export function useFleetReadings(devices: FleetDevice[], ready: boolean) {
               ? "loading"
               : !current
                 ? "unavailable"
-                : binding.worker && !worker && !ambiguous && !d?.partial
+                : binding.worker && !worker && !ambiguous && completeWorkers
                   ? "notFound"
                   : online === true
                     ? "online"

@@ -1,7 +1,7 @@
 import { finite, record } from "./projects";
 import type { PoolAccount, PoolWorker } from "./pool-monitor";
 
-const PRL_ATOMIC = 100_000_000;
+const ATOMIC_PER_COIN = 100_000_000;
 const TEN_MINUTES = 600_000;
 
 function decimal(value: unknown) {
@@ -10,9 +10,9 @@ function decimal(value: unknown) {
     : finite(value);
 }
 
-function prl(value: unknown) {
+function fromAtomic(value: unknown) {
   const amount = decimal(value);
-  return amount === null ? null : amount / PRL_ATOMIC;
+  return amount === null ? null : amount / ATOMIC_PER_COIN;
 }
 
 function epoch(value: unknown) {
@@ -86,14 +86,15 @@ export function parsePearlHash(input: unknown): PoolAccount {
   });
 }
 
-export function parseHeroMiners(input: unknown, now = Date.now()): PoolAccount {
-  const { stats, workers: rows, unconfirmed, error } = record(input);
+export function parseHeroMiners(input: unknown, now = Date.now(), project: "prl" | "neb" = "prl"): PoolAccount {
+  const { stats, workers: rows, unconfirmed, error, daily_end: end, unlocked_daily: daily, paid_unit: unit } = record(input);
   if (error === "Not found") throw new Error("not-found");
   if (!stats || !Array.isArray(rows)) throw new Error("invalid-data");
   const { balance, paid, hashrate, lastShare, realHashrate } = record(stats);
   // HeroMiners' Pearl API reports difficulty work, with real hashrate scaled by 2^32.
   const heroRate = (raw: unknown, real: unknown) => {
     const work = decimal(raw);
+    if (project === "neb") return work;
     return decimal(real) ?? (work === null ? null : work * 2 ** 32);
   };
   const workers = rows.map(record).map((worker): PoolWorker => {
@@ -109,11 +110,22 @@ export function parseHeroMiners(input: unknown, now = Date.now()): PoolAccount {
     ? unconfirmed.map(record).map((block) => decimal(block["reward"]))
     : null;
   const pendingEstimate = rewards?.every((reward) => reward !== null)
-    ? rewards.reduce((sum, reward) => sum + reward, 0) / PRL_ATOMIC
+    ? rewards.reduce((sum, reward) => sum + reward, 0) / ATOMIC_PER_COIN
     : null;
+  if (project === "neb") {
+    const today = new Date(now).toISOString().slice(0, 10);
+    const reward = end === today && Array.isArray(daily) ? fromAtomic(daily.at(-1)) : null;
+    return {
+      ...account(workers, {
+        balance: fromAtomic(balance), paid: unit && unit !== "NEB" ? null : fromAtomic(paid),
+        pendingEstimate, lastShare: epoch(lastShare), hashrate: decimal(hashrate), hashrateWindow: "10min",
+      }),
+      reward, period: "utcDay",
+    };
+  }
   return account(workers, {
-    balance: prl(balance),
-    paid: prl(paid),
+    balance: fromAtomic(balance),
+    paid: fromAtomic(paid),
     pendingEstimate,
     lastShare: epoch(lastShare),
     hashrate: heroRate(hashrate, realHashrate),
@@ -169,9 +181,9 @@ export function parsePearlski(input: unknown, address: string, now = Date.now())
   } = record(input);
   if (wallet !== address || !Array.isArray(rows)) throw new Error("invalid-data");
   const lastShare = epoch(last_share_time);
-  const balance = prl(current_balance_grains);
-  const pendingEstimate = prl(pending_balance_grains);
-  const paid = prl(total_paid_grains);
+  const balance = fromAtomic(current_balance_grains);
+  const pendingEstimate = fromAtomic(pending_balance_grains);
+  const paid = fromAtomic(total_paid_grains);
   if (!rows.length && lastShare === null && balance === 0 && pendingEstimate === 0 && paid === 0)
     throw new Error("not-found");
 
@@ -198,7 +210,7 @@ export function parsePearlski(input: unknown, address: string, now = Date.now())
     start !== null &&
     end !== null &&
     end - start === 86_400_000
-      ? (mined - pending) / PRL_ATOMIC
+      ? (mined - pending) / ATOMIC_PER_COIN
       : null;
 
   return account(
@@ -236,16 +248,16 @@ export function parsePearlFortune(
 
   const ledgerData = record(record(ledger)["data"]);
   const paid =
-    ledgerData["chain_name"] === "pearl" ? prl(ledgerData["sum_payout_amount_atomic"]) : null;
+    ledgerData["chain_name"] === "pearl" ? fromAtomic(ledgerData["sum_payout_amount_atomic"]) : null;
   const pending = record(pending_shares);
-  const pplns = prl(
+  const pplns = fromAtomic(
     pending[
       pending["pending_fee_quote"] ? "pending_net_amount_atomic" : "pending_gross_amount_atomic"
     ],
   );
   const pps = decimal(pending["pps_pending_amount_q64"]);
   const pendingEstimate =
-    pplns !== null && pps !== null ? pplns + pps / 2 ** 64 / PRL_ATOMIC : null;
+    pplns !== null && pps !== null ? pplns + pps / 2 ** 64 / ATOMIC_PER_COIN : null;
   const rates = record(hourly_shares)["rolling_hashrates"];
   const hour = Array.isArray(rates)
     ? rates.map(record).find((row) => row["hours"] === 1)
@@ -253,7 +265,7 @@ export function parsePearlFortune(
   const hashrate = decimal(
     record(hour?.["share_statistics"])["effective_hashrate"] ?? hour?.["hashrate"],
   );
-  const owed = prl(record(balance)["balance_atomic"]);
+  const owed = fromAtomic(record(balance)["balance_atomic"]);
   if (
     balance == null &&
     paid === 0 &&

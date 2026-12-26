@@ -78,6 +78,9 @@ describe("separate project identities and currencies", () => {
       "zeph",
       "btc",
       "ethw",
+      "vrsc",
+      "xtm",
+      "neb",
       "tsc",
       "xds",
     ]);

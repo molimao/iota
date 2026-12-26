@@ -1,3 +1,4 @@
+import { projectVerification } from "./project-verification";
 import { tscPoolCopy } from "./tensorcash-pool-copy";
 import { tscCopy } from "./tensorcash-copy";
 import { csdEditorial } from "./csd-copy";
@@ -246,7 +247,8 @@ function editorial(p: PoolProject) {
       ]),
     };
   const name = POOL_PROJECTS[p].name,
-    pool = poolName(p);
+    pool = p === "xtm" ? "Kryptex RandomX" : poolName(p);
+  const usesUtcWalletRewards = p === "vrsc" || p === "xtm" || p === "neb";
   return {
     title: localized([
       `${name} 矿机监控：算力、Worker 与收益`,
@@ -262,14 +264,20 @@ function editorial(p: PoolProject) {
       `${pool} 주소로 ${name} 해시레이트, Worker 상태와 지갑 보상을 조회하고 로그인 후 여러 주소를 저장하세요.`,
       `${pool}のアドレスで${name}のハッシュレート・Worker・報酬を確認。ログインして複数アドレスを保存できます。`,
     ]),
-    identity: localized([
+    identity: usesUtcWalletRewards ? projectVerification[p] : localized([
       `填写 ${pool} 挖矿配置中的公开收益地址。只查询当前矿池，不代表全网钱包余额。`,
       `填寫 ${pool} 採礦設定中的公開收益地址。僅查詢目前礦池，不代表全網錢包餘額。`,
       `Use the public payout address configured in ${pool}. Results cover this pool, not the wallet balance across the network.`,
       `${pool} 채굴 설정의 공개 보상 주소를 입력하세요. 결과는 해당 풀 기준이며 네트워크 전체 지갑 잔액이 아닙니다.`,
       `${pool}の採掘設定にある公開報酬アドレスを入力。このプールの記録であり、ネットワーク全体のウォレット残高ではありません。`,
     ]),
-    coverage: localized([
+    coverage: usesUtcWalletRewards ? localized([
+      "今日收益按 UTC 零点起算，同一钱包只计算一次。记录不足时显示 —。",
+      "今日收益從 UTC 零時起算，同一錢包只計一次。記錄不足時顯示 —。",
+      "Daily rewards start at midnight UTC. Count each wallet once. A dash means incomplete records.",
+      "일일 보상은 UTC 자정부터 지갑별로 한 번만 집계합니다. 기록이 부족하면 —로 표시됩니다.",
+      "当日の報酬はUTCの0時からウォレットごとに一度だけ集計します。記録不足の場合は — と表示します。",
+    ]) : localized([
       `${poolProvider(p) === "kryptex" ? "今日收益按 UTC 统计。" : "收益为近 24 小时，仅支持 2Miners 普通矿池。"}收益属于整个钱包。`,
       `${poolProvider(p) === "kryptex" ? "今日收益按 UTC 統計。" : "收益為近 24 小時，僅支援 2Miners 一般礦池。"}收益屬於整個錢包。`,
       `${poolProvider(p) === "kryptex" ? "Today’s rewards use UTC." : "Rewards cover the last 24 hours; regular 2Miners pools only."} Rewards are wallet-wide.`,

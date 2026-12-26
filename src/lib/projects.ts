@@ -28,6 +28,9 @@ export const PROJECT_IDS = [
   "zeph",
   "btc",
   "ethw",
+  "vrsc",
+  "xtm",
+  "neb",
   "tsc",
   "xds",
 ] as const;

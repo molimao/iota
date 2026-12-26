@@ -14,6 +14,27 @@ export const projectPoolSources: Partial<Record<ProjectId, ReadonlyArray<{ name:
 
 // Source and scope review: docs/seo-geo-all-projects-2026-10-26.json.
 export const projectVerification: Record<ProjectId, Record<SiteLocale, string>> = {
+  vrsc: {
+    zh: "用 LuckPool 的 R 开头收款地址查询，再按矿机名核对算力。未成熟奖励单列，不能当成已支付。",
+    "zh-TW": "以 LuckPool 的 R 開頭收款地址查詢，再按礦機名稱核對算力。未成熟獎勵尚未支付。",
+    en: "Use your R address on LuckPool and match each worker by name. Immature rewards are not payouts.",
+    ko: "LuckPool의 R로 시작하는 주소와 워커 이름을 대조하세요. 미확정 보상은 아직 지급되지 않았습니다.",
+    ja: "LuckPoolのRで始まる受取先を使い、ワーカー名で照合します。未確定の報酬は支払い前です。",
+  },
+  xtm: {
+    zh: "只查 Kryptex 的 Tari RandomX 矿池。填写 XTM 收款地址，不要填门罗币地址或交易所账号。",
+    "zh-TW": "只查 Kryptex 的 Tari RandomX 礦池。請填 XTM 收款地址，勿填門羅幣地址或交易所帳號。",
+    en: "Use an XTM payout address for Kryptex Tari RandomX. Monero addresses and exchange accounts are not supported.",
+    ko: "Kryptex Tari RandomX의 XTM 지급 주소를 입력하세요. 모네로 주소와 거래소 계정은 지원하지 않습니다.",
+    ja: "KryptexのTari RandomX用XTM受取先を入力します。Moneroのアドレスや取引所のアカウントは使えません。",
+  },
+  neb: {
+    zh: "用 HeroMiners 的 neb1 收款地址核对最近一次有效提交。十分钟内未提交可能只是算力低，先看矿机日志。",
+    "zh-TW": "以 HeroMiners 的 neb1 收款地址核對最後有效提交。十分鐘內未提交也可能是算力低，請先查礦機日誌。",
+    en: "Check the last share for your neb1 address on HeroMiners. A slow worker may take over ten minutes between shares. Check its logs before restarting.",
+    ko: "HeroMiners에서 neb1 주소의 마지막 제출 시각을 확인하세요. 저속 워커는 제출 간격이 10분을 넘을 수 있으니 로그를 먼저 보세요.",
+    ja: "HeroMinersでneb1アドレスの最終提出を確認します。低速の機器では10分以上空く場合があるため、先にログを確認してください。",
+  },
   xds: {
     zh: "用官方区块浏览器核对主网高度和账号编号。全网算力按当前难度和 90 秒目标出块时间估算。",
     "zh-TW": "用官方區塊瀏覽器核對主網高度與帳號編號。全網算力按目前難度與 90 秒目標出塊時間估算。",

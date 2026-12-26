@@ -42,6 +42,9 @@ export const FLEET_PROJECTS = [
   "zeph",
   "btc",
   "ethw",
+  "vrsc",
+  "xtm",
+  "neb",
   "tsc",
 ] as const;
 export type FleetProject = (typeof FLEET_PROJECTS)[number];
@@ -72,6 +75,9 @@ export const FLEET_NAMES: Record<FleetProject, string> = {
   zeph: "Zephyr",
   btc: "Bitcoin",
   ethw: "EthereumPoW",
+  vrsc: "Verus",
+  xtm: "Tari",
+  neb: "Neural Engine Byte",
   tsc: "TensorCash",
 };
 export const bindingSchema = z

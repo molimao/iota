@@ -127,7 +127,7 @@ function PoolLookupPage({ project, initialPool }: { project: PoolProject; initia
   }, [findPools, project]);
   const raw = q.data?.data;
   const d =
-    raw && (project === "btc" || project === "prl") && q.data?.stale
+    raw && (project === "btc" || project === "prl" || project === "vrsc" || project === "xtm" || project === "neb") && (q.data?.stale || q.isError)
       ? { ...raw, workers: raw.workers.map((worker) => ({ ...worker, online: null })) }
       : raw;
   const value = (n: number | null | undefined) =>
@@ -188,7 +188,7 @@ function PoolLookupPage({ project, initialPool }: { project: PoolProject; initia
                         ? csdLabels.rate[locale]
                         : project === "prl" && d.hashrateWindow === "1hr"
                           ? prlPoolCopy.hourRate[locale]
-                          : project === "prl" && d.hashrateWindow === "10min"
+                          : (project === "prl" || project === "neb") && d.hashrateWindow === "10min"
                             ? prlPoolCopy.tenMinuteRate[locale]
                             : c.rate[locale],
                       poolHashrate(project, d.hashrate, d.rateUnit),
@@ -222,7 +222,7 @@ function PoolLookupPage({ project, initialPool }: { project: PoolProject; initia
                                 ],
                               ]
                             : []),
-                          ...(project === "prl" && d.pendingEstimate != null
+                          ...((project === "prl" || project === "vrsc" || project === "neb") && d.pendingEstimate != null
                             ? [
                                 [
                                   prlPoolCopy.locked[locale],

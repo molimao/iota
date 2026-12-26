@@ -225,13 +225,15 @@ function WorkerCard({
       <p className="pwc-metric">
         <span>{c.hashrate[locale]}</span>
         <strong>{rate}</strong>
+        {(project === "vrsc" || project === "xtm" || project === "neb") &&
+          worker.online && worker.hashrate === 0 && <small>{c.zeroRate[locale]}</small>}
       </p>
       <p className="pwc-metric">
         <span>{c.lastShare[locale]}</span>
         <time>{when}</time>
         {kind === "future" && <small>{c.futureTime[locale]}</small>}
         {kind === "stale" && (
-          <small>{project === "btc" ? c.oldCkShare[locale] : c.staleTime[locale]}</small>
+          <small>{project === "btc" || project === "neb" ? c.oldCkShare[locale] : c.staleTime[locale]}</small>
         )}
       </p>
     </article>

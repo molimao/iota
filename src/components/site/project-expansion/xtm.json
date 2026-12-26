@@ -1,0 +1,80 @@
+[
+  {
+    "project": "xtm",
+    "slug": "xtm-randomx-address",
+    "published": "2026-12-26",
+    "title": {
+      "zh": "Tari RandomX 应该填哪个地址？",
+      "zh-TW": "Tari RandomX 應該填哪個地址？",
+      "en": "Which address do I use for Tari RandomX?",
+      "ko": "Tari RandomX에는 어떤 주소를 입력하나요?",
+      "ja": "Tari RandomXで入力するアドレスは？"
+    },
+    "answer": {
+      "zh": "填写 Kryptex 上挖 Tari 时使用的 XTM 收款地址。",
+      "zh-TW": "填入在 Kryptex 挖 Tari 時使用的 XTM 收款地址。",
+      "en": "Use the XTM payout address configured for Tari on Kryptex.",
+      "ko": "Kryptex에서 Tari 채굴에 설정한 XTM 지급 주소를 입력하세요.",
+      "ja": "KryptexでTariに設定したXTMの受取アドレスを入力します。"
+    },
+    "checks": {
+      "zh": "确认矿池页面写着 Tari RandomX，复制地址时去掉矿机名。只需公开地址。",
+      "zh-TW": "確認礦池頁面標示 Tari RandomX，複製地址時去掉礦機名稱。只需公開地址。",
+      "en": "Check that the pool says Tari RandomX. Copy only the public address without the worker name.",
+      "ko": "풀에 Tari RandomX가 표시되는지 확인하세요. 워커 이름을 빼고 공개 주소만 복사하세요.",
+      "ja": "プールがTari RandomXであることを確認し、ワーカー名を除いた公開アドレスだけをコピーします。"
+    },
+    "example": {
+      "zh": "同一台电脑也挖门罗币时，XMR 地址查不到 XTM 记录。",
+      "zh-TW": "同一台電腦也挖門羅幣時，XMR 地址查不到 XTM 紀錄。",
+      "en": "If the same PC also mines Monero, its XMR address cannot retrieve XTM records.",
+      "ko": "같은 PC에서 모네로도 채굴한다면 XMR 주소로는 XTM 기록을 찾을 수 없습니다.",
+      "ja": "同じPCでMoneroも採掘していても、XMRアドレスでXTMの履歴は取得できません。"
+    },
+    "related": [
+      "xtm-average-hashrate"
+    ],
+    "sources": [
+      "https://pool.kryptex.com/xtm-rx"
+    ]
+  },
+  {
+    "project": "xtm",
+    "slug": "xtm-average-hashrate",
+    "published": "2026-12-26",
+    "title": {
+      "zh": "Tari 矿机停了，为什么还有算力？",
+      "zh-TW": "Tari 礦機停了，為何還有算力？",
+      "en": "Why does a stopped Tari worker still show hashrate?",
+      "ko": "멈춘 Tari 워커에 해시율이 남아 있나요?",
+      "ja": "停止したTariワーカーにハッシュレートが残る理由"
+    },
+    "answer": {
+      "zh": "Kryptex 的半小时平均算力会包含停机前的工作量。",
+      "zh-TW": "Kryptex 的半小時平均算力會包含停機前的工作量。",
+      "en": "The Kryptex 30-minute average includes work done before the worker stopped.",
+      "ko": "Kryptex의 30분 평균에는 정지 전 작업도 포함됩니다.",
+      "ja": "Kryptexの30分平均には停止前の作業も含まれます。"
+    },
+    "checks": {
+      "zh": "看矿池在线状态和最后提交时间，再检查本地是否还在收到接受记录。",
+      "zh-TW": "查看礦池線上狀態與最後提交時間，再檢查本機是否仍有接受紀錄。",
+      "en": "Check the pool status and last share time, then look for new accepted shares in local logs.",
+      "ko": "풀의 온라인 상태와 마지막 제출 시각을 확인하고 로컬 로그에 새 승인 기록이 있는지 보세요.",
+      "ja": "プールの状態と最終提出時刻を確認し、端末のログに新しい承認記録があるかを調べます。"
+    },
+    "example": {
+      "zh": "刚重启时先等最后提交时间更新，再观察平均算力是否回升。",
+      "zh-TW": "剛重啟時先等最後提交時間更新，再觀察平均算力是否回升。",
+      "en": "After a restart, look for a newer share first. Then check whether the average recovers.",
+      "ko": "재시작 후 마지막 제출 시각이 바뀌는지 먼저 보고 평균 회복을 확인하세요.",
+      "ja": "再起動後は最終提出時刻の更新を確認し、次に平均値の回復を見ます。"
+    },
+    "related": [
+      "xtm-randomx-address"
+    ],
+    "sources": [
+      "https://pool.kryptex.com/xtm-rx"
+    ]
+  }
+]

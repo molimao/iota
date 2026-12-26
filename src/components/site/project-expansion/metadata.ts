@@ -1682,6 +1682,106 @@ export const expansionMetadata: Article[] = [
     }
   },
   {
+    "slug": "neb-last-share",
+    "project": "neb",
+    "published": "2026-12-26",
+    "modified": "2026-12-26",
+    "title": {
+      "zh": "NEB 显示离线，机器一定停了吗？",
+      "zh-TW": "NEB 顯示離線，機器一定停了嗎？",
+      "en": "Does an offline NEB worker mean the machine stopped?",
+      "ko": "NEB 오프라인 표시는 기기가 멈췄다는 뜻인가요?",
+      "ja": "NEBでオフラインと表示されたら端末は停止中？"
+    },
+    "description": {
+      "zh": "这里按 HeroMiners 最近十分钟内是否收到有效提交判断活跃状态。",
+      "zh-TW": "這裡依 HeroMiners 最近十分鐘內是否收到有效提交判斷活動狀態。",
+      "en": "Activity here depends on whether HeroMiners received a share in the last ten minutes.",
+      "ko": "여기서는 최근 10분 동안 HeroMiners가 셰어를 받았는지로 활동을 판단합니다.",
+      "ja": "ここでは直近10分以内にHeroMinersがシェアを受け取ったかで稼働を判断します。"
+    },
+    "summary": {
+      "zh": "这里按 HeroMiners 最近十分钟内是否收到有效提交判断活跃状态。",
+      "zh-TW": "這裡依 HeroMiners 最近十分鐘內是否收到有效提交判斷活動狀態。",
+      "en": "Activity here depends on whether HeroMiners received a share in the last ten minutes.",
+      "ko": "여기서는 최근 10분 동안 HeroMiners가 셰어를 받았는지로 활동을 판단합니다.",
+      "ja": "ここでは直近10分以内にHeroMinersがシェアを受け取ったかで稼働を判断します。"
+    },
+    "topic": {
+      "zh": "具体问题",
+      "zh-TW": "具體問題",
+      "en": "Practical checks",
+      "ko": "상황별 확인",
+      "ja": "状況別の確認"
+    },
+    "related": [
+      "neb-unlocked-rewards"
+    ],
+    "sources": [
+      {
+        "name": "neb.herominers.com",
+        "url": "https://neb.herominers.com/help/api-getting-started/"
+      }
+    ],
+    "body": {
+      "zh": [],
+      "zh-TW": [],
+      "en": [],
+      "ko": [],
+      "ja": []
+    }
+  },
+  {
+    "slug": "neb-unlocked-rewards",
+    "project": "neb",
+    "published": "2026-12-26",
+    "modified": "2026-12-26",
+    "title": {
+      "zh": "NEB 今日收益和钱包入账为什么不同？",
+      "zh-TW": "NEB 今日收益和錢包入帳為何不同？",
+      "en": "Why do daily NEB rewards differ from deposits?",
+      "ko": "NEB 일일 보상과 입금액이 왜 다른가요?",
+      "ja": "NEBの当日報酬と入金額が異なる理由"
+    },
+    "description": {
+      "zh": "今日收益取 HeroMiners 当天已解锁的奖励，钱包只记录实际转账。",
+      "zh-TW": "今日收益取 HeroMiners 當日已解鎖的獎勵，錢包只記錄實際轉帳。",
+      "en": "Daily rewards count NEB unlocked today on HeroMiners. Your wallet records transfers.",
+      "ko": "오늘 보상은 HeroMiners에서 오늘 잠금 해제된 금액입니다. 지갑에는 실제 송금이 기록됩니다.",
+      "ja": "本日の報酬はHeroMinersで当日に確定した額です。ウォレットには送金が記録されます。"
+    },
+    "summary": {
+      "zh": "今日收益取 HeroMiners 当天已解锁的奖励，钱包只记录实际转账。",
+      "zh-TW": "今日收益取 HeroMiners 當日已解鎖的獎勵，錢包只記錄實際轉帳。",
+      "en": "Daily rewards count NEB unlocked today on HeroMiners. Your wallet records transfers.",
+      "ko": "오늘 보상은 HeroMiners에서 오늘 잠금 해제된 금액입니다. 지갑에는 실제 송금이 기록됩니다.",
+      "ja": "本日の報酬はHeroMinersで当日に確定した額です。ウォレットには送金が記録されます。"
+    },
+    "topic": {
+      "zh": "具体问题",
+      "zh-TW": "具體問題",
+      "en": "Practical checks",
+      "ko": "상황별 확인",
+      "ja": "状況別の確認"
+    },
+    "related": [
+      "neb-last-share"
+    ],
+    "sources": [
+      {
+        "name": "neb.herominers.com",
+        "url": "https://neb.herominers.com/help/api-getting-started/"
+      }
+    ],
+    "body": {
+      "zh": [],
+      "zh-TW": [],
+      "en": [],
+      "ko": [],
+      "ja": []
+    }
+  },
+  {
     "slug": "noid-changing-pool-old-balance",
     "project": "noid",
     "published": "2026-10-26",
@@ -2466,6 +2566,106 @@ export const expansionMetadata: Article[] = [
     }
   },
   {
+    "slug": "vrsc-worker-status",
+    "project": "vrsc",
+    "published": "2026-12-26",
+    "modified": "2026-12-26",
+    "title": {
+      "zh": "Verus 在 LuckPool 少了一台矿机，怎么查？",
+      "zh-TW": "LuckPool 少了一台 Verus 礦機，如何查？",
+      "en": "Why is a Verus worker missing on LuckPool?",
+      "ko": "LuckPool에서 Verus 워커가 보이지 않나요?",
+      "ja": "LuckPoolでVerusのワーカーが見つからないとき"
+    },
+    "description": {
+      "zh": "先查 R 开头的收款地址，再按矿机名找记录。",
+      "zh-TW": "先查 R 開頭的收款地址，再依礦機名稱找紀錄。",
+      "en": "Look up the payout address starting with R, then find the worker by name.",
+      "ko": "R로 시작하는 지급 주소를 조회한 뒤 워커 이름을 찾으세요.",
+      "ja": "Rから始まる受取アドレスを検索し、ワーカー名を確認します。"
+    },
+    "summary": {
+      "zh": "先查 R 开头的收款地址，再按矿机名找记录。",
+      "zh-TW": "先查 R 開頭的收款地址，再依礦機名稱找紀錄。",
+      "en": "Look up the payout address starting with R, then find the worker by name.",
+      "ko": "R로 시작하는 지급 주소를 조회한 뒤 워커 이름을 찾으세요.",
+      "ja": "Rから始まる受取アドレスを検索し、ワーカー名を確認します。"
+    },
+    "topic": {
+      "zh": "具体问题",
+      "zh-TW": "具體問題",
+      "en": "Practical checks",
+      "ko": "상황별 확인",
+      "ja": "状況別の確認"
+    },
+    "related": [
+      "vrsc-daily-credits"
+    ],
+    "sources": [
+      {
+        "name": "luckpool.net",
+        "url": "https://luckpool.net/verus/api.html"
+      }
+    ],
+    "body": {
+      "zh": [],
+      "zh-TW": [],
+      "en": [],
+      "ko": [],
+      "ja": []
+    }
+  },
+  {
+    "slug": "vrsc-daily-credits",
+    "project": "vrsc",
+    "published": "2026-12-26",
+    "modified": "2026-12-26",
+    "title": {
+      "zh": "为什么 Verus 有余额，今日收益却空着？",
+      "zh-TW": "為何 Verus 有餘額，今日收益卻空白？",
+      "en": "Why is today’s VRSC reward blank despite a balance?",
+      "ko": "Verus 잔액이 있는데 오늘 보상이 비어 있나요?",
+      "ja": "Verusの残高があっても本日の報酬が空欄になる理由"
+    },
+    "description": {
+      "zh": "LuckPool 只返回最近的记录。无法覆盖今天全天时，页面会显示横线。",
+      "zh-TW": "LuckPool 只回傳近期紀錄。無法涵蓋今天全天時，頁面會顯示橫線。",
+      "en": "LuckPool returns recent credits. A dash means the available records cannot establish the daily total.",
+      "ko": "LuckPool은 최근 내역만 제공합니다. 하루 합계를 확인할 수 없으면 대시가 표시됩니다.",
+      "ja": "LuckPoolから取得した履歴だけで当日分の合計が分からない場合は横線を表示します。"
+    },
+    "summary": {
+      "zh": "LuckPool 只返回最近的记录。无法覆盖今天全天时，页面会显示横线。",
+      "zh-TW": "LuckPool 只回傳近期紀錄。無法涵蓋今天全天時，頁面會顯示橫線。",
+      "en": "LuckPool returns recent credits. A dash means the available records cannot establish the daily total.",
+      "ko": "LuckPool은 최근 내역만 제공합니다. 하루 합계를 확인할 수 없으면 대시가 표시됩니다.",
+      "ja": "LuckPoolから取得した履歴だけで当日分の合計が分からない場合は横線を表示します。"
+    },
+    "topic": {
+      "zh": "具体问题",
+      "zh-TW": "具體問題",
+      "en": "Practical checks",
+      "ko": "상황별 확인",
+      "ja": "状況別の確認"
+    },
+    "related": [
+      "vrsc-worker-status"
+    ],
+    "sources": [
+      {
+        "name": "luckpool.net",
+        "url": "https://luckpool.net/verus/api.html"
+      }
+    ],
+    "body": {
+      "zh": [],
+      "zh-TW": [],
+      "en": [],
+      "ko": [],
+      "ja": []
+    }
+  },
+  {
     "slug": "xid-worker-rename-history",
     "project": "xid",
     "published": "2026-10-26",
@@ -2687,6 +2887,106 @@ export const expansionMetadata: Article[] = [
       {
         "name": "www.getmonero.org",
         "url": "https://www.getmonero.org/resources/moneropedia/address.html"
+      }
+    ],
+    "body": {
+      "zh": [],
+      "zh-TW": [],
+      "en": [],
+      "ko": [],
+      "ja": []
+    }
+  },
+  {
+    "slug": "xtm-randomx-address",
+    "project": "xtm",
+    "published": "2026-12-26",
+    "modified": "2026-12-26",
+    "title": {
+      "zh": "Tari RandomX 应该填哪个地址？",
+      "zh-TW": "Tari RandomX 應該填哪個地址？",
+      "en": "Which address do I use for Tari RandomX?",
+      "ko": "Tari RandomX에는 어떤 주소를 입력하나요?",
+      "ja": "Tari RandomXで入力するアドレスは？"
+    },
+    "description": {
+      "zh": "填写 Kryptex 上挖 Tari 时使用的 XTM 收款地址。",
+      "zh-TW": "填入在 Kryptex 挖 Tari 時使用的 XTM 收款地址。",
+      "en": "Use the XTM payout address configured for Tari on Kryptex.",
+      "ko": "Kryptex에서 Tari 채굴에 설정한 XTM 지급 주소를 입력하세요.",
+      "ja": "KryptexでTariに設定したXTMの受取アドレスを入力します。"
+    },
+    "summary": {
+      "zh": "填写 Kryptex 上挖 Tari 时使用的 XTM 收款地址。",
+      "zh-TW": "填入在 Kryptex 挖 Tari 時使用的 XTM 收款地址。",
+      "en": "Use the XTM payout address configured for Tari on Kryptex.",
+      "ko": "Kryptex에서 Tari 채굴에 설정한 XTM 지급 주소를 입력하세요.",
+      "ja": "KryptexでTariに設定したXTMの受取アドレスを入力します。"
+    },
+    "topic": {
+      "zh": "具体问题",
+      "zh-TW": "具體問題",
+      "en": "Practical checks",
+      "ko": "상황별 확인",
+      "ja": "状況別の確認"
+    },
+    "related": [
+      "xtm-average-hashrate"
+    ],
+    "sources": [
+      {
+        "name": "pool.kryptex.com",
+        "url": "https://pool.kryptex.com/xtm-rx"
+      }
+    ],
+    "body": {
+      "zh": [],
+      "zh-TW": [],
+      "en": [],
+      "ko": [],
+      "ja": []
+    }
+  },
+  {
+    "slug": "xtm-average-hashrate",
+    "project": "xtm",
+    "published": "2026-12-26",
+    "modified": "2026-12-26",
+    "title": {
+      "zh": "Tari 矿机停了，为什么还有算力？",
+      "zh-TW": "Tari 礦機停了，為何還有算力？",
+      "en": "Why does a stopped Tari worker still show hashrate?",
+      "ko": "멈춘 Tari 워커에 해시율이 남아 있나요?",
+      "ja": "停止したTariワーカーにハッシュレートが残る理由"
+    },
+    "description": {
+      "zh": "Kryptex 的半小时平均算力会包含停机前的工作量。",
+      "zh-TW": "Kryptex 的半小時平均算力會包含停機前的工作量。",
+      "en": "The Kryptex 30-minute average includes work done before the worker stopped.",
+      "ko": "Kryptex의 30분 평균에는 정지 전 작업도 포함됩니다.",
+      "ja": "Kryptexの30分平均には停止前の作業も含まれます。"
+    },
+    "summary": {
+      "zh": "Kryptex 的半小时平均算力会包含停机前的工作量。",
+      "zh-TW": "Kryptex 的半小時平均算力會包含停機前的工作量。",
+      "en": "The Kryptex 30-minute average includes work done before the worker stopped.",
+      "ko": "Kryptex의 30분 평균에는 정지 전 작업도 포함됩니다.",
+      "ja": "Kryptexの30分平均には停止前の作業も含まれます。"
+    },
+    "topic": {
+      "zh": "具体问题",
+      "zh-TW": "具體問題",
+      "en": "Practical checks",
+      "ko": "상황별 확인",
+      "ja": "状況別の確認"
+    },
+    "related": [
+      "xtm-randomx-address"
+    ],
+    "sources": [
+      {
+        "name": "pool.kryptex.com",
+        "url": "https://pool.kryptex.com/xtm-rx"
       }
     ],
     "body": {

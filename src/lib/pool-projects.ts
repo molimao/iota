@@ -1,3 +1,4 @@
+import { bech32m } from "@scure/base";
 import { validTscAddress } from "./tensorcash-address";
 import { normalizeBtcAddress, validBtcAddress } from "./btc-address";
 import { validErgP2pkAddress, validZephStandardAddress } from "./erg-zeph-validator";
@@ -18,6 +19,9 @@ export const POOL_PROJECT_IDS = [
   "zeph",
   "btc",
   "ethw",
+  "vrsc",
+  "xtm",
+  "neb",
   "tsc",
   "quantus",
 ] as const;
@@ -48,6 +52,7 @@ export const POOL_PROVIDERS = [
   "bntpool",
   "gpools",
   "ckpool",
+  "luckpool",
   "chain",
   "tigerpool",
   "boblabs",
@@ -63,8 +68,11 @@ export function isPoolBinding<T extends { project: string; pool?: PoolProvider |
   return isPoolProject(binding.project) &&
     (binding.project !== "quantus" || binding.pool !== undefined);
 }
-export const poolProvider = (p: PoolProject): PoolProvider =>
-  p === "tsc"
+export function poolProvider(p: PoolProject): PoolProvider {
+  if (p === "vrsc") return "luckpool";
+  if (p === "neb") return "herominers";
+  if (p === "xtm") return "kryptex";
+  return p === "tsc"
     ? "boblabs"
     : p === "btc"
       ? "ckpool"
@@ -77,6 +85,7 @@ export const poolProvider = (p: PoolProject): PoolProvider =>
             : p === "prl" || p === "xmr"
               ? "kryptex"
               : "2miners";
+}
 export function validPoolProvider(
   project: PoolProject,
   provider: unknown,
@@ -98,8 +107,10 @@ export function poolAccountKey(
     ? ["pool-account", project, address, provider]
     : ["pool-account", project, address];
 }
-export const poolName = (p: PoolProject, provider = poolProvider(p)) =>
-  p === "tsc"
+export function poolName(p: PoolProject, provider = poolProvider(p)) {
+  if (p === "vrsc") return "LuckPool";
+  if (p === "neb") return "HeroMiners";
+  return p === "tsc"
     ? (
         {
           chain: "TensorCash Mainnet",
@@ -125,7 +136,32 @@ export const poolName = (p: PoolProject, provider = poolProvider(p)) =>
               : poolProvider(p) === "kryptex"
                 ? "Kryptex"
                 : "2Miners";
+}
 export const POOL_PROJECTS = {
+  vrsc: {
+    name: "Verus",
+    detail: "VRSC · VerusHash",
+    token: "VRSC",
+    website: "https://verus.io/",
+    guide: "https://verus.io/mining",
+    explorer: "https://luckpool.net/verus/",
+  },
+  xtm: {
+    name: "Tari",
+    detail: "XTM · RandomX",
+    token: "XTM",
+    website: "https://www.tari.com/",
+    guide: "https://pool.kryptex.com/xtm-rx",
+    explorer: "https://pool.kryptex.com/xtm-rx",
+  },
+  neb: {
+    name: "Neural Engine Byte",
+    detail: "NEB · Neural network training",
+    token: "NEB",
+    website: "https://github.com/SilasEigen/neb",
+    guide: "https://neb.herominers.com/help/neb-miners-overview/",
+    explorer: "https://neb.herominers.com/",
+  },
   quantus: {
     name: "Quantus",
     detail: "QTC · Poseidon2",
@@ -274,6 +310,16 @@ export function validPoolAddress(p: PoolProject, v: string) {
       const decoded = decodeSs58(v);
       return decoded.ok && decoded.value.networkPrefix === 189;
     }
+    case "vrsc":
+      return /^R[1-9A-HJ-NP-Za-km-z]{33}$/.test(v);
+    case "xtm":
+      return /^1[1-9A-HJ-NP-Za-km-z]{90}$/.test(v);
+    case "neb": {
+      const decoded = bech32m.decodeUnsafe(v);
+      if (!v.startsWith("neb1") || !decoded) return false;
+      const bytes = bech32m.fromWordsUnsafe(decoded.words);
+      return bytes?.length === 32 || (bytes?.length === 33 && bytes[0] === 3);
+    }
     case "tsc":
       return validTscAddress(v);
     case "csd":
@@ -304,6 +350,9 @@ export function validPoolAddress(p: PoolProject, v: string) {
   }
 }
 export function poolAccountUrl(p: PoolProject, address: string, provider = poolProvider(p)) {
+  if (p === "vrsc") return `https://luckpool.net/verus/miner.html?${encodeURIComponent(address)}`;
+  if (p === "xtm") return `https://pool.kryptex.com/xtm-rx/miner/stats/${encodeURIComponent(address)}`;
+  if (p === "neb") return "https://neb.herominers.com/";
   if (p === "quantus" && provider === "kryptex")
     return `https://pool.kryptex.com/qtc/miner/stats/${encodeURIComponent(address)}`;
   if (p === "tsc")

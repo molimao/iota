@@ -375,6 +375,9 @@ export function queryAnalyticsProject(key: readonly unknown[]) {
       "zeph",
       "btc",
       "ethw",
+      "vrsc",
+      "xtm",
+      "neb",
     ].includes(String(key[1]))
   )
     return String(key[1]);

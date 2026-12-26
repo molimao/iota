@@ -1,0 +1,80 @@
+[
+  {
+    "project": "vrsc",
+    "slug": "vrsc-worker-status",
+    "published": "2026-12-26",
+    "title": {
+      "zh": "Verus 在 LuckPool 少了一台矿机，怎么查？",
+      "zh-TW": "LuckPool 少了一台 Verus 礦機，如何查？",
+      "en": "Why is a Verus worker missing on LuckPool?",
+      "ko": "LuckPool에서 Verus 워커가 보이지 않나요?",
+      "ja": "LuckPoolでVerusのワーカーが見つからないとき"
+    },
+    "answer": {
+      "zh": "先查 R 开头的收款地址，再按矿机名找记录。",
+      "zh-TW": "先查 R 開頭的收款地址，再依礦機名稱找紀錄。",
+      "en": "Look up the payout address starting with R, then find the worker by name.",
+      "ko": "R로 시작하는 지급 주소를 조회한 뒤 워커 이름을 찾으세요.",
+      "ja": "Rから始まる受取アドレスを検索し、ワーカー名を確認します。"
+    },
+    "checks": {
+      "zh": "核对矿池和地址。查询时去掉地址后的点和矿机名，再对照本机最近一次成功提交。",
+      "zh-TW": "核對礦池和地址。查詢時去掉地址後的點和礦機名稱，再比對本機最後一次成功提交。",
+      "en": "Check the pool and address. Omit the dot and worker suffix when searching. Check the last accepted share in the local log.",
+      "ko": "풀과 주소를 확인하세요. 점과 워커 이름을 제외하고 조회한 뒤 로컬 로그의 마지막 승인 기록을 확인하세요.",
+      "ja": "プールとアドレスを確認します。末尾のドットとワーカー名を外して検索し、端末のログで最後の承認を確認します。"
+    },
+    "example": {
+      "zh": "两台机器共用地址时，分别找 rig1 和 rig2。总算力正常也可能只有一台在工作。",
+      "zh-TW": "兩台機器共用地址時，分別查 rig1 和 rig2。總算力正常也可能只有一台在工作。",
+      "en": "If rig1 and rig2 share an address, check both names. A normal total can hide a stopped worker.",
+      "ko": "같은 주소의 rig1과 rig2를 각각 확인하세요. 총 해시율이 정상이더라도 한 대는 멈췄을 수 있습니다.",
+      "ja": "同じアドレスのrig1とrig2を個別に見ます。合計が正常でも片方が止まっている場合があります。"
+    },
+    "related": [
+      "vrsc-daily-credits"
+    ],
+    "sources": [
+      "https://luckpool.net/verus/api.html"
+    ]
+  },
+  {
+    "project": "vrsc",
+    "slug": "vrsc-daily-credits",
+    "published": "2026-12-26",
+    "title": {
+      "zh": "为什么 Verus 有余额，今日收益却空着？",
+      "zh-TW": "為何 Verus 有餘額，今日收益卻空白？",
+      "en": "Why is today’s VRSC reward blank despite a balance?",
+      "ko": "Verus 잔액이 있는데 오늘 보상이 비어 있나요?",
+      "ja": "Verusの残高があっても本日の報酬が空欄になる理由"
+    },
+    "answer": {
+      "zh": "LuckPool 只返回最近的记录。无法覆盖今天全天时，页面会显示横线。",
+      "zh-TW": "LuckPool 只回傳近期紀錄。無法涵蓋今天全天時，頁面會顯示橫線。",
+      "en": "LuckPool returns recent credits. A dash means the available records cannot establish the daily total.",
+      "ko": "LuckPool은 최근 내역만 제공합니다. 하루 합계를 확인할 수 없으면 대시가 표시됩니다.",
+      "ja": "LuckPoolから取得した履歴だけで当日分の合計が分からない場合は横線を表示します。"
+    },
+    "checks": {
+      "zh": "按世界标准时间零点核对最早一笔记录。未成熟奖励还需确认，到账请看钱包。",
+      "zh-TW": "以世界標準時間零點核對最早一筆紀錄。未成熟獎勵仍需確認，入帳請查錢包。",
+      "en": "Compare the oldest credit with midnight UTC. Immature rewards still need confirmation. Check your wallet for receipts.",
+      "ko": "가장 오래된 내역을 UTC 자정과 비교하세요. 미확정 보상은 확인이 필요하며 입금은 지갑에서 확인하세요.",
+      "ja": "最も古い履歴をUTCの午前0時と比べます。未確定報酬は確定を待ち、入金はウォレットで確認します。"
+    },
+    "example": {
+      "zh": "最早一笔在香港上午十点，就可能漏了八点到十点的收益。",
+      "zh-TW": "最早一筆在香港上午十點，就可能漏掉八點到十點的收益。",
+      "en": "If the earliest credit is at 10 am in Hong Kong, the first two hours of the UTC day may be missing.",
+      "ko": "홍콩 시간 오전 10시가 첫 기록이면 UTC 기준 첫 두 시간이 누락됐을 수 있습니다.",
+      "ja": "最初の記録が香港時間の午前10時なら、UTCの当日分の最初の2時間が欠けている可能性があります。"
+    },
+    "related": [
+      "vrsc-worker-status"
+    ],
+    "sources": [
+      "https://luckpool.net/verus/api.html"
+    ]
+  }
+]

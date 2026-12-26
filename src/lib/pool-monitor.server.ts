@@ -12,6 +12,7 @@ import {
 import {
   parseCkPool,
   parseKryptex,
+  parseVerus,
   parseTwoMiners,
   parseMidstate,
   parsePeryn,
@@ -78,13 +79,22 @@ export function readPoolAccount(
         return readTscPool(address, provider);
       }
       const id = encodeURIComponent(address);
+      if (project === "vrsc") {
+        const [miner, earnings] = await Promise.all([
+          upstreamJson(`https://luckpool.net/verus/miner/${id}`),
+          upstreamJson(`https://luckpool.net/verus/earnings/${id}`).catch(() => null),
+        ]);
+        return parseVerus(miner, earnings, address);
+      }
       if (project === "prl" && provider === "peryn")
         return parsePeryn(await upstreamJson(`https://app.peryn.ai/api/v1/miner/${id}`), address);
       if (provider === "pearlhash")
         return parsePearlHash(await upstreamJson(`https://pearlhash.xyz/api/account/${id}`));
       if (provider === "herominers")
         return parseHeroMiners(
-          await upstreamJson(`https://pearl.herominers.com/api/stats_address?address=${id}`),
+          await upstreamJson(`https://${project === "neb" ? "neb" : "pearl"}.herominers.com/api/stats_address?address=${id}`),
+          Date.now(),
+          project === "neb" ? "neb" : "prl",
         );
       if (provider === "alphapool")
         return parseAlphaPool(
@@ -162,7 +172,7 @@ export function readPoolAccount(
         if (!url) throw new Error("invalid-address");
         return parseTwoMiners(project, await upstreamJson(url));
       }
-      const base = `https://pool.kryptex.com/${project === "quantus" ? "qtc" : project}/api`;
+      const base = `https://pool.kryptex.com/${project === "quantus" ? "qtc" : project === "xtm" ? "xtm-rx" : project}/api`;
       const [balance, first, rewards, paid, history] = await Promise.all([
         upstreamJson(`${base}/v1/miner/balance/${id}`),
         upstreamJson(`${base}/v3/miner/workers/${id}`),

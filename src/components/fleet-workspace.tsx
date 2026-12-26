@@ -784,6 +784,9 @@ export function FleetWorkspace(props: FleetWorkspaceProps) {
                                   zeph: "ZEPHYR…",
                                   btc: "1… / 3… / bc1…",
                                   ethw: "0x…",
+                                  vrsc: "R…",
+                                  xtm: "12…",
+                                  neb: "neb1…",
                                 }[selectedProject]
                               : isPlatform(selectedProject)
                                 ? selectedProject === "noid"
