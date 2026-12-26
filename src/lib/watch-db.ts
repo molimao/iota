@@ -87,6 +87,8 @@ export type WatchDatabase = Omit<Database, "public"> & {
       watch_export_history_read: { Args: { p_device: string | null }; Returns: Json };
       watch_device_history_read: { Args: { p_device: string }; Returns: Json };
       watch_bulk_devices: { Args: { p_request: string; p_rows: Json }; Returns: Json };
+      watch_fleet_tick: { Args: { p_now: string; p_ops: boolean }; Returns: Json };
+      watch_fleet_sent: { Args: { p_incident: string }; Returns: undefined };
       watch_pro_worker: { Args: { p_action: string; p_payload: Json }; Returns: Json };
       watch_report_status: { Args: Record<string, never>; Returns: Json };
       watch_set_report_preferences: {

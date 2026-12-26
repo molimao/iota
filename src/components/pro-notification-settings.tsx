@@ -61,7 +61,7 @@ export function ProNotificationControls({
           </label>
           <details className="pro-data-table">
             <summary>{c.rules[locale]}</summary>
-            <p className="pro-tools-note">{c.alertsNote[locale]}</p>
+            <p className="pro-tools-note">{c.alertsNote[locale]} {c.fleetAlertNote[locale]}</p>
           </details>
           <p className="pro-tools-note">
             {c.recipient[locale]} · {value.recipient ?? "—"}

@@ -237,3 +237,39 @@ it("passes task-owned local evidence to alert sampling and preserves unknown on 
     expect(observations.at(-1)?.[1].p_payload.signal).toBe("unknown");
   }
 });
+
+it("processes one grouped email and keeps the operator alert anonymous and independent of payment settings", async () => {
+  const since = "2026-10-11T01:15:00Z";
+  const grouped = { ...job, task_key: "fleet/" + id, kind: "alert", bindings: [],
+    data: { fleet: id, affected: 7, since } };
+  let claimed = false;
+  const webhook = "https://open.feishu.cn/open-apis/bot/v2/hook/22222222-2222-4222-8222-222222222222";
+  vi.stubEnv("FEISHU_FLEET_NOTIFICATIONS_ENABLED", "true");
+  vi.stubEnv("FEISHU_FLEET_WEBHOOK", webhook);
+  const send = vi.fn().mockResolvedValue(new Response('{"code":0}'));
+  vi.stubGlobal("fetch", send);
+  state.rpc.mockImplementation(async (fn, args) => {
+    if (fn === "watch_fleet_tick") return { data: [
+      { user_id: id, incident: id, affected: 7, paired: 11, started_at: since },
+    ] };
+    if (args.p_action !== "claim") return { data: true };
+    if (claimed) return { data: null };
+    claimed = true;
+    return { data: grouped };
+  });
+  try {
+    expect((await proToolsCron(post())).status).toBe(200);
+    const frozen = state.rpc.mock.calls.find(c => c[1].p_action === "progress")?.[1].p_payload.data;
+    expect(frozen.email.subject).toContain("7 devices");
+    expect(state.send).not.toHaveBeenCalled();
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(String(send.mock.calls[0]![0])).toBe(webhook);
+    const body = send.mock.calls[0]![1].body;
+    expect(body).toContain("7 台");
+    expect(body).not.toContain(id);
+    expect(body).not.toContain(job.recipient);
+    expect(state.rpc).toHaveBeenCalledWith("watch_fleet_sent", { p_incident: id });
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

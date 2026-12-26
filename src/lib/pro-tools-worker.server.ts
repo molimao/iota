@@ -1,3 +1,4 @@
+import { processFleetOutages } from "./fleet-outage.server";
 import { readAlertAgents } from "./pro-alert-agents.server";
 import { buildDeviceSnapshots } from "./device-history";
 import { z } from "zod";
@@ -14,7 +15,7 @@ import { fetchIotaUsdPrice } from "./iota-price.server";
 import { marketPrices } from "./market-prices.server";
 import { POOL_PROVIDERS } from "./pool-projects";
 import { reportEmailConfig, sendReportEmail } from "./daily-report-send.server";
-import { renderMonthlyReport, renderStatusAlert } from "./pro-email";
+import { renderFleetOutage, renderMonthlyReport, renderStatusAlert } from "./pro-email";
 import { FLEET_PROJECTS } from "./fleet";
 import { LOCALES, ORIGIN } from "./site";
 import { mapConcurrent } from "./concurrent";
@@ -148,6 +149,11 @@ async function notify(j: Job) {
     if (j.kind === "monthly") {
       const history = historySchema.parse(await rpc("read_history", { id: j.id, lease: j.lease }));
       mail = renderMonthlyReport(summarizeMonth(history, j.task_key), j.locale, url.toString());
+    } else if (j.task_key.startsWith("fleet/")) {
+      const group = z.object({
+        fleet: z.string().uuid(), affected: z.number().int().min(3), since: z.string().datetime({ offset: true }),
+      }).parse(j.data);
+      mail = renderFleetOutage(group.affected, group.since, j.locale, url.toString());
     } else {
       const v = z
         .object({
@@ -195,6 +201,7 @@ export async function proToolsCron(request: Request) {
   const crashTask = import("./agent-crash-analysis.server").then(({processAgentCrashAnalysis}) => processAgentCrashAnalysis()).catch(() => ({processed:0}));
   const paymentTask = import("./payment-notification.server").then(({processPaymentNotifications}) => processPaymentNotifications()).catch(() => { console.error("payment notification worker unavailable"); return {processed:0}; });
   try {
+    await processFleetOutages().catch(() => console.error("Fleet outage check unavailable"));
     await rpc("enqueue", {});
     let processed = 0;
     const start = Date.now();

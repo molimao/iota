@@ -171,3 +171,39 @@
   color: #f2be86;
   font-size: 0.8125rem;
 }
+
+.fleet-outage {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border: 1px solid #735533;
+  background: #241d15;
+  color: #ffcf91;
+  border-radius: 12px;
+}
+.fleet-outage p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #e2d8cc;
+  margin: 6px 0;
+}
+.fleet-outage summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+.fleet-outage ul {
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.fleet-outage li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 7px 0;
+  border-top: 1px solid #483927;
+  font-size: 13px;
+  color: #f4eee5;
+  overflow-wrap: anywhere;
+}

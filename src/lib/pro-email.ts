@@ -1,3 +1,4 @@
+import { fleetOutageCopy, fleetOutageTitle } from "./fleet-outage";
 import { statusAlertCopy as alertCopy } from "./status-alert-copy";
 import type { AlertReason } from "./pro-alert-reasons";
 import { escapeEmail } from "./daily-report-email";
@@ -54,6 +55,16 @@ export function renderMonthlyReport(
     unsub,
   );
 }
+export function renderFleetOutage(count: number, since: string, locale: SiteLocale, unsub: string) {
+  const time = new Intl.DateTimeFormat(LANGUAGE_TAG[locale], {
+    timeZone: "Asia/Hong_Kong", dateStyle: "short", timeStyle: "short",
+  }).format(new Date(since));
+  const body = fleetOutageCopy.hint[locale];
+  const start = alertCopy.since[locale] + " · " + time + " UTC+8";
+  return emailShell(locale, fleetOutageTitle(count, locale),
+    `<p>${escapeEmail(start)}</p><p>${escapeEmail(body)}</p>`, start + "\n" + body, unsub);
+}
+
 export function renderStatusAlert(
   event: { name: string; project: ProjectId; identifier: string; reason?: AlertReason | undefined },
   since: string,

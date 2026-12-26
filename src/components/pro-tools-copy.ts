@@ -200,6 +200,13 @@ export const proCopy = {
   hardware: localized(["硬件", "硬體", "Hardware", "하드웨어", "ハードウェア"]),
   tools: localized(["工具", "工具", "Tools", "도구", "ツール"]),
   alerts: localized(["异常邮件提醒", "異常郵件提醒", "Status alerts", "상태 알림", "状態アラート"]),
+  fleetAlertNote: localized([
+    "15 分钟内至少 3 台设备相继停报，且每台都已停报 10 分钟时，合并发送一封提醒。",
+    "15 分鐘內至少 3 台裝置相繼停止回報，且每台都已停報 10 分鐘時，合併寄送一封提醒。",
+    "One email when 3 or more devices stop reporting within 15 minutes and each has been silent for 10 minutes.",
+    "15분 안에 3대 이상이 보고를 멈추고 모두 10분 이상 보고가 없으면 이메일 한 통을 보냅니다.",
+    "15分以内に3台以上の端末で報告が止まり、それぞれ10分以上報告がない場合は1通にまとめて通知します。",
+  ]),
   alertsNote: localized([
     "曾正常参与的 IOTA 连续 20 分钟未参与，或 Akash / Golem 持续离线时提醒。接口故障不触发；每天最多 5 封。",
     "曾正常參與的 IOTA 連續 20 分鐘未參與，或 Akash / Golem 持續離線時提醒。介面故障不觸發；每天最多 5 封。",

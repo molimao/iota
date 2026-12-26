@@ -84,6 +84,13 @@ export function FleetReview() {
       </div>
       <FleetWorkspace
         preview
+        {...(scenario === "outage" ? {
+          previewAgents: Object.fromEntries(devices.map((device, i) => [device.id, {
+            deviceId: device.id,
+            lastSeen: new Date(Date.now() - (i < 3 && !recovered ? 12 + i * 3 : 0) * 60_000).toISOString(),
+            snapshot: {}, logsEnabled: false, recoveryEnabled: false, pending: null, latestCommand: null,
+          }])),
+        } : {})}
         initialTimeline={showTimeline ? (devices[reviewDevices().findIndex((device) => device.id === timelineSample)] ?? devices[0])?.id : undefined}
         initialTab={membershipView ? "plans" : "devices"}
         devices={devices}

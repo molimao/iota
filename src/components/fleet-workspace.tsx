@@ -1,3 +1,4 @@
+import { FleetOutageNotice } from "./fleet-outage-notice";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { DeviceTimeline, timelineCopy } from "./device-timeline";
 import { FleetDeviceActions } from "./fleet-device-actions";
@@ -398,6 +399,9 @@ export function FleetWorkspace(props: FleetWorkspaceProps) {
       )}
       {tab === "devices" ? (
         <section id="fleet-devices-panel" aria-label={c.devices}>
+          {(props.preview || (agents?.isSuccess && agentNow - agents.dataUpdatedAt < 60_000)) && (
+            <FleetOutageNotice devices={props.devices} agents={agentsByDevice} now={agentNow} locale={locale} />
+          )}
           {statusReady && (agentsByDevice.size > 0 || attentionOnly) && (
             <button
               className="fleet-outline fleet-attention-filter"
